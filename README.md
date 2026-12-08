@@ -138,6 +138,6 @@ mvn test    # 战斗引擎确定性、克制系数、平局边界等单测
 
 ## 许可证
 
-[GNU Affero General Public License v3.0](LICENSE) © 2026 刘闽
+[GNU Affero General Public License v3.0](LICENSE) © 2026 afterloeLau
 
 AGPL-3.0 允许自由使用、修改与分发；若将修改后的版本作为网络服务提供，需同样以 AGPL-3.0 开放源代码。
