@@ -1,0 +1,77 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: agprod-postgres
+    # 老版 Docker（20.10.x）若报 clone3/ENOMEM，取消下面两行注释后重试；新版 Docker Desktop 无需开启。
+    # security_opt:
+    #   - seccomp:unconfined
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${AG_DB_NAME:-aggame}
+      POSTGRES_USER: ${AG_DB_USER:-ag}
+      POSTGRES_PASSWORD: ${AG_DB_PASS}
+    # 只在本机暴露数据库端口，避免家用机直接暴露到公网
+    ports:
+      - "127.0.0.1:${AG_DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${AG_DB_USER:-ag} -d ${AG_DB_NAME:-aggame}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:6.2
+    container_name: agprod-redis
+    # 老版 Docker 若启动 Redis 报 "Can't initialize Background Jobs"，取消下面两行注释。
+    # security_opt:
+    #   - seccomp:unconfined
+    command: ["redis-server", "--save", "3600 1 300 100 60 10000", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:${AG_REDIS_PORT:-6379}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ..
+      dockerfile: config/Dockerfile.backend
+    container_name: agprod-backend
+    env_file:
+      - .env
+    environment:
+      AG_DB_HOST: postgres
+      AG_REDIS_HOST: redis
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: config/Dockerfile.frontend
+    container_name: agprod-frontend
+    # 家用机对外只开 80；HTTPS 请在路由器/前置反代处理
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff0b8"/><stop offset="0.35" stop-color="#e0b85c"/><stop offset="1" stop-color="#8e6223"/>
+  </linearGradient>
+  <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#a72b35"/><stop offset="1" stop-color="#641019"/>
+  </linearGradient>
+  <filter id="sh" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000" flood-opacity=".7"/></filter>
+</defs>
+  <g filter="url(#sh)">
+    <path d="M102 64h52v16c0 9-7 16-16 16h-20c-9 0-16-7-16-16z" fill="url(#gold)" stroke="#5b3d13" stroke-width="3"/>
+    <path d="M110 52h36v14h-36z" rx="5" fill="url(#gold)" stroke="#5b3d13" stroke-width="3"/>
+    <rect x="48" y="92" width="160" height="32" rx="9" fill="url(#gold)" stroke="#5b3d13" stroke-width="4"/>
+    <rect x="58" y="118" width="140" height="100" rx="12" fill="url(#red)" stroke="url(#gold)" stroke-width="6"/>
+    <rect x="74" y="134" width="108" height="68" rx="5" fill="#5c0d16" stroke="#efce7b" stroke-width="2"/>
+    <text x="128" y="187" text-anchor="middle" font-family="STKaiti, KaiTi, Songti SC, serif" font-size="56" font-weight="700" fill="#f5d887">印</text>
+  </g></svg>

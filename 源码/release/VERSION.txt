@@ -1,0 +1,5 @@
+release: 2026-12-08 Windows10 production migration package
+backend jar: ag-boot-0.1.0.jar (built 2026-12-08 09:07)
+frontend dist: built 2026-12-08 09:09
+baseline snapshot: see db/snapshot/manifest.latest.txt
+Flyway schema: V35

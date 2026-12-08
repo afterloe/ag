@@ -1,0 +1,138 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>铁血山河 · Cocos 客户端</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #0b0e12; overflow: hidden;
+                 font-family: "PingFang SC", "Microsoft YaHei", sans-serif; }
+    /* 引擎 boot 会把 canvas 包进 Cocos2dGameContainer */
+    #Cocos2dGameContainer, #gameCanvas { position: absolute; inset: 0; }
+    .gameCanvas { position: absolute; inset: 0; }
+
+    /* ---- DOM 交互层（按钮/表单/列表/弹窗浮在 canvas 上）---- */
+    #overlay { position: fixed; inset: 0; z-index: 10; pointer-events: none; color: #d7dde3; }
+    #overlay > * { pointer-events: auto; }
+
+    .toolbar { position: absolute; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap;
+               gap: 6px; padding: 10px 14px; background: rgba(12,15,20,.72);
+               border-bottom: 1px solid #2a2f36; align-items: center; }
+    .toolbar .chip { font-size: 13px; padding: 3px 10px; background: #1b2027;
+                     border: 1px solid #2a2f36; border-radius: 999px; white-space: nowrap; }
+    .toolbar .chip b { color: #ffc107; }
+    .toolbar .spacer { flex: 1; }
+    .toolbar button { pointer-events: auto; }
+
+    .panel { position: absolute; inset: 0; top: 46px; padding: 16px; overflow-y: auto; }
+    .cards { display: flex; flex-direction: column; gap: 10px; max-width: 860px; margin: 0 auto; }
+    .card { background: rgba(27,31,36,.88); border: 1px solid #2a2f36; border-radius: 10px;
+            padding: 10px 14px; }
+    .card h3 { margin: 0 0 6px; font-size: 15px; color: #ffd54f; }
+    .card .meta { font-size: 12.5px; color: #9aa4ae; line-height: 1.7; }
+    .card .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    button { background: #232a33; color: #d7dde3; border: 1px solid #3a4350; border-radius: 8px;
+             padding: 6px 14px; font-size: 13px; cursor: pointer; }
+    button:hover { background: #2c3542; }
+    button.warn { border-color: #6e5618; color: #ffd54f; }
+    button.danger { border-color: #7a2e2e; color: #ff9c9c; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+
+    input, select { background: #1b2027; color: #d7dde3; border: 1px solid #3a4350;
+                    border-radius: 8px; padding: 7px 10px; font-size: 14px; outline: none; }
+    input:focus { border-color: #ffc107; }
+
+    .login-box { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+                 width: 320px; background: rgba(20,24,30,.92); border: 1px solid #2a2f36;
+                 border-radius: 14px; padding: 22px; }
+    .login-box h1 { text-align: center; font-size: 20px; margin: 0 0 4px; color: #ffd54f; }
+    .login-box p.sub { text-align: center; font-size: 12px; color: #8b939d; margin: 0 0 16px; }
+    .login-box input { width: 100%; box-sizing: border-box; margin-bottom: 10px; }
+    .login-box button { width: 100%; padding: 9px; font-size: 15px; }
+
+    .modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 30;
+                  display: flex; align-items: center; justify-content: center; }
+    .modal { background: #161b21; border: 1px solid #2a2f36; border-radius: 14px;
+             padding: 18px; max-width: 680px; width: 92%; max-height: 82vh;
+             display: flex; flex-direction: column; }
+    .modal h2 { margin: 0 0 10px; font-size: 17px; color: #ffd54f; }
+    .modal .body { overflow-y: auto; font-size: 13.5px; line-height: 1.8; }
+    .modal .foot { margin-top: 12px; display: flex; gap: 8px; justify-content: flex-end; }
+    .roll-line { padding: 4px 10px; border-radius: 8px; margin: 4px 0;
+                 background: #1b2027; border: 1px solid #2a2f36; display: flex;
+                 justify-content: space-between; }
+    .roll-line.hit { border-color: rgba(110,231,160,.5); color: #6ee7a0; }
+    .roll-line.miss { color: #8b939d; }
+    .roll-line.guar { border-color: #ffc107; color: #ffd54f; }
+
+    #toast { position: fixed; left: 50%; bottom: 36px; transform: translateX(-50%);
+             background: rgba(20,24,30,.95); border: 1px solid #2a2f36; color: #ffd54f;
+             padding: 9px 18px; border-radius: 10px; font-size: 13.5px; z-index: 60;
+             max-width: 82vw; display: none; }
+    #toast.err { color: #ff9c9c; }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" width="1280" height="720"></canvas>
+  <div id="overlay"></div>
+  <div id="toast"></div>
+
+  <script src="/engine/cocos2d.js"></script>
+  <!-- 引擎自带 resLoader 需要全局 baseCfg（默认走 cocos-utils 构建流）；给最小 stub 关闭自动加载，
+       引擎文件由下方 script 标签按序加载 -->
+  <script>
+    var baseCfg = {
+      projName: 'cocos2d-html5',
+      resPath: 'boot-stub.js',
+      modluesPathMap: { 'cocos2d-html5': '/engine/' },
+      baseJsList: []
+    };
+  </script>
+  <!-- cocos2d-html5 2.2.2 核心模块，按 baseCfg.baseJsList 顺序加载 -->
+  <script src="/engine/lib/cc.js"></script>
+  <script src="/engine/lib/platform/CCClass.js"></script>
+  <script src="/engine/lib/cocoa/CCGeometry.js"></script>
+  <script src="/engine/lib/platform/Sys.js"></script>
+  <script src="/engine/lib/platform/CCConfig.js"></script>
+  <script src="/engine/lib/platform/miniFramework.js"></script>
+  <script src="/engine/lib/platform/CCCommon.js"></script>
+  <script src="/engine/lib/platform/CCMacro.js"></script>
+  <script src="/engine/lib/platform/CCFileUtils.js"></script>
+  <script src="/engine/lib/platform/CCTypes.js"></script>
+  <script src="/engine/lib/platform/CCEGLView.js"></script>
+  <script src="/engine/lib/platform/CCScreen.js"></script>
+  <script src="/engine/lib/platform/CCVisibleRect.js"></script>
+  <script src="/engine/lib/cocoa/CCNS.js"></script>
+  <script src="/engine/lib/cocoa/CCAffineTransform.js"></script>
+  <script src="/engine/lib/support/CCPointExtension.js"></script>
+  <script src="/engine/lib/support/CCVertex.js"></script>
+  <script src="/engine/lib/support/TransformUtils.js"></script>
+  <script src="/engine/lib/base_nodes/CCNode.js"></script>
+  <script src="/engine/lib/base_nodes/CCAtlasNode.js"></script>
+  <script src="/engine/lib/textures/CCTexture2D.js"></script>
+  <script src="/engine/lib/textures/CCTextureCache.js"></script>
+  <script src="/engine/lib/textures/CCTextureAtlas.js"></script>
+  <script src="/engine/lib/scenes_nodes/CCScene.js"></script>
+  <script src="/engine/lib/layers_nodes/CCLayer.js"></script>
+  <script src="/engine/lib/sprite_nodes/CCSprite.js"></script>
+  <script src="/engine/lib/sprite_nodes/CCAnimation.js"></script>
+  <script src="/engine/lib/sprite_nodes/CCAnimationCache.js"></script>
+  <script src="/engine/lib/sprite_nodes/CCSpriteFrame.js"></script>
+  <script src="/engine/lib/sprite_nodes/CCSpriteFrameCache.js"></script>
+  <script src="/engine/lib/sprite_nodes/CCSpriteBatchNode.js"></script>
+  <script src="/engine/lib/CCConfiguration.js"></script>
+  <script src="/engine/lib/CCDirector.js"></script>
+  <script src="/engine/lib/CCCamera.js"></script>
+  <script src="/engine/lib/CCScheduler.js"></script>
+  <script src="/engine/lib/CCLoader.js"></script>
+  <script src="/engine/lib/CCDrawingPrimitives.js"></script>
+  <script src="/engine/lib/platform/CCApplication.js"></script>
+  <script src="/engine/lib/platform/CCSAXParser.js"></script>
+  <script src="/engine/lib/platform/AppControl.js"></script>
+  <script src="/engine/lib/labelTTF/CCLabelTTF.js"></script>
+  <script src="/engine/lib/CCActionManager.js"></script>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

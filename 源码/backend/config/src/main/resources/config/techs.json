@@ -1,0 +1,372 @@
+[
+  {
+    "id": 1,
+    "name": "粮食增产技术",
+    "category": "生产",
+    "effect": "农场粮食产出 +12%/级（L8-10 断崖）",
+    "l1": {
+      "food": 800,
+      "stone": 200,
+      "oil": 400,
+      "rare": 100,
+      "gold": 500,
+      "timeSec": 3600
+    },
+    "prodBuilding": 4
+  },
+  {
+    "id": 2,
+    "name": "矿产开采技术",
+    "category": "生产",
+    "effect": "矿场矿产产出 +10%/级（L8-10 断崖）",
+    "l1": {
+      "food": 300,
+      "stone": 500,
+      "oil": 800,
+      "rare": 100,
+      "gold": 500,
+      "timeSec": 3600
+    },
+    "prodBuilding": 5
+  },
+  {
+    "id": 3,
+    "name": "石油钻探技术",
+    "category": "生产",
+    "effect": "油井石油产出 +10%/级（L8-10 断崖）",
+    "l1": {
+      "food": 300,
+      "stone": 800,
+      "oil": 200,
+      "rare": 500,
+      "gold": 500,
+      "timeSec": 3600
+    },
+    "prodBuilding": 6
+  },
+  {
+    "id": 4,
+    "name": "稀土提纯技术",
+    "category": "生产",
+    "effect": "稀土矿产出 +8%/级（L8-10 断崖）",
+    "l1": {
+      "food": 600,
+      "stone": 600,
+      "oil": 600,
+      "rare": 200,
+      "gold": 500,
+      "timeSec": 3600
+    },
+    "prodBuilding": 7
+  },
+  {
+    "id": 5,
+    "name": "重工业技术",
+    "category": "生产",
+    "effect": "解锁船坞并提高船坞等级上限（船坞 L=科技级）",
+    "l1": {
+      "food": 0,
+      "stone": 2300,
+      "oil": 2300,
+      "rare": 2300,
+      "gold": 500,
+      "timeSec": 3600
+    },
+    "heavy": true,
+    "reqBuilding": 10
+  },
+  {
+    "id": 6,
+    "name": "武器科技",
+    "category": "军事",
+    "effect": "我方参战部队攻击 +10%/级（城防不吃）",
+    "l1": {
+      "food": 0,
+      "stone": 0,
+      "oil": 500,
+      "rare": 300,
+      "gold": 500,
+      "timeSec": 3600
+    },
+    "reqBuilding": 9
+  },
+  {
+    "id": 7,
+    "name": "复合装甲技术",
+    "category": "军事",
+    "effect": "我方参战部队装甲 +10%/级（城防不吃）",
+    "l1": {
+      "food": 0,
+      "stone": 500,
+      "oil": 0,
+      "rare": 300,
+      "gold": 500,
+      "timeSec": 3600
+    },
+    "reqBuilding": 9
+  },
+  {
+    "id": 8,
+    "name": "火控增程技术",
+    "category": "军事",
+    "effect": "射程/命中强化 +10%/级（城防不吃）",
+    "l1": {
+      "food": 0,
+      "stone": 0,
+      "oil": 0,
+      "rare": 300,
+      "gold": 500,
+      "timeSec": 3600
+    },
+    "reqBuilding": 9
+  },
+  {
+    "id": 9,
+    "name": "高速推进技术",
+    "category": "军事",
+    "effect": "部队行军/调拨速度 +10%/级",
+    "l1": {
+      "food": 0,
+      "stone": 0,
+      "oil": 500,
+      "rare": 0,
+      "gold": 500,
+      "timeSec": 3600
+    },
+    "reqBuilding": 16
+  },
+  {
+    "id": 10,
+    "name": "战地医疗技术",
+    "category": "军事",
+    "effect": "部队气血/恢复 +10%/级（城防不吃）",
+    "l1": {
+      "food": 500,
+      "stone": 0,
+      "oil": 0,
+      "rare": 300,
+      "gold": 600,
+      "timeSec": 4320
+    },
+    "reqBuilding": 9,
+    "mult": 1.2
+  },
+  {
+    "id": 11,
+    "name": "野战携行技术",
+    "category": "军事",
+    "effect": "部队外出负重上限 +10%/级",
+    "l1": {
+      "food": 500,
+      "stone": 300,
+      "oil": 0,
+      "rare": 200,
+      "gold": 600,
+      "timeSec": 4320
+    },
+    "reqBuilding": 9,
+    "mult": 1.2
+  },
+  {
+    "id": 12,
+    "name": "战役编组技术",
+    "category": "军事",
+    "effect": "每支出征部队兵数上限 +10%/级",
+    "l1": {
+      "food": 300,
+      "stone": 0,
+      "oil": 0,
+      "rare": 400,
+      "gold": 750,
+      "timeSec": 5400
+    },
+    "reqBuilding": 16,
+    "mult": 1.5
+  },
+  {
+    "id": 13,
+    "name": "侦查技术",
+    "category": "军事",
+    "effect": "侦查情报精度每级 +5%（L10 150%）",
+    "l1": {
+      "food": 0,
+      "stone": 0,
+      "oil": 550,
+      "rare": 330,
+      "gold": 550,
+      "timeSec": 3960
+    },
+    "reqAny": {
+      "12": 3,
+      "18": 1,
+      "11": 3
+    },
+    "capBuilding": 12,
+    "mult": 1.1
+  },
+  {
+    "id": 14,
+    "name": "反侦查技术",
+    "category": "军事",
+    "effect": "敌方侦查我方情报精度每级 −5%",
+    "l1": {
+      "food": 0,
+      "stone": 0,
+      "oil": 550,
+      "rare": 330,
+      "gold": 550,
+      "timeSec": 3960
+    },
+    "reqAny": {
+      "12": 3,
+      "18": 1,
+      "11": 3
+    },
+    "capBuilding": 12,
+    "mult": 1.1
+  },
+  {
+    "id": 15,
+    "name": "战利品征收技术",
+    "category": "军事",
+    "effect": "城市掠夺仓库保护比例逐级抵消",
+    "l1": {
+      "food": 0,
+      "stone": 300,
+      "oil": 300,
+      "rare": 500,
+      "gold": 500,
+      "timeSec": 3600
+    },
+    "reqBuilding": 9
+  },
+  {
+    "id": 16,
+    "name": "仓储扩容技术",
+    "category": "城市",
+    "effect": "存储软上限 +15%/级",
+    "l1": {
+      "food": 0,
+      "stone": 500,
+      "oil": 300,
+      "rare": 0,
+      "gold": 500,
+      "timeSec": 3600
+    },
+    "reqBuilding": 3,
+    "mult": 1.1
+  },
+  {
+    "id": 17,
+    "name": "高密度居住技术",
+    "category": "城市",
+    "effect": "住宅人口容量 +10%/级",
+    "l1": {
+      "food": 0,
+      "stone": 500,
+      "oil": 300,
+      "rare": 0,
+      "gold": 500,
+      "timeSec": 3600
+    },
+    "reqBuilding": 2,
+    "mult": 1.1
+  },
+  {
+    "id": 18,
+    "name": "城墙耐久技术",
+    "category": "城市",
+    "effect": "城墙耐久 +10%/级",
+    "l1": {
+      "food": 0,
+      "stone": 500,
+      "oil": 300,
+      "rare": 0,
+      "gold": 400,
+      "timeSec": 2880
+    },
+    "reqBuilding": 8,
+    "mult": 0.8
+  },
+  {
+    "id": 19,
+    "name": "城防空间技术",
+    "category": "城市",
+    "effect": "城防空间 +15%/级",
+    "l1": {
+      "food": 0,
+      "stone": 300,
+      "oil": 0,
+      "rare": 500,
+      "gold": 500,
+      "timeSec": 3600
+    },
+    "reqBuilding": 8
+  },
+  {
+    "id": 20,
+    "name": "反掠夺技术",
+    "category": "城市",
+    "effect": "被掠夺时仓库保留比例提高",
+    "l1": {
+      "food": 0,
+      "stone": 500,
+      "oil": 300,
+      "rare": 0,
+      "gold": 500,
+      "timeSec": 3600
+    },
+    "reqBuilding": 3,
+    "mult": 1.1
+  },
+  {
+    "id": 21,
+    "name": "快速动员技术",
+    "category": "城市",
+    "effect": "训练速度 +10%~50%/级",
+    "l1": {
+      "food": 0,
+      "stone": 300,
+      "oil": 300,
+      "rare": 500,
+      "gold": 750,
+      "timeSec": 5400
+    },
+    "labPlus": true,
+    "goldFloor": 1000000,
+    "l10TimeMult": 1.8
+  },
+  {
+    "id": 22,
+    "name": "科研协作技术",
+    "category": "城市",
+    "effect": "科技研究时间 −10%~50%/级",
+    "l1": {
+      "food": 0,
+      "stone": 0,
+      "oil": 0,
+      "rare": 0,
+      "gold": 990,
+      "timeSec": 7128
+    },
+    "labPlus": true,
+    "goldOnly": true,
+    "goldFloor": 1000000,
+    "l10TimeMult": 1.8
+  },
+  {
+    "id": 23,
+    "name": "伤病治愈",
+    "category": "城市",
+    "effect": "战斗损失进入医院的基础比例 +5%/级（基础10%，L10为60%）；可治疗上限=医院等级",
+    "l1": {
+      "food": 0,
+      "stone": 0,
+      "oil": 0,
+      "rare": 0,
+      "gold": 15000,
+      "timeSec": 3600
+    },
+    "healing": true
+  }
+]

@@ -1,0 +1,5 @@
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+COPY app/ag-boot-0.1.0.jar /app/ag-boot.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "/app/ag-boot.jar"]

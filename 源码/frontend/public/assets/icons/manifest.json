@@ -1,0 +1,688 @@
+{
+  "version": 1,
+  "style": "dark tactical HUD, amber/teal/blue accents, 256x256 PNG (Cocos Creator/canvas ready)",
+  "generated": "2026-11-24T04:02:35.441Z",
+  "categories": {
+    "troops": [
+      {
+        "id": 1,
+        "name": "步兵",
+        "file": "troops/1.png",
+        "svg": "svg/troops/1.svg",
+        "glyph": "rifle"
+      },
+      {
+        "id": 3,
+        "name": "卡车",
+        "file": "troops/3.png",
+        "svg": "svg/troops/3.svg",
+        "glyph": "truck"
+      },
+      {
+        "id": 4,
+        "name": "装甲车",
+        "file": "troops/4.png",
+        "svg": "svg/troops/4.svg",
+        "glyph": "jeep"
+      },
+      {
+        "id": 5,
+        "name": "轻型坦克",
+        "file": "troops/5.png",
+        "svg": "svg/troops/5.svg",
+        "glyph": "tank"
+      },
+      {
+        "id": 6,
+        "name": "突击火箭炮",
+        "file": "troops/6.png",
+        "svg": "svg/troops/6.svg",
+        "glyph": "missile-pod"
+      },
+      {
+        "id": 7,
+        "name": "重型坦克",
+        "file": "troops/7.png",
+        "svg": "svg/troops/7.svg",
+        "glyph": "battle-tank"
+      },
+      {
+        "id": 8,
+        "name": "重型火箭炮",
+        "file": "troops/8.png",
+        "svg": "svg/troops/8.svg",
+        "glyph": "missile-launcher"
+      },
+      {
+        "id": 9,
+        "name": "侦察机",
+        "file": "troops/9.png",
+        "svg": "svg/troops/9.svg",
+        "glyph": "biplane"
+      },
+      {
+        "id": 10,
+        "name": "歼击机",
+        "file": "troops/10.png",
+        "svg": "svg/troops/10.svg",
+        "glyph": "jet-fighter"
+      },
+      {
+        "id": 11,
+        "name": "轰炸机",
+        "file": "troops/11.png",
+        "svg": "svg/troops/11.svg",
+        "glyph": "stealth-bomber"
+      },
+      {
+        "id": 12,
+        "name": "特战队",
+        "file": "troops/12.png",
+        "svg": "svg/troops/12.svg",
+        "glyph": "parachute"
+      },
+      {
+        "id": 13,
+        "name": "驱逐舰",
+        "file": "troops/13.png",
+        "svg": "svg/troops/13.svg",
+        "glyph": "iron-hulled-warship"
+      },
+      {
+        "id": 14,
+        "name": "护卫舰",
+        "file": "troops/14.png",
+        "svg": "svg/troops/14.svg",
+        "glyph": "scout-ship"
+      },
+      {
+        "id": 15,
+        "name": "潜艇",
+        "file": "troops/15.png",
+        "svg": "svg/troops/15.svg",
+        "glyph": "submarine"
+      },
+      {
+        "id": 16,
+        "name": "战列舰",
+        "file": "troops/16.png",
+        "svg": "svg/troops/16.svg",
+        "glyph": "battleship"
+      },
+      {
+        "id": 17,
+        "name": "航空母舰",
+        "file": "troops/17.png",
+        "svg": "svg/troops/17.svg",
+        "glyph": "carrier"
+      },
+      {
+        "id": 18,
+        "name": "无人机",
+        "file": "troops/18.svg",
+        "svg": "troops/18.svg",
+        "glyph": "drone"
+      },
+      {
+        "id": 19,
+        "name": "机器狗",
+        "file": "troops/19.svg",
+        "svg": "troops/19.svg",
+        "glyph": "robot-dog"
+      }
+    ],
+    "buildings": [
+      {
+        "id": 1,
+        "name": "市政中心",
+        "file": "buildings/1.png",
+        "svg": "svg/buildings/1.svg",
+        "glyph": "capitol"
+      },
+      {
+        "id": 2,
+        "name": "住宅",
+        "file": "buildings/2.png",
+        "svg": "svg/buildings/2.svg",
+        "glyph": "house"
+      },
+      {
+        "id": 3,
+        "name": "仓库",
+        "file": "buildings/3.png",
+        "svg": "svg/buildings/3.svg",
+        "glyph": "warehouse"
+      },
+      {
+        "id": 4,
+        "name": "农场",
+        "file": "buildings/4.png",
+        "svg": "svg/buildings/4.svg",
+        "glyph": "farm-tractor"
+      },
+      {
+        "id": 5,
+        "name": "矿场",
+        "file": "buildings/5.png",
+        "svg": "svg/buildings/5.svg",
+        "glyph": "gold-mine"
+      },
+      {
+        "id": 6,
+        "name": "油井",
+        "file": "buildings/6.png",
+        "svg": "svg/buildings/6.svg",
+        "glyph": "oil-pump"
+      },
+      {
+        "id": 7,
+        "name": "稀土矿",
+        "file": "buildings/7.png",
+        "svg": "svg/buildings/7.svg",
+        "glyph": "crystal-cluster"
+      },
+      {
+        "id": 8,
+        "name": "城墙",
+        "file": "buildings/8.png",
+        "svg": "svg/buildings/8.svg",
+        "glyph": "defensive-wall"
+      },
+      {
+        "id": 9,
+        "name": "轻工厂",
+        "file": "buildings/9.png",
+        "svg": "svg/buildings/9.svg",
+        "glyph": "factory"
+      },
+      {
+        "id": 10,
+        "name": "重工厂",
+        "file": "buildings/10.png",
+        "svg": "svg/buildings/10.svg",
+        "glyph": "factory-arm"
+      },
+      {
+        "id": 11,
+        "name": "兵工厂",
+        "file": "buildings/11.png",
+        "svg": "svg/buildings/11.svg",
+        "glyph": "barracks"
+      },
+      {
+        "id": 12,
+        "name": "机场",
+        "file": "buildings/12.png",
+        "svg": "svg/buildings/12.svg",
+        "glyph": "control-tower"
+      },
+      {
+        "id": 13,
+        "name": "船坞",
+        "file": "buildings/13.png",
+        "svg": "svg/buildings/13.svg",
+        "glyph": "harbor-dock"
+      },
+      {
+        "id": 15,
+        "name": "资源交易中心",
+        "file": "buildings/15.png",
+        "svg": "svg/buildings/15.svg",
+        "glyph": "trade"
+      },
+      {
+        "id": 16,
+        "name": "指挥部",
+        "file": "buildings/16.png",
+        "svg": "svg/buildings/16.svg",
+        "glyph": "star-flag"
+      },
+      {
+        "id": 17,
+        "name": "军校",
+        "file": "buildings/17.png",
+        "svg": "svg/buildings/17.svg",
+        "glyph": "laurels"
+      },
+      {
+        "id": 18,
+        "name": "参谋部",
+        "file": "buildings/18.png",
+        "svg": "svg/buildings/18.svg",
+        "glyph": "shoulder-armor"
+      },
+      {
+        "id": 19,
+        "name": "科研中心",
+        "file": "buildings/19.png",
+        "svg": "svg/buildings/19.svg",
+        "glyph": "atom"
+      }
+    ],
+    "items": [
+      {
+        "id": 1,
+        "name": "将星令",
+        "file": "items/1.png",
+        "svg": "svg/items/1.svg",
+        "glyph": "allied-star"
+      },
+      {
+        "id": 2,
+        "name": "兵书残卷",
+        "file": "items/2.png",
+        "svg": "svg/items/2.svg",
+        "glyph": "book-cover"
+      },
+      {
+        "id": 3,
+        "name": "破格令",
+        "file": "items/3.png",
+        "svg": "svg/items/3.svg",
+        "glyph": "padlock-open"
+      },
+      {
+        "id": 4,
+        "name": "悟道卷",
+        "file": "items/4.png",
+        "svg": "svg/items/4.svg",
+        "glyph": "spiral-bloom"
+      },
+      {
+        "id": 5,
+        "name": "演武卷",
+        "file": "items/5.png",
+        "svg": "svg/items/5.svg",
+        "glyph": "crossed-swords"
+      },
+      {
+        "id": 6,
+        "name": "战功簿",
+        "file": "items/6.png",
+        "svg": "svg/items/6.svg",
+        "glyph": "medal"
+      },
+      {
+        "id": 7,
+        "name": "真传卷",
+        "file": "items/7.png",
+        "svg": "svg/items/7.svg",
+        "glyph": "scroll-unfurled"
+      },
+      {
+        "id": 8,
+        "name": "资源箱·小",
+        "file": "items/8.png",
+        "svg": "svg/items/8.svg",
+        "glyph": "present"
+      },
+      {
+        "id": 9,
+        "name": "资源箱·中",
+        "file": "items/9.png",
+        "svg": "svg/items/9.svg",
+        "glyph": "cardboard-box"
+      },
+      {
+        "id": 10,
+        "name": "资源箱·大",
+        "file": "items/10.png",
+        "svg": "svg/items/10.svg",
+        "glyph": "chest"
+      },
+      {
+        "id": 11,
+        "name": "黄金箱·小",
+        "file": "items/11.png",
+        "svg": "svg/items/11.svg",
+        "glyph": "coins"
+      },
+      {
+        "id": 12,
+        "name": "黄金箱·中",
+        "file": "items/12.png",
+        "svg": "svg/items/12.svg",
+        "glyph": "money-stack"
+      },
+      {
+        "id": 13,
+        "name": "黄金箱·大",
+        "file": "items/13.png",
+        "svg": "svg/items/13.svg",
+        "glyph": "bank"
+      },
+      {
+        "id": 14,
+        "name": "指定资源箱",
+        "file": "items/14.png",
+        "svg": "svg/items/14.svg",
+        "glyph": "toolbox"
+      },
+      {
+        "id": 15,
+        "name": "珠宝箱·小",
+        "file": "items/15.png",
+        "svg": "svg/items/15.svg",
+        "glyph": "ring-box"
+      },
+      {
+        "id": 16,
+        "name": "珠宝箱·中",
+        "file": "items/16.png",
+        "svg": "svg/items/16.svg",
+        "glyph": "gems"
+      },
+      {
+        "id": 17,
+        "name": "珠宝箱·大",
+        "file": "items/17.png",
+        "svg": "svg/items/17.svg",
+        "glyph": "jewel-crown"
+      },
+      {
+        "id": 18,
+        "name": "指定珠宝箱·小",
+        "file": "items/18.png",
+        "svg": "svg/items/18.svg",
+        "glyph": "engagement-ring"
+      },
+      {
+        "id": 19,
+        "name": "指定珠宝箱·中",
+        "file": "items/19.png",
+        "svg": "svg/items/19.svg",
+        "glyph": "gem-pendant"
+      },
+      {
+        "id": 20,
+        "name": "指定珠宝箱·大",
+        "file": "items/20.png",
+        "svg": "svg/items/20.svg",
+        "glyph": "crown"
+      },
+      {
+        "id": 21,
+        "name": "阵法残卷",
+        "file": "items/21.png",
+        "svg": "svg/items/21.svg",
+        "glyph": "bamboo"
+      },
+      {
+        "id": 22,
+        "name": "阵法秘典",
+        "file": "items/22.png",
+        "svg": "svg/items/22.svg",
+        "glyph": "spell-book"
+      },
+      {
+        "id": 23,
+        "name": "人口令",
+        "file": "items/23.png",
+        "svg": "svg/items/23.svg",
+        "glyph": "meeple-group"
+      },
+      {
+        "id": 24,
+        "name": "随机迁城令",
+        "file": "items/24.png",
+        "svg": "svg/items/24.svg",
+        "glyph": "magic-portal"
+      },
+      {
+        "id": 25,
+        "name": "高级迁城令",
+        "file": "items/25.png",
+        "svg": "svg/items/25.svg",
+        "glyph": "treasure-map"
+      },
+      {
+        "id": 26,
+        "name": "施工队扩编令",
+        "file": "items/26.png",
+        "svg": "svg/items/26.svg",
+        "glyph": "cargo-crane"
+      },
+      {
+        "id": 27,
+        "name": "加速券·30%",
+        "file": "items/27.png",
+        "svg": "svg/items/27.svg",
+        "glyph": "fast-forward-button"
+      },
+      {
+        "id": 28,
+        "name": "加速券·10分钟",
+        "file": "items/28.png",
+        "svg": "svg/items/28.svg",
+        "glyph": "stopwatch"
+      },
+      {
+        "id": 29,
+        "name": "立即完成令",
+        "file": "items/29.png",
+        "svg": "svg/items/29.svg",
+        "glyph": "lightning-arc"
+      },
+      {
+        "id": 30,
+        "name": "加速券·1小时",
+        "file": "items/30.png",
+        "svg": "svg/items/30.svg",
+        "glyph": "hourglass"
+      },
+      {
+        "id": 31,
+        "name": "加速券·3小时",
+        "file": "items/31.png",
+        "svg": "svg/items/31.svg",
+        "glyph": "sands-of-time"
+      },
+      {
+        "id": 32,
+        "name": "加速券·5小时",
+        "file": "items/32.png",
+        "svg": "svg/items/32.svg",
+        "glyph": "cuckoo-clock"
+      },
+      {
+        "id": 33,
+        "name": "施工队完工令",
+        "file": "items/33.png",
+        "svg": "svg/items/33.svg",
+        "glyph": "finish-line"
+      }
+    ],
+    "jewels": [
+      {
+        "id": 1,
+        "name": "嘉禾珠",
+        "file": "jewels/1.png",
+        "svg": "svg/jewels/1.svg",
+        "glyph": "oyster-pearl"
+      },
+      {
+        "id": 2,
+        "name": "沉香珀",
+        "file": "jewels/2.png",
+        "svg": "svg/jewels/2.svg",
+        "glyph": "jeweled-chalice"
+      },
+      {
+        "id": 3,
+        "name": "昆冈玉",
+        "file": "jewels/3.png",
+        "svg": "svg/jewels/3.svg",
+        "glyph": "emerald"
+      },
+      {
+        "id": 4,
+        "name": "玄曜晶",
+        "file": "jewels/4.png",
+        "svg": "svg/jewels/4.svg",
+        "glyph": "crystal-cluster"
+      },
+      {
+        "id": 5,
+        "name": "沧溟珠",
+        "file": "jewels/5.png",
+        "svg": "svg/jewels/5.svg",
+        "glyph": "mineral-pearls"
+      }
+    ],
+    "defenses": [
+      {
+        "id": 1,
+        "name": "碉堡",
+        "file": "defenses/1.png",
+        "svg": "svg/defenses/1.svg",
+        "glyph": "bunker"
+      },
+      {
+        "id": 2,
+        "name": "反坦克炮",
+        "file": "defenses/2.png",
+        "svg": "svg/defenses/2.svg",
+        "glyph": "field-gun"
+      },
+      {
+        "id": 3,
+        "name": "防空炮",
+        "file": "defenses/3.png",
+        "svg": "svg/defenses/3.svg",
+        "glyph": "anti-aircraft-gun"
+      },
+      {
+        "id": 4,
+        "name": "榴弹炮阵地",
+        "file": "defenses/4.png",
+        "svg": "svg/defenses/4.svg",
+        "glyph": "cannon"
+      },
+      {
+        "id": 5,
+        "name": "岸防导弹",
+        "file": "defenses/5.png",
+        "svg": "svg/defenses/5.svg",
+        "glyph": "missile-launcher"
+      }
+    ],
+    "categories": [
+      {
+        "id": 1,
+        "name": "全部",
+        "file": "categories/1.png",
+        "svg": "svg/categories/1.svg",
+        "glyph": "swords-emblem"
+      },
+      {
+        "id": 2,
+        "name": "陆军",
+        "file": "categories/2.png",
+        "svg": "svg/categories/2.svg",
+        "glyph": "flamethrower-soldier"
+      },
+      {
+        "id": 3,
+        "name": "空军",
+        "file": "categories/3.png",
+        "svg": "svg/categories/3.svg",
+        "glyph": "jet-fighter"
+      },
+      {
+        "id": 4,
+        "name": "海军",
+        "file": "categories/4.png",
+        "svg": "svg/categories/4.svg",
+        "glyph": "battleship"
+      }
+    ],
+    "reports": [
+      {
+        "id": 1,
+        "name": "侦查",
+        "file": "reports/1.png",
+        "svg": "svg/reports/1.svg",
+        "glyph": "magnifying-glass"
+      },
+      {
+        "id": 2,
+        "name": "掠夺",
+        "file": "reports/2.png",
+        "svg": "svg/reports/2.svg",
+        "glyph": "grab"
+      },
+      {
+        "id": 3,
+        "name": "征服",
+        "file": "reports/3.png",
+        "svg": "svg/reports/3.svg",
+        "glyph": "castle"
+      }
+    ],
+    "nav": [
+      {
+        "id": 1,
+        "name": "城市内政",
+        "file": "nav/1.png",
+        "svg": "svg/nav/1.svg",
+        "glyph": "capitol"
+      },
+      {
+        "id": 2,
+        "name": "我的部队",
+        "file": "nav/2.png",
+        "svg": "svg/nav/2.svg",
+        "glyph": "crossed-swords"
+      },
+      {
+        "id": 3,
+        "name": "科技研究",
+        "file": "nav/3.png",
+        "svg": "svg/nav/3.svg",
+        "glyph": "atom"
+      },
+      {
+        "id": 4,
+        "name": "世界地图",
+        "file": "nav/4.png",
+        "svg": "svg/nav/4.svg",
+        "glyph": "world"
+      },
+      {
+        "id": 5,
+        "name": "我的野地",
+        "file": "nav/5.png",
+        "svg": "svg/nav/5.svg",
+        "glyph": "treasure-map"
+      },
+      {
+        "id": 6,
+        "name": "指挥部",
+        "file": "nav/6.png",
+        "svg": "svg/nav/6.svg",
+        "glyph": "control-tower"
+      },
+      {
+        "id": 7,
+        "name": "战报中心",
+        "file": "nav/7.png",
+        "svg": "svg/nav/7.svg",
+        "glyph": "scroll-unfurled"
+      },
+      {
+        "id": 8,
+        "name": "我的包裹",
+        "file": "nav/8.png",
+        "svg": "svg/nav/8.svg",
+        "glyph": "chest"
+      },
+      {
+        "id": 9,
+        "name": "全区排行",
+        "file": "nav/9.png",
+        "svg": "svg/nav/9.svg",
+        "glyph": "podium"
+      }
+    ]
+  }
+}

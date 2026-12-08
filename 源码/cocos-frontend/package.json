@@ -1,0 +1,16 @@
+{
+  "name": "cocos-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "vite",
+    "setup": "node scripts/copy-engine.js",
+    "postinstall": "node scripts/copy-engine.js"
+  },
+  "dependencies": {
+    "cocos2d-html5": "2.2.2"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}

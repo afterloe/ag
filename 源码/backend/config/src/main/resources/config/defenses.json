@@ -1,0 +1,97 @@
+[
+  {
+    "id": 1,
+    "name": "碉堡",
+    "space": 1,
+    "hp": 300,
+    "armor": 15,
+    "atk": 20,
+    "range": 3,
+    "vsAir": 0.3,
+    "vsGround": 1.5,
+    "vsSea": 0.5,
+    "buildSec": 120,
+    "cost": {
+      "stone": 720,
+      "oil": 180,
+      "rare": 60
+    },
+    "desc": "基础步兵工事，造价低廉、对地压制，城防第一道血墙"
+  },
+  {
+    "id": 2,
+    "name": "反坦克炮",
+    "space": 2,
+    "hp": 250,
+    "armor": 20,
+    "atk": 60,
+    "range": 6,
+    "vsAir": 0.1,
+    "vsGround": 2.5,
+    "vsSea": 0.4,
+    "buildSec": 300,
+    "cost": {
+      "stone": 1260,
+      "oil": 240,
+      "rare": 300
+    },
+    "desc": "穿甲直射炮，对陆军（尤其重坦）克制之王"
+  },
+  {
+    "id": 3,
+    "name": "防空炮",
+    "space": 2,
+    "hp": 200,
+    "armor": 12,
+    "atk": 45,
+    "range": 6,
+    "vsAir": 2.5,
+    "vsGround": 0.3,
+    "vsSea": 0.5,
+    "buildSec": 300,
+    "cost": {
+      "stone": 360,
+      "oil": 180,
+      "rare": 1260
+    },
+    "desc": "高炮阵地，混编进攻方的空军会被优先点名"
+  },
+  {
+    "id": 4,
+    "name": "榴弹炮阵地",
+    "space": 3,
+    "hp": 400,
+    "armor": 25,
+    "atk": 70,
+    "range": 10,
+    "vsAir": 0.1,
+    "vsGround": 1.8,
+    "vsSea": 0.3,
+    "buildSec": 600,
+    "cost": {
+      "stone": 1680,
+      "oil": 600,
+      "rare": 420
+    },
+    "desc": "曲射远程炮，射程 10 格，纵深覆盖陆军集群"
+  },
+  {
+    "id": 5,
+    "name": "岸防导弹",
+    "space": 3,
+    "hp": 350,
+    "armor": 18,
+    "atk": 80,
+    "range": 12,
+    "vsAir": 0.3,
+    "vsGround": 0.4,
+    "vsSea": 2.5,
+    "buildSec": 900,
+    "cost": {
+      "stone": 540,
+      "oil": 2160,
+      "rare": 540
+    },
+    "desc": "远程反舰导弹，海岸城市对海军克制之王"
+  }
+]

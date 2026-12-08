@@ -1,0 +1,93 @@
+{
+  "unlockTownhallLevel": 4,
+  "changeItemId": 34,
+  "races": [
+    {
+      "id": 1,
+      "key": "chaomang",
+      "name": "朝蟒",
+      "color": "#e07a3f",
+      "desc": "陆战与远征之族。蛇行万里，以兵力与暴击撕开敌阵。",
+      "counters": 3,
+      "counterName": "夜兔",
+      "branch": "land",
+      "branchName": "陆军",
+      "finalDamageBonus": 0.08,
+      "branchAttrMult": 1.05,
+      "marchUnitCapMult": 1.10,
+      "marchOilMult": 0.90,
+      "critRateAdd": 0.05,
+      "dodgeRateAdd": 0.0,
+      "productionMult": 1.0,
+      "buildCostMult": 1.0,
+      "techSpeedMult": 1.0,
+      "techCostMult": 1.0,
+      "rangeMult": 1.0,
+      "bonusTexts": [
+        "对战夜兔：最终伤害 +8%",
+        "陆军全属性 +5%",
+        "单支兵数上限 +10%",
+        "出征石油消耗 -10%",
+        "战斗暴击率 +5%"
+      ]
+    },
+    {
+      "id": 2,
+      "key": "xixiao",
+      "name": "夕鸮",
+      "color": "#8f7bd8",
+      "desc": "空天与科研之族。夜枭掠空，以科技与闪避制敌。",
+      "counters": 1,
+      "counterName": "朝蟒",
+      "branch": "air",
+      "branchName": "空军",
+      "finalDamageBonus": 0.08,
+      "branchAttrMult": 1.05,
+      "marchUnitCapMult": 1.0,
+      "marchOilMult": 1.0,
+      "critRateAdd": 0.0,
+      "dodgeRateAdd": 0.05,
+      "productionMult": 1.0,
+      "buildCostMult": 1.0,
+      "techSpeedMult": 1.10,
+      "techCostMult": 0.90,
+      "rangeMult": 1.0,
+      "bonusTexts": [
+        "对战朝蟒：最终伤害 +8%",
+        "空军全属性 +5%",
+        "科技研究速度 +10%",
+        "科技研究成本 -10%",
+        "战斗闪避率 +5%"
+      ]
+    },
+    {
+      "id": 3,
+      "key": "yetu",
+      "name": "夜兔",
+      "color": "#5aa9c9",
+      "desc": "海洋与经营之族。月兔踏浪，以资源与射程取胜。",
+      "counters": 2,
+      "counterName": "夕鸮",
+      "branch": "sea",
+      "branchName": "海军",
+      "finalDamageBonus": 0.08,
+      "branchAttrMult": 1.05,
+      "marchUnitCapMult": 1.0,
+      "marchOilMult": 1.0,
+      "critRateAdd": 0.0,
+      "dodgeRateAdd": 0.0,
+      "productionMult": 1.10,
+      "buildCostMult": 0.90,
+      "techSpeedMult": 1.0,
+      "techCostMult": 1.0,
+      "rangeMult": 1.05,
+      "bonusTexts": [
+        "对战夕鸮：最终伤害 +8%",
+        "海军全属性 +5%",
+        "资源产出 +10%",
+        "建筑成本 -10%",
+        "全军射程 +5%"
+      ]
+    }
+  ]
+}

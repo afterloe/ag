@@ -1,0 +1,11 @@
+[
+  {"id": 0, "name": "普通", "bigCounter": [], "smallCounter": [2, 4, 6, 8], "levels": []},
+  {"id": 1, "name": "天覆阵", "bigCounter": [2, 5], "smallCounter": [0, 7], "levels": [{"atk": 0.20}, {"atk": 0.24}, {"atk": 0.28}, {"atk": 0.32}, {"atk": 0.36}], "speedMod": -0.15},
+  {"id": 2, "name": "地载阵", "bigCounter": [3, 6], "smallCounter": [4, 8], "levels": [{"def": 0.20}, {"def": 0.24}, {"def": 0.28}, {"def": 0.32}, {"def": 0.36}]},
+  {"id": 3, "name": "风扬阵", "bigCounter": [1, 7], "smallCounter": [0, 8], "levels": [{"atk": 0.10, "speed": 0.10}, {"atk": 0.12, "speed": 0.12}, {"atk": 0.14, "speed": 0.14}, {"atk": 0.16, "speed": 0.16}, {"atk": 0.18, "speed": 0.18}]},
+  {"id": 4, "name": "云垂阵", "bigCounter": [7, 8], "smallCounter": [1, 3], "levels": [{"def": 0.10, "speed": 0.10}, {"def": 0.12, "speed": 0.12}, {"def": 0.14, "speed": 0.14}, {"def": 0.16, "speed": 0.16}, {"def": 0.18, "speed": 0.18}]},
+  {"id": 5, "name": "龙飞阵", "bigCounter": [4], "smallCounter": [0, 3, 2], "levels": [{"hp": 0.10, "range": 1}, {"hp": 0.12, "range": 1}, {"hp": 0.14, "range": 1}, {"hp": 0.16, "range": 1}, {"hp": 0.18, "range": 1}]},
+  {"id": 6, "name": "虎翼阵", "bigCounter": [3, 4], "smallCounter": [1, 5], "levels": [{"atk": 0.10, "initiative": 0.10}, {"atk": 0.12, "initiative": 0.12}, {"atk": 0.14, "initiative": 0.14}, {"atk": 0.16, "initiative": 0.16}, {"atk": 0.18, "initiative": 0.18}]},
+  {"id": 7, "name": "鸟翔阵", "bigCounter": [2, 6], "smallCounter": [0, 5], "levels": [{"speed": 0.20}, {"speed": 0.24}, {"speed": 0.28}, {"speed": 0.32}, {"speed": 0.36}]},
+  {"id": 8, "name": "蛇蟠阵", "bigCounter": [1], "smallCounter": [5, 6, 7], "levels": [{"dodge": 0.08, "crit": 0.08}, {"dodge": 0.10, "crit": 0.10}, {"dodge": 0.12, "crit": 0.12}, {"dodge": 0.14, "crit": 0.14}, {"dodge": 0.16, "crit": 0.16}]}
+]

@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:16
+    # 老版 Docker(20.10.x) 默认 seccomp 拦截 clone3，导致 glibc fork 报 ENOMEM；生产请升级 Docker 后移除
+    security_opt:
+      - seccomp:unconfined
+    environment:
+      POSTGRES_DB: aggame
+      POSTGRES_USER: ag
+      POSTGRES_PASSWORD: ag123456
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:6.2
+    security_opt:
+      - seccomp:unconfined
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:

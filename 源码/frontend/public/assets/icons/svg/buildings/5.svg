@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b2732"/><stop offset="0.55" stop-color="#0d161e"/><stop offset="1" stop-color="#070d12"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#d8b060" stop-opacity="0.28"/><stop offset="0.65" stop-color="#d8b060" stop-opacity="0.07"/><stop offset="1" stop-color="#d8b060" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M16 0H0V16" fill="none" stroke="#d8b060" stroke-width="0.7" opacity="0.15"/>
+    </pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000" flood-opacity="0.75"/>
+    </filter>
+  </defs>
+  <rect x="5" y="5" width="246" height="246" rx="34" fill="url(#bg)" stroke="#d8b060" stroke-opacity="0.65" stroke-width="2.5"/>
+  <rect x="12" y="12" width="232" height="232" rx="28" fill="url(#grid)" opacity="0.26"/>
+  <circle cx="128" cy="122" r="104" fill="url(#glow)"/>
+  <path d="M28 62V38a10 10 0 0 1 10-10h24" fill="none" stroke="#d8b060" stroke-width="3" opacity="0.6" stroke-linecap="round"/>
+  <path d="M228 194v24a10 10 0 0 1-10 10h-24" fill="none" stroke="#d8b060" stroke-width="3" opacity="0.6" stroke-linecap="round"/>
+  <ellipse cx="128" cy="183" rx="70" ry="12" fill="#000" opacity="0.32"/>
+  <g transform="translate(128 126) scale(0.355) translate(-256 -256)" color="#ffe3a0" fill="#ffe3a0" opacity="1" filter="url(#shadow)">
+    <g><path fill="currentColor" d="m403.818 33.117l-369.554 15.4v46.012L426.97 79.425l-23.152-46.31zM385.334 99.04l-30.408 1.17l9.78 185.806l38.554-7.71zm-135.152 5.198l-18.39.71l-2.694 15.61l-26.578 18.75l.13.866l-.273-.047l-3.063 17.738l6.188 1.07l4.617 30.395l31.532 5.445l14.543-27.088l6.186 1.07l3.063-17.74l-.273-.046l.416-.773l-18.75-26.578zm-77.444 2.98l-22.82.878l-39.47 54.775l-1.692 33.138l63.982-88.79zm-77.625 2.985l-31.275 1.203l-28.72 272.832l45.66 6.733l14.335-280.767zM236.928 128.1l14.457 20.49l-34.947-6.035zm-20.516 32.718l28.87 4.985l-7.012 13.064l-19.63-3.39l-2.228-14.66zM437.12 289.89l-76.434 15.288l-44.99-14.998l-28.706 28.703h169.457zm-260.05 2.268l-9.42 20.725h-16.386v18h8.205l-7.275 16h-22.93v18h14.75l-8.183 18h-26.568v18h18.386l-13.636 30h-24.75v18h16.568l-8.762 19.275l16.387 7.45l12.147-26.725h143.423l-6.75-18H133.785l13.637-30h103.605l-6.75-18h-88.673l8.18-18h73.74l-6.75-18h-58.807l7.273-16h45.535l-4.498-12h41.258l6-6h-80.113l6.035-13.276l-16.387-7.45zm69.182 44.725l40.36 107.635c6.022-8.242 15.748-13.635 26.652-13.635c11.916 0 22.43 6.438 28.234 16h55.53c5.804-9.562 16.32-16 28.236-16c10.424 0 19.768 4.93 25.832 12.564l26.64-106.564zm67.012 112c-8.39 0-15 6.61-15 15s6.61 15 15 15s15-6.61 15-15s-6.61-15-15-15m112 0c-8.39 0-15 6.61-15 15s6.61 15 15 15s15-6.61 15-15s-6.61-15-15-15"/></g>
+  </g>
+  <path d="M104 218h48" stroke="#d8b060" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="128" cy="218" r="3.5" fill="#d8b060"/>
+</svg>

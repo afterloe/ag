@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b2732"/><stop offset="0.55" stop-color="#0d161e"/><stop offset="1" stop-color="#070d12"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#d8a44e" stop-opacity="0.28"/><stop offset="0.65" stop-color="#d8a44e" stop-opacity="0.07"/><stop offset="1" stop-color="#d8a44e" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M16 0H0V16" fill="none" stroke="#d8a44e" stroke-width="0.7" opacity="0.15"/>
+    </pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000" flood-opacity="0.75"/>
+    </filter>
+  </defs>
+  <rect x="5" y="5" width="246" height="246" rx="34" fill="url(#bg)" stroke="#d8a44e" stroke-opacity="0.65" stroke-width="2.5"/>
+  <rect x="12" y="12" width="232" height="232" rx="28" fill="url(#grid)" opacity="0.26"/>
+  <circle cx="128" cy="122" r="104" fill="url(#glow)"/>
+  <path d="M28 62V38a10 10 0 0 1 10-10h24" fill="none" stroke="#d8a44e" stroke-width="3" opacity="0.6" stroke-linecap="round"/>
+  <path d="M228 194v24a10 10 0 0 1-10 10h-24" fill="none" stroke="#d8a44e" stroke-width="3" opacity="0.6" stroke-linecap="round"/>
+  <ellipse cx="128" cy="183" rx="70" ry="12" fill="#000" opacity="0.32"/>
+  <g transform="translate(128 126) scale(0.355) translate(-256 -256)" color="#ffe0a0" fill="#ffe0a0" opacity="1" filter="url(#shadow)">
+    <g><path fill="currentColor" d="m240.287 127.394l-23.78-19.145l108.861-13.892l2.751 21.828zM180.746 107.7h-62.91l-17.88 44.576h136.067zm275.78 247.033a62.91 62.91 0 1 0-62.911 62.91a62.91 62.91 0 0 0 62.91-62.91zm-279.205 0a62.91 62.91 0 1 0-62.91 62.91a62.91 62.91 0 0 0 62.91-62.91M486 347.25a20.55 20.55 0 0 1-7.922 16.216a84.917 84.917 0 1 0-168.362 4.388H198.31a84.903 84.903 0 1 0-168.788-13.686a26.83 26.83 0 0 1-3.329-16.504l16.753-143.165a22.914 22.914 0 0 1 22.762-20.26h241.904a15 15 0 0 1 11.787 5.736l44.012 56.089l105.383 22.941zM337.815 239.255l-35.856-50.656h-93.265v50.683h129.135z"/></g>
+  </g>
+  <path d="M104 218h48" stroke="#d8a44e" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="128" cy="218" r="3.5" fill="#d8a44e"/>
+</svg>

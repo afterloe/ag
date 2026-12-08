@@ -1,0 +1,80 @@
+# ============================================================
+# 崛起Utrl · 开源仓库忽略规则
+# 原则：源码与文档入库；密钥、运行时数据、构建产物一律排除
+# ============================================================
+
+# ---------- 操作系统 / 编辑器 ----------
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+.idea/
+*.iml
+.vscode/
+*.swp
+*~
+
+# ---------- 本地环境与密钥（绝不可提交） ----------
+.env
+.env.*
+!.env.example
+!.env.native.example
+*.pem
+*.key
+*.jks
+*.keystore
+*.p12
+id_rsa*
+id_ed25519*
+.npmrc
+.dsh/
+
+# ---------- 运行时数据 / 日志 ----------
+.run/
+*.log
+hs_err_pid*
+replay_pid*
+*.tmp
+*.bak
+*.orig
+
+# ---------- 数据库快照 / 备份 ----------
+*.dump
+*.rdb
+*.sql.gz
+源码/release/db/snapshot/
+
+# ---------- Java / Maven ----------
+target/
+*.class
+*.jar
+*.war
+!.mvn/wrapper/maven-wrapper.jar
+
+# ---------- Node / 前端构建 ----------
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# ---------- 发布产物（保留部署配置与脚本） ----------
+源码/release/app/
+源码/release/db/
+*.zip
+
+# ---------- 工作区私有数据（内部笔记，不公开） ----------
+.workbuddy/

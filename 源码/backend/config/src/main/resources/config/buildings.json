@@ -1,0 +1,400 @@
+[
+  {
+    "id": 1,
+    "name": "市政中心",
+    "kind": "townhall",
+    "res": null,
+    "maxCount": 1,
+    "desc": "城市等级 = 市政中心等级：决定资源地块数（每级 +4）与基础存储容量；可调整税率、任命市长",
+    "cost": {
+      "food": 0,
+      "stone": 1000,
+      "oil": 500,
+      "rare": 200
+    },
+    "baseTime": 600,
+    "rateBase": 0,
+    "ratePer": 0,
+    "capBase": 0,
+    "capPer": 0,
+    "workerBase": 0,
+    "workerPer": 0
+  },
+  {
+    "id": 2,
+    "name": "住宅",
+    "kind": "free",
+    "res": null,
+    "maxCount": 99,
+    "desc": "增加人口上限：单座 = 80×等级×(等级+4)，等级越高每级增量越大；生产建筑/住宅升级受市政中心等级限制（升 N 级需市政中心 ≥ N−1）",
+    "cost": {
+      "food": 0,
+      "stone": 2400,
+      "oil": 1200,
+      "rare": 300
+    },
+    "baseTime": 240,
+    "rateBase": 0,
+    "ratePer": 0,
+    "capBase": 0,
+    "capPer": 0,
+    "workerBase": 0,
+    "workerPer": 0
+  },
+  {
+    "id": 3,
+    "name": "仓库",
+    "kind": "free",
+    "res": null,
+    "maxCount": 99,
+    "desc": "提高粮/矿/油/稀四种资源的存储上限：单仓 = 78,000×等级（1 级 78,000，10 级 780,000），基础容量为软上限；只要拥有仓库，被掠夺时随机保留 5%~40% 资源（比例与等级无关）",
+    "cost": {
+      "food": 0,
+      "stone": 1500,
+      "oil": 300,
+      "rare": 0
+    },
+    "baseTime": 180,
+    "rateBase": 0,
+    "ratePer": 0,
+    "capBase": 78000,
+    "capPer": 78000,
+    "workerBase": 0,
+    "workerPer": 0
+  },
+  {
+    "id": 4,
+    "name": "农场",
+    "kind": "res",
+    "res": "food",
+    "maxCount": 99,
+    "desc": "生产粮食：每小时产出 = (1,000 + (等级−1)×500) × 等级倍率（1~3级×1，4/5/6级×1.4/1.9/2.6，7/8/9/10级×4/6/9/12）；需常驻工作人口（1 级 100 人，每级 +90），人口不足按比例减产、保底 10%；只在对应资源上追加存储容量（1 级 60,000，每级 +30,000）",
+    "cost": {
+      "food": 800,
+      "stone": 200,
+      "oil": 400,
+      "rare": 100
+    },
+    "baseTime": 120,
+    "rateBase": 1000,
+    "ratePer": 500,
+    "capBase": 60000,
+    "capPer": 30000,
+    "workerBase": 100,
+    "workerPer": 90
+  },
+  {
+    "id": 5,
+    "name": "矿场",
+    "kind": "res",
+    "res": "stone",
+    "maxCount": 99,
+    "desc": "生产矿产：每小时产出 = (800 + (等级−1)×400) × 等级倍率（1~3级×1，4/5/6级×1.4/1.9/2.6，7/8/9/10级×4/6/9/12）；需常驻工作人口（1 级 100 人，每级 +90），人口不足按比例减产、保底 10%；只在矿产上追加存储容量（1 级 60,000，每级 +30,000）",
+    "cost": {
+      "food": 300,
+      "stone": 500,
+      "oil": 800,
+      "rare": 100
+    },
+    "baseTime": 120,
+    "rateBase": 800,
+    "ratePer": 400,
+    "capBase": 60000,
+    "capPer": 30000,
+    "workerBase": 100,
+    "workerPer": 90
+  },
+  {
+    "id": 6,
+    "name": "油井",
+    "kind": "res",
+    "res": "oil",
+    "maxCount": 99,
+    "desc": "生产石油：每小时产出 = (500 + (等级−1)×250) × 等级倍率（1~3级×1，4/5/6级×1.4/1.9/2.6，7/8/9/10级×4/6/9/12）；需常驻工作人口（1 级 100 人，每级 +90），人口不足按比例减产、保底 10%；只在石油上追加存储容量（1 级 48,000，每级 +24,000）",
+    "cost": {
+      "food": 300,
+      "stone": 800,
+      "oil": 200,
+      "rare": 500
+    },
+    "baseTime": 120,
+    "rateBase": 500,
+    "ratePer": 250,
+    "capBase": 48000,
+    "capPer": 24000,
+    "workerBase": 100,
+    "workerPer": 90
+  },
+  {
+    "id": 7,
+    "name": "稀土矿",
+    "kind": "res",
+    "res": "rare",
+    "maxCount": 99,
+    "desc": "生产稀土：每小时产出 = (300 + (等级−1)×150) × 等级倍率（1~3级×1，4/5/6级×1.4/1.9/2.6，7/8/9/10级×4/6/9/12）；需常驻工作人口（1 级 100 人，每级 +90），人口不足按比例减产、保底 10%；只在稀土上追加存储容量（1 级 36,000，每级 +18,000）",
+    "cost": {
+      "food": 600,
+      "stone": 600,
+      "oil": 600,
+      "rare": 200
+    },
+    "baseTime": 120,
+    "rateBase": 300,
+    "ratePer": 150,
+    "capBase": 36000,
+    "capPer": 18000,
+    "workerBase": 100,
+    "workerPer": 90
+  },
+  {
+    "id": 8,
+    "name": "城墙",
+    "kind": "wall",
+    "res": null,
+    "maxCount": 1,
+    "desc": "城防建筑、不占地块：敌军攻城时城防武器依托城墙作战；市政中心升 2–5 级需城墙 ≥ ⌊N/2⌋，升 6–10 级需城墙 ≥ N−1；城市满级后城墙可继续升到 11 级",
+    "cost": {
+      "food": 1500,
+      "stone": 15000,
+      "oil": 1500,
+      "rare": 1500
+    },
+    "baseTime": 600,
+    "rateBase": 0,
+    "ratePer": 0,
+    "capBase": 0,
+    "capPer": 0,
+    "workerBase": 0,
+    "workerPer": 0
+  },
+  {
+    "id": 9,
+    "name": "轻工厂",
+    "kind": "free",
+    "res": null,
+    "maxCount": 1,
+    "desc": "陆军兵种前置：与兵工厂等级组合解锁机器狗→卡车→装甲车→坦克等；也是武器/装甲/射程/携行类科技的前置",
+    "cost": {
+      "food": 0,
+      "stone": 3600,
+      "oil": 1800,
+      "rare": 600
+    },
+    "baseTime": 300,
+    "rateBase": 0,
+    "ratePer": 0,
+    "capBase": 0,
+    "capPer": 0,
+    "workerBase": 0,
+    "workerPer": 0
+  },
+  {
+    "id": 10,
+    "name": "重工厂",
+    "kind": "free",
+    "res": null,
+    "maxCount": 1,
+    "desc": "海军高阶兵种与重工业科技的前置；陆军不再要求重工厂（与轻工厂分工）",
+    "cost": {
+      "food": 0,
+      "stone": 7500,
+      "oil": 3600,
+      "rare": 1200
+    },
+    "baseTime": 480,
+    "rateBase": 0,
+    "ratePer": 0,
+    "capBase": 0,
+    "capPer": 0,
+    "workerBase": 0,
+    "workerPer": 0
+  },
+  {
+    "id": 11,
+    "name": "兵工厂",
+    "kind": "free",
+    "res": null,
+    "maxCount": 99,
+    "desc": "兵种前置并生产部队：1 级解锁步兵，等级越高解锁机器狗/坦克/火箭炮等高阶兵种；可建多座扩充并行生产队列",
+    "cost": {
+      "food": 0,
+      "stone": 6000,
+      "oil": 3000,
+      "rare": 900
+    },
+    "baseTime": 420,
+    "rateBase": 0,
+    "ratePer": 0,
+    "capBase": 0,
+    "capPer": 0,
+    "workerBase": 0,
+    "workerPer": 0
+  },
+  {
+    "id": 12,
+    "name": "机场",
+    "kind": "free",
+    "res": null,
+    "maxCount": 1,
+    "desc": "空军兵种前置：1 级解锁侦察机、7 级解锁歼击机/轰炸机；0→1 建造额外要求高速推进技术 ≥1",
+    "cost": {
+      "food": 0,
+      "stone": 7500,
+      "oil": 3600,
+      "rare": 1500
+    },
+    "baseTime": 600,
+    "rateBase": 0,
+    "ratePer": 0,
+    "capBase": 0,
+    "capPer": 0,
+    "workerBase": 0,
+    "workerPer": 0
+  },
+  {
+    "id": 13,
+    "name": "船坞",
+    "kind": "free",
+    "res": null,
+    "maxCount": 1,
+    "desc": "海军兵种前置：3 级驱逐舰、5 级护卫舰/潜艇、8 级战列舰、10 级航空母舰；建造需重工业技术本城生效 ≥ 1，升级到 N 级需 ≥ N；城市周边 2 格内必须有海洋类地块（海洋/海底森林/海底油田），否则不可建造",
+    "cost": {
+      "stone": 11250,
+      "oil": 5400,
+      "rare": 2250
+    },
+    "baseTime": 600,
+    "rateBase": 0,
+    "ratePer": 0,
+    "capBase": 0,
+    "capPer": 0,
+    "workerBase": 0,
+    "workerPer": 0
+  },
+  {
+    "id": 15,
+    "name": "资源交易中心",
+    "kind": "free",
+    "res": null,
+    "maxCount": 1,
+    "desc": "系统市场与配送中心：资源挂单买/卖（挂单数 = 等级）+ 珠宝卖出单（只卖不买、按系统价、扣 5% 手续费）；交易配送线数量 = 等级；不承担城市与驻地间资源运送",
+    "cost": {
+      "food": 0,
+      "stone": 4500,
+      "oil": 2400,
+      "rare": 600
+    },
+    "baseTime": 300,
+    "rateBase": 0,
+    "ratePer": 0,
+    "capBase": 0,
+    "capPer": 0,
+    "workerBase": 0,
+    "workerPer": 0
+  },
+  {
+    "id": 16,
+    "name": "指挥部",
+    "kind": "free",
+    "res": null,
+    "maxCount": 1,
+    "desc": "决定同时出征部队支数上限与每支兵数上限；卡槽仅在部队移动期间占用",
+    "cost": {
+      "food": 0,
+      "stone": 9000,
+      "oil": 4500,
+      "rare": 1500
+    },
+    "baseTime": 480,
+    "rateBase": 0,
+    "ratePer": 0,
+    "capBase": 0,
+    "capPer": 0,
+    "workerBase": 0,
+    "workerPer": 0
+  },
+  {
+    "id": 17,
+    "name": "军校",
+    "kind": "free",
+    "res": null,
+    "maxCount": 1,
+    "desc": "开启军官推荐/刷新/招募（只消耗黄金）：每升 1 级推荐列表多 1 个位置",
+    "cost": {
+      "food": 0,
+      "stone": 6000,
+      "oil": 3000,
+      "rare": 1500
+    },
+    "baseTime": 420,
+    "rateBase": 0,
+    "ratePer": 0,
+    "capBase": 0,
+    "capPer": 0,
+    "workerBase": 0,
+    "workerPer": 0
+  },
+  {
+    "id": 18,
+    "name": "参谋部",
+    "kind": "free",
+    "res": null,
+    "maxCount": 1,
+    "desc": "存放与管理军官、任命市长、编入部队；建造要求市政中心 1 级，需先有军校招募军官",
+    "cost": {
+      "food": 0,
+      "stone": 4500,
+      "oil": 3000,
+      "rare": 1200
+    },
+    "baseTime": 360,
+    "rateBase": 0,
+    "ratePer": 0,
+    "capBase": 0,
+    "capPer": 0,
+    "workerBase": 0,
+    "workerPer": 0
+  },
+  {
+    "id": 19,
+    "name": "科研中心",
+    "kind": "free",
+    "res": null,
+    "maxCount": 1,
+    "desc": "开启科技研究：2 个研究槽固定，等级 = 科技等级上限；建造要求住宅 2 级 + 市政中心 2 级 + 城墙 1 级",
+    "cost": {
+      "food": 0,
+      "stone": 7500,
+      "oil": 4500,
+      "rare": 2400
+    },
+    "baseTime": 900,
+    "rateBase": 0,
+    "ratePer": 0,
+    "capBase": 0,
+    "capPer": 0,
+    "workerBase": 0,
+    "workerPer": 0
+  },
+  {
+    "id": 20,
+    "name": "医院",
+    "kind": "free",
+    "res": null,
+    "maxCount": 1,
+    "desc": "收治近24小时战斗损失的部队：默认10%进入医院，可用黄金治疗回城；医院等级决定「伤病治愈」科技上限。",
+    "cost": {
+      "food": 0,
+      "stone": 4500,
+      "oil": 3000,
+      "rare": 1500
+    },
+    "baseTime": 600,
+    "rateBase": 0,
+    "ratePer": 0,
+    "capBase": 0,
+    "capPer": 0,
+    "workerBase": 0,
+    "workerPer": 0
+  }
+]

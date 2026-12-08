@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d2730"/>
+      <stop offset="0.55" stop-color="#0a1a22"/>
+      <stop offset="1" stop-color="#071016"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff1bc"/>
+      <stop offset="0.5" stop-color="#e7c97a"/>
+      <stop offset="1" stop-color="#b78b3b"/>
+    </linearGradient>
+    <linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a8"/>
+      <stop offset="0.55" stop-color="#d9b25e"/>
+      <stop offset="1" stop-color="#a8782f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="52%">
+      <stop offset="0" stop-color="#1d4b57" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#08131a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="3" y="3" width="250" height="250" rx="40" fill="url(#bg)"/>
+  <rect x="3" y="3" width="250" height="250" rx="40" fill="none" stroke="#3f7d8a" stroke-width="3"/>
+  <rect x="12" y="12" width="232" height="232" rx="34" fill="url(#glow)"/>
+  <!-- 旗杆与旗帽 -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="76" cy="52" r="11" fill="url(#metal)" stroke="#f8e7b2" stroke-width="3"/>
+    <rect x="70" y="60" width="12" height="140" rx="6" fill="url(#metal)" stroke="#f8e7b2" stroke-width="3"/>
+    <rect x="58" y="196" width="36" height="12" rx="6" fill="url(#metal)" stroke="#f8e7b2" stroke-width="3"/>
+    <!-- 飘动的活动旗帜 -->
+    <path d="M82 74 C112 62 136 86 168 76 L168 84 C140 96 114 72 82 86 Z"
+          fill="url(#cloth)" stroke="#f8e7b2" stroke-width="2.5"/>
+    <path d="M82 86 C114 72 140 96 168 84 L168 140 C140 152 114 128 82 142 Z"
+          fill="url(#cloth)" stroke="#f8e7b2" stroke-width="3"/>
+    <path d="M82 86 C114 72 140 96 168 84" fill="none" stroke="#fff3c9" stroke-width="2" opacity="0.8"/>
+    <!-- 旗面「活」字底纹：菱形徽记 -->
+    <path d="M125 96 L146 113 L125 130 L104 113 Z" fill="#3d2f12" opacity="0.85" stroke="#f2d98e" stroke-width="2.5"/>
+    <circle cx="125" cy="113" r="6.5" fill="url(#metal)" stroke="#fff1bc" stroke-width="2"/>
+  </g>
+</svg>
