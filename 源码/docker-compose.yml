@@ -7,7 +7,8 @@ services:
     environment:
       POSTGRES_DB: aggame
       POSTGRES_USER: ag
-      POSTGRES_PASSWORD: ag123456
+      # 本地开发默认 ag123456；生产用 AG_DB_PASS 覆盖，勿提交真实口令
+      POSTGRES_PASSWORD: ${AG_DB_PASS:-ag123456}
     ports:
       - "5432:5432"
     volumes:
