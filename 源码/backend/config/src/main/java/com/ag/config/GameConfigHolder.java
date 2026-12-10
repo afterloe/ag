@@ -280,7 +280,7 @@ public class GameConfigHolder {
     public static final Map<String, Long> WALL_BUILD_COST =
             Map.of("food", 900L, "stone", 9000L, "oil", 900L, "rare", 900L);
 
-    private static final String CONFIG_VERSION = "0.1.5";
+    private static final String CONFIG_VERSION = "0.1.6";
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private static List<TroopDef> troops;

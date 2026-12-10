@@ -68,7 +68,10 @@ public class KouRespawnService {
             boolean coastal = tile != null && tileMapper.existsSeaNear(tile.x, tile.y, 2);
             Map<String, Object> troops = randomTroops(level, coastal); // 沿海寇按混编池生成
             Map<String, Object> officer = randomOfficer(level);     // 随机军官
-            int formationId = 1 + ThreadLocalRandom.current().nextInt(9); // 9 选 1 固定 1 级
+            // 阵法配置有效 id 为 1~8（0 为普通阵、由无阵法方使用）；nextInt(8) 只产出 1~8，
+            // 避免生成越界的 9 —— 侦察结算 buildScoutIntel 用严格版 GameConfigHolder.formation()
+            // 遇到 9 会抛「未知阵法」导致出征永久卡在 MOVING。
+            int formationId = 1 + ThreadLocalRandom.current().nextInt(8); // 8 选 1 固定 1 级
             Map<String, Object> defense = randomDefense(level);     // 城防 15% 空间循环抽武器
 
             OffsetDateTime now = OffsetDateTime.now();

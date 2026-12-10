@@ -514,7 +514,7 @@ public class ExpeditionSettleService {
     /**
      * 玩家城市守军（04 城防系统 / 09 城防战规则）：
      * 城市存量部队全员参战；市长为带队军官；阵法默认普通（0）；
-     * 征服战附带城墙（血量 = 100000×等级² ×(1+0.35×城墙耐久科技)，装甲固定 100）与城防武器存量。
+     * 征服战附带城墙（血量 = 100000×等级² ×(1+0.35×城墙耐久科技)，装甲 0）与城防武器存量。
      */
     private BattleSnapshot.Side buildCityDefender(CityMapper.City city, boolean conquer) {
         List<BattleSnapshot.Unit> units = new ArrayList<>();
@@ -611,27 +611,68 @@ public class ExpeditionSettleService {
         return w;
     }
 
-    /** 寇征服奖励（13 §10）：五种资源各按单资源上限与可用装载量 1/5 取小；沿海寇奖励翻倍。 */
+    /**
+     * 寇征服奖励（13 §10）：五种资源各按单资源上限与可用装载量 1/5 取小；沿海寇奖励翻倍。
+     * 2026-12-09 调整：四种资源改走 {@link #KOU_LOOT}（10 级 2,000 万封顶；9~7 平缓递减；7→6 起断崖，6~3 逐级跳水；
+     * 1~3 级保持原值）；黄金不参与本次调整，继续走 {@link #KOU_GOLD} 旧口径。
+     */
     private Map<String, Long> rollKouLoot(int level, boolean coastal, Map<Integer, Long> survived) {
         long cap = 0;
         for (Map.Entry<Integer, Long> en : survived.entrySet()) {
             cap += GameConfigHolder.troop(en.getKey()).load * en.getValue();
         }
         long per = cap / 5;
-        long base = KOU_SINGLE_RESOURCE[Math.max(0, Math.min(9, level - 1))] * (coastal ? 2 : 1);
+        int idx = Math.max(0, Math.min(9, level - 1));
+        long base = KOU_LOOT[idx] * (coastal ? 2 : 1);
+        long goldBase = KOU_GOLD[idx] * (coastal ? 2 : 1);
         Map<String, Long> loot = new LinkedHashMap<>();
         if (per <= 0) return loot;
         for (String k : List.of("food", "stone", "oil", "rare", "gold")) {
+            long amount = Math.min("gold".equals(k) ? goldBase : base, per);
+            if (amount > 0) loot.put(k, amount);
+        }
+        return loot;
+    }
+
+    /** 1~10 级寇：四种资源（粮/石/油/稀土）单种奖励上限，10 级 = 2,000 万。 */
+    private static final long[] KOU_LOOT = {
+            73_400L, 161_300L, 273_900L, 500_000L, 1_200_000L,
+            3_000_000L, 8_000_000L, 11_000_000L, 15_000_000L, 20_000_000L
+    };
+
+    /** 1~10 级寇：黄金单种奖励上限，维持本次调整前的口径（13 §10）。 */
+    private static final long[] KOU_GOLD = {
+            73_400L, 161_300L, 273_900L, 411_600L, 574_400L,
+            762_400L, 992_800L, 1_312_300L, 1_742_900L, 2_307_000L
+    };
+
+    /**
+     * 寇掠夺奖励（13 §10）：只出四种资源、不出黄金；单种上限 = min(征服口径 × 30%, 300 万)（沿海 ×2），
+     * 且每种携带上限 = floor(可用装载量 / 6)（征服是 /5），保证同样兵力下掠夺总量必然少于征服。
+     * 300 万封顶的原因：首波守军被打掉后的 2 小时空窗期可反复掠夺，高等级寇不设天花板就会「只掠不征」。
+     */
+    private Map<String, Long> rollKouRaid(int level, boolean coastal, Map<Integer, Long> survived) {
+        long cap = 0;
+        for (Map.Entry<Integer, Long> en : survived.entrySet()) {
+            cap += GameConfigHolder.troop(en.getKey()).load * en.getValue();
+        }
+        long per = cap / 6;
+        int idx = Math.max(0, Math.min(9, level - 1));
+        long base = Math.min((long) Math.floor(KOU_LOOT[idx] * KOU_RAID_RATIO), KOU_RAID_CAP) * (coastal ? 2 : 1);
+        Map<String, Long> loot = new LinkedHashMap<>();
+        if (per <= 0) return loot;
+        for (String k : List.of("food", "stone", "oil", "rare")) {
             long amount = Math.min(base, per);
             if (amount > 0) loot.put(k, amount);
         }
         return loot;
     }
 
-    private static final long[] KOU_SINGLE_RESOURCE = {
-            73_400L, 161_300L, 273_900L, 411_600L, 574_400L,
-            762_400L, 992_800L, 1_312_300L, 1_742_900L, 2_307_000L
-    };
+    /** 寇掠夺相对征服的单种资源系数（13 §10）：30%，避免反复掠夺比征服更划算。 */
+    private static final double KOU_RAID_RATIO = 0.30;
+
+    /** 寇掠夺单种资源硬上限（13 §10）：300 万，封顶 8 级及以上寇，抵掉 2 小时空窗期的反复刷收益。 */
+    private static final long KOU_RAID_CAP = 3_000_000L;
 
     /** 「野地掠夺奖励」（01 §12）：地形加成资源各摇一次 B=rand(下限,上限)，R=floor(B×rand(0.7,1.3)) */
     private Map<String, Long> rollLoot(int terrain, int level, Map<Integer, Long> survived) {
@@ -788,7 +829,11 @@ public class ExpeditionSettleService {
             m.put("officer", null);
         }
 
-        GameConfigHolder.FormationDef f = GameConfigHolder.formation(snap.defender.formationId);
+        // 容错获取阵法：历史脏数据可能带越界 id（如旧版 KouRespawnService 生成的 9），
+        // 严格版 formation() 会抛「未知阵法」导致侦察结算事务回滚、出征永久卡在 MOVING。
+        // 与战斗引擎保持一致——找不到就当普通阵，保证结算永远能完成。
+        GameConfigHolder.FormationDef f = GameConfigHolder.formations().stream()
+                .filter(x -> x.id == snap.defender.formationId).findFirst().orElse(null);
         Map<String, Object> fm = new LinkedHashMap<>();
         fm.put("id", snap.defender.formationId);
         fm.put("name", f == null ? "普通" : f.name);
@@ -871,7 +916,10 @@ public class ExpeditionSettleService {
 
         Map<String, Long> loot = new LinkedHashMap<>();
         if (win && e.type == ExpeditionService.TYPE_RAID) {
-            loot = rollLoot(tile.terrain, tile.level, survived);
+            // 寇据点掠夺按寇奖励表结算（13 §10），普通野地仍走地形掠夺公式
+            loot = kouAtTarget != null
+                    ? rollKouRaid(kouAtTarget.level, kouAtTarget.coastal, survived)
+                    : rollLoot(tile.terrain, tile.level, survived);
         }
         if (win && e.type == ExpeditionService.TYPE_CONQUER && kouAtTarget != null) {
             loot = rollKouLoot(kouAtTarget.level, kouAtTarget.coastal, survived);
