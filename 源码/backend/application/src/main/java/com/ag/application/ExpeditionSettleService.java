@@ -503,9 +503,11 @@ public class ExpeditionSettleService {
                 }
                 s.defense = ws;
             }
-            // 城墙：基础 100000×等级²×(1+0.35×耐久科技)；装甲固定为 1 级值 100，不随等级成长。
-            s.wallHp = Math.max(1, Math.round(100000.0 * wallLevel * wallLevel * (1 + 0.35 * kouLevel) * wallState));
-            s.wallArmor = 100L;
+            // 城墙：基础 130000×等级²×(1+0.35×耐久科技)；装甲 0（10 万歼击机实测：装甲 100 时单兵真实伤害被
+            // max(0, atk×衰减×类型加成 − 装甲) 完全吸收，低攻高倍率兵种打不动城墙；2026-12-10 确认装甲 0 为定稿，
+            // 城墙强度改由血量承载，基础血量较原 100000 上调 30%）。
+            s.wallHp = Math.max(1, Math.round(130000.0 * wallLevel * wallLevel * (1 + 0.35 * kouLevel) * wallState));
+            s.wallArmor = 0L;
         }
         return s;
     }
@@ -514,7 +516,7 @@ public class ExpeditionSettleService {
     /**
      * 玩家城市守军（04 城防系统 / 09 城防战规则）：
      * 城市存量部队全员参战；市长为带队军官；阵法默认普通（0）；
-     * 征服战附带城墙（血量 = 100000×等级² ×(1+0.35×城墙耐久科技)，装甲 0）与城防武器存量。
+     * 征服战附带城墙（血量 = 130000×等级² ×(1+0.35×城墙耐久科技)，装甲 0）与城防武器存量。
      */
     private BattleSnapshot.Side buildCityDefender(CityMapper.City city, boolean conquer) {
         List<BattleSnapshot.Unit> units = new ArrayList<>();
@@ -568,8 +570,8 @@ public class ExpeditionSettleService {
             int wallLv = buildingMapper.maxLevelByType(city.id, 8);
             if (wallLv >= 1) {
                 int wallTech = techEffectService.effectiveLevel(city, 18); // 10.6.3 城墙耐久
-                s.wallHp = Math.round(100000.0 * wallLv * wallLv * (1 + 0.35 * wallTech));
-                s.wallArmor = 100L;
+                s.wallHp = Math.round(130000.0 * wallLv * wallLv * (1 + 0.35 * wallTech));
+                s.wallArmor = 0L;
             }
             List<BattleSnapshot.DefenseWeapon> ws = new ArrayList<>();
             for (DefenseMapper.DefenseRow r : defenseMapper.listDefense(city.id)) {

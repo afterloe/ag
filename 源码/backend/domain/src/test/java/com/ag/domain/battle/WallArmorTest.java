@@ -11,10 +11,11 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 城墙护甲回归（2026-12-09 玩家反馈：8 万歼击机打不动城墙）。
+ * 城墙护甲回归（2026-12-09 玩家反馈：8 万歼击机打不动城墙；2026-12-10 确认装甲 0 为定稿）。
  * 根因：单兵真实伤害 = max(0, 攻击 × 衰减 × 类型加成 − 装甲)，城墙装甲 100 时
  * 歼击机 145 × 对城 0.34 ≈ 49 < 100，单兵伤害被归零，8 万架也打不掉 1 点耐久。
- * 修复：城墙无护甲（装甲 0，见 ExpeditionSettleService 城墙快照）。
+ * 定稿：城墙装甲固定 0（见 ExpeditionSettleService 城墙快照），强度改由血量承载——
+ * 基础血量 130,000 × 等级²（较原 100,000 上调 30%），再乘 1 + 0.35 × 城墙耐久科技。
  */
 class WallArmorTest {
 
