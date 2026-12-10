@@ -1,4 +1,4 @@
-﻿//! AG 后端 Rust 版（axum + sqlx）：连接同一 PostgreSQL/Redis 实例，复刻 Java 版的路由契约、
+//! AG 后端 Rust 版（axum + sqlx）：连接同一 PostgreSQL/Redis 实例，复刻 Java 版的路由契约、
 //! 响应封装、JWT/RSA/验证码与核心产速结算；战斗引擎由 crates/ag-domain 提供。
 
 mod auth;
@@ -6,6 +6,7 @@ mod calc;
 mod config;
 mod db;
 mod error;
+mod expedition;
 mod power;
 mod report;
 mod wildland;
@@ -75,8 +76,16 @@ async fn main() {
         .route("/api/cities/{id}/detail", get(city_detail))
         .route("/api/cities/{id}/tax", post(set_tax))
         .route("/api/cities/{id}/production", get(production_view).post(production_create))
-        .route("/api/map/tiles", get(map_tiles))
-        .route("/api/map/cities", get(map_cities))
+        .route("/api/cities/{id}/buildings", post(building_build))
+        .route("/api/cities/{id}/buildings/{bid}/upgrade", post(building_upgrade))
+        .route("/api/cities/{id}/buildings/{bid}/downgrade", post(building_downgrade))
+        .route("/api/cities/{id}/buildings/{bid}/workers", post(set_workers))
+        .route("/api/cities/{id}/townhall/upgrade", post(townhall_upgrade))
+        .route("/api/cities/{id}/storage-ratio", post(storage_ratio))
+        .route("/api/expeditions/preview", post(expedition_preview))
+        .route("/api/expeditions", post(expedition_create))
+        .route("/api/expeditions/active", get(expedition_active))
+        .route("/api/map/tiles", get(map_tiles))        .route("/api/map/cities", get(map_cities))
         .route("/api/wildlands", get(wildlands))
         .route("/api/reports", get(reports))
         .route("/api/reports/{id}/live", get(report_live))
@@ -620,6 +629,340 @@ async fn set_tax(State(state): State<Ctx>, player: Player, Path(city_id): Path<i
     })))
 }
 
+// ---------------------------------------------------------------- 建筑（写）
+
+const KIND_FREE: i64 = 1;
+const KIND_RES: i64 = 2;
+const KIND_WALL: i64 = 3;
+const TYPE_TOWNHALL: i64 = 1;
+const TYPE_HOUSE: i64 = 2;
+const TYPE_WALL: i64 = 8;
+const TYPE_SHIPYARD: i64 = 13;
+const TECH_HEAVY_INDUSTRY: i64 = 5;
+const SLOT_OCCUPIED: i32 = 3002;
+
+fn biz_slot(detail: impl Into<String>) -> ApiError {
+    ApiError::new(SLOT_OCCUPIED, format!("卡槽/槽位已占用: {}", detail.into()))
+}
+fn biz_state(detail: impl Into<String>) -> ApiError {
+    ApiError::new(error::STATE_ERROR, format!("状态冲突: {}", detail.into()))
+}
+fn biz_resource() -> ApiError {
+    ApiError::new(error::RESOURCE_SHORTAGE, "资源不足")
+}
+
+async fn count_kind(state: &Ctx, city_id: i64, kind: i64) -> Result<i64, ApiError> {
+    Ok(sqlx::query_scalar("SELECT COUNT(*)::bigint FROM building WHERE city_id = $1 AND slot_kind = $2")
+        .bind(city_id).bind(kind as i16).fetch_one(&state.pool).await?)
+}
+
+async fn build_slots_used(state: &Ctx, city: &db::CityRow) -> Result<i64, ApiError> {
+    let count: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*)::bigint FROM building WHERE city_id = $1 AND upgrading_to IS NOT NULL")
+        .bind(city.id).fetch_one(&state.pool).await?;
+    Ok(count + if city.townhall_upgrading_to.is_some() { 1 } else { 0 })
+}
+
+async fn build_slot_limit(state: &Ctx, city: &db::CityRow) -> Result<(i64, Option<chrono::DateTime<chrono::Utc>>, bool), ApiError> {
+    let until: Option<chrono::DateTime<chrono::Utc>> =
+        sqlx::query_scalar("SELECT builder_boost_until FROM player WHERE id = $1")
+            .bind(city.player_id).fetch_one(&state.pool).await?;
+    let now = chrono::Utc::now();
+    match until {
+        Some(u) if u > now => Ok((BUILD_SLOTS + 5, Some(u), true)),
+        _ => Ok((BUILD_SLOTS, None, false)),
+    }
+}
+
+async fn check_build_slot(state: &Ctx, city: &db::CityRow) -> Result<(), ApiError> {
+    let (limit, _, _) = build_slot_limit(state, city).await?;
+    if build_slots_used(state, city).await? >= limit {
+        return Err(biz_slot(format!("建筑卡槽已满（{limit} 个施工队），等待其中一个完工后再操作")));
+    }
+    Ok(())
+}
+
+/// 0→1 建造成本（城墙特例）
+fn build_cost0(def: &Value) -> Value {
+    let kind = def["kind"].as_str().unwrap_or("");
+    if kind == "wall" {
+        let mut m = serde_json::Map::new();
+        for (k, v) in WALL_BUILD_COST.iter() {
+            m.insert((*k).into(), json!(((*v as f64) * 1.25).round() as i64));
+        }
+        return Value::Object(m);
+    }
+    scale_cost(def["cost"].clone(), 0.6 * 1.25)
+}
+
+/// 0→1 建造时间（城墙 375 秒特例）
+fn build_time0(def: &Value) -> i64 {
+    if def["kind"].as_str() == Some("wall") {
+        375
+    } else {
+        (def["baseTime"].as_f64().unwrap_or(0.0) * 0.6 * 1.25).round() as i64
+    }
+}
+
+/// 扣资源（含种族成本系数）；不校验/不扣人口（Java 建造不再消耗空闲人口）。
+async fn deduct(state: &Ctx, city: &db::CityRow, raw_cost: Value, race_mult: f64) -> Result<(), ApiError> {
+    let cost = with_race_cost(raw_cost, race_mult);
+    let food = cost["food"].as_i64().unwrap_or(0);
+    let stone = cost["stone"].as_i64().unwrap_or(0);
+    let oil = cost["oil"].as_i64().unwrap_or(0);
+    let rare = cost["rare"].as_i64().unwrap_or(0);
+    if city.food < food || city.stone < stone || city.oil < oil || city.rare < rare {
+        return Err(biz_resource());
+    }
+    db::update_city_settle(
+        &state.pool,
+        city.id,
+        city.food - food,
+        city.stone - stone,
+        city.oil - oil,
+        city.rare - rare,
+        city.gold,
+        city.population,
+        city.working_pop,
+        city.idle_pop,
+    )
+    .await?;
+    Ok(())
+}
+
+/// 船坞等级受本城重工业技术生效等级限制：建造 1 级需 ≥1，升 N 级需 ≥N。
+async fn shipyard_block(state: &Ctx, city: &db::CityRow, target: i64) -> Result<Option<String>, ApiError> {
+    let lvl = calc::effective_level(state, city, TECH_HEAVY_INDUSTRY).await;
+    if lvl >= target {
+        return Ok(None);
+    }
+    let action = if target <= 1 {
+        "建造船坞".to_string()
+    } else {
+        format!("船坞升 {target} 级")
+    };
+    Ok(Some(format!("{action}需要重工业技术本城生效 ≥ {target} 级（当前 {lvl} 级）")))
+}
+
+async fn next_free_slot(state: &Ctx, city_id: i64, slot_kind: i64) -> Result<i64, ApiError> {
+    Ok(sqlx::query_scalar(
+        "SELECT COALESCE(MIN(g), 0)::bigint FROM generate_series(1, 100) g \
+         WHERE NOT EXISTS (SELECT 1 FROM building b WHERE b.city_id = $1 AND b.slot_kind = $2 AND b.slot_no = g)",
+    )
+    .bind(city_id).bind(slot_kind as i16).fetch_one(&state.pool).await?)
+}
+
+async fn building_build(
+    State(state): State<Ctx>,
+    player: Player,
+    Path(city_id): Path<i64>,
+    Json(body): Json<Value>,
+) -> Result<Json<Value>, ApiError> {
+    let city = load_owned(&state, player.id, city_id).await?;
+    let btype = body["buildingType"].as_i64().unwrap_or(0);
+    check_build_slot(&state, &city).await?;
+    let def = state.cfg.building(btype);
+    let kind = def["kind"].as_str().unwrap_or("");
+    if kind == "townhall" {
+        return Err(ApiError::param("市政中心随城市创建，不可新建"));
+    }
+    let res_used = count_kind(&state, city.id, KIND_RES).await?;
+    let free_used = count_kind(&state, city.id, KIND_FREE).await?;
+    if let (Some(reason), _) = build_block_reason(&state, &city, def, res_used, free_used).await? {
+        return Err(biz_slot(reason));
+    }
+    let prod = calc::compute(&state, &city).await?;
+    deduct(&state, &city, build_cost0(def), prod.race_build_cost_mult).await?;
+    let slot_kind = match kind {
+        "res" => KIND_RES,
+        "wall" => KIND_WALL,
+        _ => KIND_FREE,
+    };
+    let slot_no = next_free_slot(&state, city.id, slot_kind).await?;
+    if slot_no <= 0 {
+        return Err(biz_slot("该分区没有空闲地块，无法建造"));
+    }
+    let secs = build_time0(def);
+    let finish_at = chrono::Utc::now() + chrono::Duration::seconds(secs);
+    let worker = if kind == "res" { def["workerBase"].as_i64().unwrap_or(0) } else { 0 };
+    sqlx::query(
+        "INSERT INTO building(city_id, slot_no, slot_kind, building_type, level, work_pop, upgrading_to, finish_at) \
+         VALUES($1,$2,$3,$4,0,$5,1,$6)",
+    )
+    .bind(city.id)
+    .bind(slot_no as i16)
+    .bind(slot_kind as i16)
+    .bind(btype as i16)
+    .bind(worker as i32)
+    .bind(finish_at)
+    .execute(&state.pool)
+    .await?;
+    Ok(error::ok(json!({ "finishAt": finish_at.timestamp_millis() })))
+}
+
+async fn building_upgrade(
+    State(state): State<Ctx>,
+    player: Player,
+    Path((city_id, building_id)): Path<(i64, i64)>,
+) -> Result<Json<Value>, ApiError> {
+    let city = load_owned(&state, player.id, city_id).await?;
+    let buildings = db::buildings_of_city(&state.pool, city.id).await?;
+    let b = buildings.iter().find(|b| b.id == building_id);
+    let Some(b) = b else {
+        return Err(ApiError::param("建筑不存在"));
+    };
+    if b.upgrading_to.is_some() {
+        return Err(biz_slot("该建筑升级进行中"));
+    }
+    check_build_slot(&state, &city).await?;
+    let def = state.cfg.building(b.building_type);
+    let kind = def["kind"].as_str().unwrap_or("");
+    let max_level = if kind == "wall" { 11 } else { 10 };
+    if b.level >= max_level {
+        return Err(biz_state(if kind == "wall" { "城墙已达 11 级上限" } else { "建筑已达 10 级上限" }));
+    }
+    let target = b.level + 1;
+    if b.building_type == TYPE_SHIPYARD {
+        if let Some(reason) = shipyard_block(&state, &city, target).await? {
+            return Err(biz_state(reason));
+        }
+    }
+    if (kind == "res" || b.building_type == TYPE_HOUSE) && city.townhall_level < (target - 1).max(1) {
+        return Err(biz_state(format!("升 {target} 级需要市政中心 ≥ {} 级", (target - 1).max(1))));
+    }
+    let extra = build_cost_factor(target) * 1.25 * high_cost_extra(target) * if (7..=10).contains(&target) { 2.0 } else { 1.0 };
+    let prod = calc::compute(&state, &city).await?;
+    deduct(&state, &city, scale_cost(def["cost"].clone(), extra), prod.race_build_cost_mult).await?;
+    let secs = time_for(def, target);
+    let finish_at = chrono::Utc::now() + chrono::Duration::seconds(secs);
+    let worker = if kind == "res" {
+        def["workerBase"].as_i64().unwrap_or(0) + def["workerPer"].as_i64().unwrap_or(0) * (target - 1)
+    } else {
+        0
+    };
+    sqlx::query("UPDATE building SET work_pop = $2, upgrading_to = $3, finish_at = $4 WHERE id = $1")
+        .bind(b.id).bind(worker as i32).bind(target as i16).bind(finish_at)
+        .execute(&state.pool).await?;
+    Ok(error::ok(json!({ "finishAt": finish_at.timestamp_millis() })))
+}
+
+async fn building_downgrade(
+    State(state): State<Ctx>,
+    player: Player,
+    Path((city_id, building_id)): Path<(i64, i64)>,
+) -> Result<Json<Value>, ApiError> {
+    let city = load_owned(&state, player.id, city_id).await?;
+    let buildings = db::buildings_of_city(&state.pool, city.id).await?;
+    let Some(b) = buildings.iter().find(|b| b.id == building_id) else {
+        return Err(ApiError::param("建筑不存在"));
+    };
+    let def = state.cfg.building(b.building_type);
+    let kind = def["kind"].as_str().unwrap_or("");
+    if kind == "townhall" {
+        return Err(biz_state("市政中心不能降级或拆除"));
+    }
+    if b.upgrading_to.is_some() {
+        return Err(biz_slot("该建筑升级进行中，完工后再操作"));
+    }
+    if b.level <= 0 {
+        return Err(biz_state("建筑尚未完成，不能降级"));
+    }
+    if b.level == 1 {
+        let active: i64 = sqlx::query_scalar(
+            "SELECT COUNT(*)::bigint FROM troop_order WHERE factory_id = $1 AND status = 1")
+            .bind(b.id).fetch_one(&state.pool).await?;
+        if active > 0 {
+            return Err(biz_slot("该兵工厂还有训练队列，请等完成或取消后再拆除"));
+        }
+    }
+    let target = b.level - 1;
+    let demolished = target <= 0;
+    let mut work_pop = b.work_pop;
+    if kind == "res" {
+        let needed = def["workerBase"].as_i64().unwrap_or(0)
+            + def["workerPer"].as_i64().unwrap_or(0) * (target.max(1) - 1);
+        work_pop = work_pop.min(needed.max(0));
+    }
+    if demolished {
+        sqlx::query("DELETE FROM building WHERE id = $1").bind(b.id).execute(&state.pool).await?;
+    } else {
+        sqlx::query("UPDATE building SET level = $2, work_pop = $3 WHERE id = $1")
+            .bind(b.id).bind(target as i16).bind(work_pop as i32).execute(&state.pool).await?;
+    }
+    let name = def["name"].as_str().unwrap_or("");
+    Ok(error::ok(json!({
+        "id": b.id,
+        "name": name,
+        "level": target,
+        "demolished": demolished,
+        "message": if demolished { format!("{name} 已拆除，地块已释放") } else { format!("{name} 已降级到 {target} 级") }
+    })))
+}
+
+async fn townhall_upgrade(State(state): State<Ctx>, player: Player, Path(city_id): Path<i64>) -> Result<Json<Value>, ApiError> {
+    let city = load_owned(&state, player.id, city_id).await?;
+    if city.townhall_upgrading_to.is_some() {
+        return Err(biz_slot("市政中心升级进行中"));
+    }
+    check_build_slot(&state, &city).await?;
+    let target = city.townhall_level + 1;
+    if target == state.cfg.race_unlock_townhall {
+        let race = db::player_race(&state.pool, player.id).await?;
+        if race.is_none() {
+            return Err(ApiError::new(error::STATE_ERROR, "状态冲突: 市政中心首次升 4 级前必须先选择种族"));
+        }
+    }
+    if target > 10 {
+        return Err(biz_state("城市已达 10 级上限"));
+    }
+    if let Some(block) = townhall_block_reason(&state, &city).await? {
+        return Err(biz_state(block));
+    }
+    let def = state.cfg.building(TYPE_TOWNHALL);
+    let extra = build_cost_factor(target) * 1.25 * high_cost_extra(target) * if (7..=10).contains(&target) { 2.0 } else { 1.0 };
+    let prod = calc::compute(&state, &city).await?;
+    deduct(&state, &city, scale_cost(def["cost"].clone(), extra), prod.race_build_cost_mult).await?;
+    let secs = time_for(def, target);
+    let finish_at = chrono::Utc::now() + chrono::Duration::seconds(secs);
+    sqlx::query("UPDATE city SET townhall_upgrading_to = $2, townhall_finish_at = $3 WHERE id = $1")
+        .bind(city.id).bind(target as i16).bind(finish_at)
+        .execute(&state.pool).await?;
+    Ok(error::ok(json!({ "finishAt": finish_at.timestamp_millis() })))
+}
+
+async fn storage_ratio(
+    State(state): State<Ctx>,
+    player: Player,
+    Path(city_id): Path<i64>,
+    Json(body): Json<Value>,
+) -> Result<Json<Value>, ApiError> {
+    let city = load_owned(&state, player.id, city_id).await?;
+    let food = body["food"].as_i64().unwrap_or(-1);
+    let stone = body["stone"].as_i64().unwrap_or(-1);
+    let oil = body["oil"].as_i64().unwrap_or(-1);
+    let rare = body["rare"].as_i64().unwrap_or(-1);
+    if food < 0 || stone < 0 || oil < 0 || rare < 0 || food + stone + oil + rare != 100 {
+        return Err(ApiError::param("四项存储比例必须为 0~100，且总和为 100"));
+    }
+    sqlx::query("UPDATE city SET store_food_pct = $2, store_stone_pct = $3, store_oil_pct = $4, store_rare_pct = $5 WHERE id = $1")
+        .bind(city.id).bind(food as i16).bind(stone as i16).bind(oil as i16).bind(rare as i16)
+        .execute(&state.pool).await?;
+    Ok(error::ok(json!({
+        "message": "存储配比已更新",
+        "storeFoodPct": food, "storeStonePct": stone, "storeOilPct": oil, "storeRarePct": rare
+    })))
+}
+
+async fn set_workers(
+    State(state): State<Ctx>,
+    player: Player,
+    Path((city_id, _building_id)): Path<(i64, i64)>,
+    Json(_body): Json<Value>,
+) -> Result<Json<Value>, ApiError> {
+    load_owned(&state, player.id, city_id).await?;
+    Err(biz_state("工作人口由生产建筑满编自动占用，产率随全城人口自动调节，无需手动调整"))
+}
+
 async fn map_tiles(State(state): State<Ctx>, Query(q): Query<HashMap<String, String>>) -> Result<Json<Value>, ApiError> {
     let min_x: i64 = q.get("minX").and_then(|v| v.parse().ok()).unwrap_or(0).max(0);
     let min_y: i64 = q.get("minY").and_then(|v| v.parse().ok()).unwrap_or(0).max(0);
@@ -976,3 +1319,26 @@ async fn production_create(State(state): State<Ctx>, player: Player, Path(city_i
     Ok(error::ok(json!({ "finishAt": finish.timestamp_millis() })))
 }
 
+
+async fn expedition_preview(State(state): State<Ctx>, player: Player, Json(body): Json<Value>) -> Result<Json<Value>, ApiError> {
+    let city_id = body["cityId"].as_i64().unwrap_or(0);
+    let city = load_owned(&state, player.id, city_id).await?;
+    let to_tile_id = body["toTileId"].as_i64().ok_or_else(|| ApiError::new(error::SYSTEM_ERROR, "系统错误"))?;
+    let units = expedition::parse_units(&body)?;
+    let march = expedition::march_calc(&state, &city, to_tile_id, &units).await?;
+    let mut out = expedition::march_json(&march);
+    out["canMarch"] = json!(march.carry >= 0 && march.city_oil >= march.oil_cost);
+    Ok(error::ok(out))
+}
+
+async fn expedition_create(State(state): State<Ctx>, player: Player, Json(body): Json<Value>) -> Result<Json<Value>, ApiError> {
+    let out = expedition::create(&state, player.id, &body).await?;
+    Ok(error::ok(out))
+}
+
+async fn expedition_active(State(state): State<Ctx>, player: Player, Query(q): Query<HashMap<String, String>>) -> Result<Json<Value>, ApiError> {
+    let city_id: i64 = q.get("cityId").and_then(|s| s.parse().ok()).unwrap_or(0);
+    expedition::settle_due(&state, 20).await?;
+    let list = expedition::list_active(&state, player.id, city_id).await?;
+    Ok(error::ok(json!({ "expeditions": list })))
+}

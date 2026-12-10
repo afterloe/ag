@@ -71,6 +71,19 @@ fn effective_tech(cfg: &Config, researched: i64, lab: i64, gates: &std::collecti
     cap.max(0)
 }
 
+/// 本城某科技的生效等级（建筑门禁、船坞/城墙等校验用）。
+pub async fn effective_level(state: &Arc<AppState>, city: &CityRow, tech_id: i64) -> i64 {
+    let pool = &state.pool;
+    let researched = db::tech_levels(pool, city.player_id).await.unwrap_or_default();
+    let lab = db::max_building_level(pool, city.id, 19).await.unwrap_or(0);
+    let mut gates = std::collections::HashMap::new();
+    for b in state.cfg.buildings.iter() {
+        let id = b["id"].as_i64().unwrap_or(0);
+        gates.insert(id, db::max_building_level(pool, city.id, id).await.unwrap_or(0));
+    }
+    effective_tech(&state.cfg, *researched.get(&tech_id).unwrap_or(&0), lab, &gates, tech_id)
+}
+
 pub async fn compute(state: &Arc<AppState>, city: &CityRow) -> anyhow::Result<Prod> {
     let pool = &state.pool;
     let cfg = &state.cfg;

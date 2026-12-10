@@ -15,7 +15,7 @@ pub const SLOT_FULL: i32 = 2003;
 pub const STATE_ERROR: i32 = 3001;
 pub const IDEMPOTENT_CONFLICT: i32 = 3002;
 pub const UNAUTHORIZED: i32 = 4001;
-pub const FORBIDDEN: i32 = 4003;
+pub const FORBIDDEN: i32 = 4002;
 pub const SYSTEM_ERROR: i32 = 5001;
 
 /// Java `OffsetDateTime` 直出的 ISO-8601（UTC、微秒 6 位、Z 结尾）。
