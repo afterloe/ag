@@ -266,7 +266,8 @@ pub async fn compute(state: &Arc<AppState>, city: &CityRow) -> anyhow::Result<Pr
         }
     }
     // 野外驻军与域外黑洞：按 2 倍耗粮，结构兼容 BattleSnapshot（attacker.units）与旧结构。
-    let mut field_agg: std::collections::BTreeMap<i64, (i64, i64)> = std::collections::BTreeMap::new();
+    // 顺序按 Java `LinkedHashMap` 的首次出现序（遍历 SQL 返回的快照顺序），不能按兵种 id 排序。
+    let mut field_agg: Vec<(i64, (i64, i64))> = Vec::new();
     let mut snaps = db::field_unit_snapshots(pool, city.id).await.unwrap_or_default();
     snaps.extend(db::phantom_snapshots(pool, city.id).await.unwrap_or_default());
     for snap in snaps {
@@ -295,9 +296,12 @@ pub async fn compute(state: &Arc<AppState>, city: &CityRow) -> anyhow::Result<Pr
                 }
                 let food = count * troop_food_per_unit(cfg, ty) * 2;
                 p.field_garrison_food += food;
-                let slot = field_agg.entry(ty).or_insert((0, 0));
-                slot.0 += count;
-                slot.1 += food;
+                if let Some(pos) = field_agg.iter().position(|(t, _)| *t == ty) {
+                    field_agg[pos].1 .0 += count;
+                    field_agg[pos].1 .1 += food;
+                } else {
+                    field_agg.push((ty, (count, food)));
+                }
             }
         }
     }

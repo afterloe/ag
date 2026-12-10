@@ -276,11 +276,8 @@ fn result(message: &str, learned: &Value, forgotten: Value) -> Json<Value> {
 }
 
 fn formation_def<'a>(state: &'a Ctx, id: i64) -> Option<&'a Value> {
-    state
-        .cfg
-        .formations
-        .iter()
-        .find(|f| f["id"].as_i64() == Some(id) && id > 0)
+    // 对齐 Java `GameConfigHolder.formation(id)`：id=0 是「普通」基础阵，也要能查到名字。
+    state.cfg.formations.iter().find(|f| f["id"].as_i64() == Some(id))
 }
 
 fn formation_name(state: &Ctx, id: i64) -> String {

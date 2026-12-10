@@ -61,6 +61,15 @@ $env:AG_CONFIG_DIR = "源码/backend/config/src/main/resources/config"   # 可�
 3. 采集资源仍留在驻军 `carrying.loot`（与 Java 同口径，返程才入城）；`found-city` 只插 `city` 行（Java 同）。
 4. 道具 `use` 非单事务（效果先写、道具后扣），Java 为 `@Transactional`。
 5. `/api/health` 是 Rust 自加（Java 无）；`/api/troops` 同为自加便利接口。
+6. **阵法接口**：Java 在玩家没有残卷/秘典时 `ItemMapper.countOf` 返回 null → 500；Rust 返回 0 正常展示（Java 侧已单独修，见 main 分支）。
+7. `serde_json` 开启 `preserve_order`，响应字段顺序与 Java 一致（阵法/科技前提按配置出现序）。
+8. 未匹配路由返回 HTTP 404 + `{code:1004,message:"接口不存在：path（请确认后端已部署最新版本）"}`，与 Java 一致。
+
+## 差分审计（已收敛）
+
+`E:\ag\.tmp\diff_all.py` 用生产库副本 `aggame_diff` 同时跑 Java(8081)/Rust(8082)，逐字段比对全部读接口：
+31 个请求曾有差异，修完后**只剩 Java 自身 500 的 `/api/formations`**（6/7 玩家），其余全部一致。
+
 
 ## 分支
 

@@ -281,9 +281,45 @@ async fn status(State(state): State<Ctx>, player: Player) -> Result<Json<Value>,
     })))
 }
 
+/// Java `PhantomConfig.ParticipationReward` / `RankReward.Reward` 的字段全集（POJO 默认值也会被序列化）。
+fn reward_node(v: &Value) -> Value {
+    json!({
+        "itemType": v["itemType"].as_i64().unwrap_or(0),
+        "itemPool": v.get("itemPool").cloned().unwrap_or(Value::Null),
+        "count": v["count"].as_i64().unwrap_or(0),
+        "min": v["min"].as_i64().unwrap_or(0),
+        "max": v["max"].as_i64().unwrap_or(0),
+        "picks": v["picks"].as_i64().unwrap_or(0),
+        "label": v["label"].as_str().unwrap_or(""),
+    })
+}
+
 /// GET /api/phantom/config：活动规则（不含内部字段）。
 async fn config_info(_player: Player) -> Result<Json<Value>, ApiError> {
     let c = phantom_cfg();
+    let part: Vec<Value> = c
+        .participation_rewards
+        .as_array()
+        .map(|a| a.iter().map(reward_node).collect())
+        .unwrap_or_default();
+    let rank: Vec<Value> = c
+        .rank_rewards
+        .as_array()
+        .map(|rows| {
+            rows.iter()
+                .map(|row| {
+                    json!({
+                        "minRank": row["minRank"].as_i64().unwrap_or(0),
+                        "maxRank": row["maxRank"].as_i64().unwrap_or(0),
+                        "rewards": row["rewards"]
+                            .as_array()
+                            .map(|r| r.iter().map(reward_node).collect::<Vec<_>>())
+                            .unwrap_or_default(),
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
     Ok(error::ok(json!({
         "dailyAttempts": c.daily_attempts,
         "resetHour": c.reset_hour,
@@ -299,8 +335,8 @@ async fn config_info(_player: Player) -> Result<Json<Value>, ApiError> {
         "reflectStartRound": c.reflect_start_round,
         "reflectChancePercent": c.reflect_chance_percent,
         "reflectRatioPercent": c.reflect_ratio_percent,
-        "participationRewards": c.participation_rewards,
-        "rankRewards": c.rank_rewards,
+        "participationRewards": part,
+        "rankRewards": rank,
     })))
 }
 

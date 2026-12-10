@@ -193,7 +193,10 @@ async fn start(
     let rare = cost["rare"].as_i64().unwrap_or(0);
     let gold = cost["gold"].as_i64().unwrap_or(0);
     if city.gold < gold || city.stone < stone || city.oil < oil || city.rare < rare || city.food < food {
-        return Err(ApiError::new(error::RESOURCE_SHORTAGE, shortage_reason(&cost)));
+        return Err(ApiError::new(
+            error::RESOURCE_SHORTAGE,
+            format!("资源不足: {}", shortage_reason(&cost)),
+        ));
     }
 
     let finish_at = chrono::Utc::now() + chrono::Duration::seconds(cost["timeSec"].as_i64().unwrap_or(0));
@@ -468,9 +471,10 @@ fn can_afford(city: &db::CityRow, cost: &Value) -> bool {
         && city.food >= cost["food"].as_i64().unwrap_or(0)
 }
 
+/// Java `TechService.shortageReason`：只给「资源不足（需 …）」，不带 ErrorCode 前缀。
 fn shortage_reason(cost: &Value) -> String {
     format!(
-        "资源不足: 资源不足（需 金{} / 矿{} / 油{} / 稀{} / 粮{}）",
+        "资源不足（需 金{} / 矿{} / 油{} / 稀{} / 粮{}）",
         cost["gold"].as_i64().unwrap_or(0),
         cost["stone"].as_i64().unwrap_or(0),
         cost["oil"].as_i64().unwrap_or(0),

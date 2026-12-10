@@ -149,6 +149,7 @@ async fn main() {
         .merge(wildland_ops::routes())
         .route("/ws/report", get(ws_keepalive))
         .route("/ws/notice", get(ws_keepalive))
+        .fallback(not_found)
         .with_state(state.clone());
 
     let addr = std::env::var("AG_BIND").unwrap_or_else(|_| "127.0.0.1:8081".to_string());
@@ -191,6 +192,21 @@ async fn health(State(state): State<Ctx>) -> Json<Value> {
         "configVersion": CONFIG_VERSION,
         "serverTime": chrono::Utc::now().timestamp_millis(),
     }))
+}
+
+/// 对齐 Java `GlobalExceptionHandler.noResource`：未匹配路由返回 HTTP 404 + 统一信封（code 1004）。
+async fn not_found(uri: axum::http::Uri) -> impl axum::response::IntoResponse {
+    let path = uri.path().trim_start_matches('/').to_string();
+    (
+        axum::http::StatusCode::NOT_FOUND,
+        Json(json!({
+            "code": 1004,
+            "message": format!("接口不存在：{path}（请确认后端已部署最新版本）"),
+            "data": null,
+            "serverTime": chrono::Utc::now().timestamp_millis(),
+            "configVersion": CONFIG_VERSION
+        })),
+    )
 }
 
 async fn captcha(State(state): State<Ctx>) -> Json<Value> {
@@ -463,6 +479,16 @@ async fn city_detail(State(state): State<Ctx>, player: Player, Path(city_id): Pa
         }));
     }
 
+    // 对齐 Java：施工队扩编（builder_boost_until 未过期 → +5 卡槽，全部城市生效）。
+    let boost_until: Option<chrono::DateTime<chrono::Utc>> =
+        sqlx::query_scalar("SELECT builder_boost_until FROM player WHERE id = $1")
+            .bind(city.player_id)
+            .fetch_one(&state.pool)
+            .await?;
+    let boosted = boost_until.map(|t| t > chrono::Utc::now()).unwrap_or(false);
+    let boost_until_ms = if boosted { boost_until.map(|t| t.timestamp_millis()) } else { None };
+    let build_slot_total = if boosted { BUILD_SLOTS + 5 } else { BUILD_SLOTS };
+
     let data = json!({
         "id": city.id, "name": city.name, "tileId": city.tile_id, "tileX": city.tile_x, "tileY": city.tile_y,
         "townhallLevel": city.townhall_level, "taxRate": city.tax_rate,
@@ -513,7 +539,8 @@ async fn city_detail(State(state): State<Ctx>, player: Player, Path(city_id): Pa
         "townhall": Value::Object(th),
         "slots": { "free": { "used": free_used, "total": FREE_SLOTS },
                    "res": { "used": res_used, "total": 8 + city.townhall_level * 4 } },
-        "buildSlots": { "used": used_slots, "total": BUILD_SLOTS, "base": BUILD_SLOTS, "boost": 0, "boostUntil": null },
+        "buildSlots": { "used": used_slots, "total": build_slot_total, "base": BUILD_SLOTS,
+                        "boost": if boosted { 5 } else { 0 }, "boostUntil": boost_until_ms },
         "buildable": buildable,
     });
     Ok(error::ok(data))
@@ -664,10 +691,44 @@ async fn build_block_reason(
                 "SELECT COUNT(*)::bigint FROM building WHERE city_id = $1 AND building_type = $2")
                 .bind(city.id).bind(btype as i16).fetch_one(&state.pool).await?;
             if count >= max_count {
-                Ok((Some(format!("{} 达到可建数量上限（{max_count}）", def["name"].as_str().unwrap_or(""))), false))
-            } else {
-                Ok((None, true))
+                return Ok((Some(format!("{} 达到可建数量上限（{max_count}）", def["name"].as_str().unwrap_or(""))), false));
             }
+            // 对齐 Java `buildBlockReason` free 分支：船坞需周边海洋 + 重工业科技，医院需市政/轻工厂/住宅前置。
+            if btype == 13 {
+                let sea: bool = sqlx::query_scalar(
+                    "SELECT EXISTS(SELECT 1 FROM tile WHERE terrain IN (3,7,8) \
+                     AND abs(x - $1) <= 2 AND abs(y - $2) <= 2)",
+                )
+                .bind(city.tile_x)
+                .bind(city.tile_y)
+                .fetch_one(&state.pool)
+                .await?;
+                if !sea {
+                    return Ok((Some("城市周边 2 格内没有海洋地块，无法建造船坞（需海洋/海底森林/海底油田）".into()), false));
+                }
+                if let Some(reason) = shipyard_block(state, city, 1).await? {
+                    return Ok((Some(reason), false));
+                }
+            }
+            if btype == 20 {
+                let light = db::max_building_level(&state.pool, city.id, 9).await?;
+                let houses: i64 = sqlx::query_scalar(
+                    "SELECT COUNT(*)::bigint FROM building WHERE city_id = $1 AND building_type = 2 AND level >= 2",
+                )
+                .bind(city.id)
+                .fetch_one(&state.pool)
+                .await?;
+                if city.townhall_level < 2 {
+                    return Ok((Some("建造医院需要市政中心 ≥2 级".into()), false));
+                }
+                if light < 3 {
+                    return Ok((Some(format!("建造医院需要轻工厂 ≥3 级（当前 {light}）")), false));
+                }
+                if houses < 2 {
+                    return Ok((Some(format!("建造医院需要至少 2 座 ≥2 级住宅（当前 {houses} 座）")), false));
+                }
+            }
+            Ok((None, true))
         }
         "wall" => {
             let count: i64 = sqlx::query_scalar(

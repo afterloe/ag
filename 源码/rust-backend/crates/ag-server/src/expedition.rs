@@ -1228,12 +1228,10 @@ pub async fn hq_view(state: &Ctx, player_id: i64, city_id: i64) -> Result<Value,
         .bind(e.id)
         .fetch_one(&state.pool)
         .await?;
-        list.push(json!({
+        let mut item = json!({
             "id": e.id,
             "type": e.kind,
-            "typeName": type_name(e.kind),
             "status": e.status,
-            "statusName": status_name(&e.status),
             "fromX": city.tile_x,
             "fromY": city.tile_y,
             "fromCityName": city.name,
@@ -1242,13 +1240,16 @@ pub async fn hq_view(state: &Ctx, player_id: i64, city_id: i64) -> Result<Value,
             "toTerrainName": terrain_name(to_terrain),
             "toStatus": to_status,
             "toLabel": to_label,
-            "toCityName": to_city_name,
             "units": units_to_json(&units),
             "departAt": depart_at,
             "endAt": end_at,
             "canRetreat": e.status == "MOVING" || e.status == "ARRIVED",
-            "phantom": false,
-        }));
+        });
+        // 对齐 Java：只有目标地块是城市（status=2）时才写 toCityName（其余行没有该键）。
+        if to_status == 2 {
+            item["toCityName"] = json!(to_city_name);
+        }
+        list.push(item);
     }
     Ok(json!({
         "hqLevel": hq_level,
@@ -1256,18 +1257,6 @@ pub async fn hq_view(state: &Ctx, player_id: i64, city_id: i64) -> Result<Value,
         "occupied": occupied,
         "expeditions": list,
     }))
-}
-
-fn status_name(status: &str) -> &'static str {
-    match status {
-        "MOVING" => "行军中",
-        "FIGHTING" => "交战中",
-        "ARRIVED" => "驻守中",
-        "RETURNING" => "返程中",
-        "RETREATING" => "撤回中",
-        "DONE" => "已结束",
-        _ => "未知",
-    }
 }
 
 // ---------------------------------------------------------------- 到点结算
