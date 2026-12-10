@@ -1,0 +1,11 @@
+[package]
+name = "ag-domain"
+version = "0.1.0"
+edition = "2021"
+description = "Rust port of the deterministic AG battle engine (BattleEngine / PhantomBattleEngine)"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+

@@ -1,0 +1,2103 @@
+{
+  "input" : {
+    "attacker" : {
+      "name" : "进攻方",
+      "raceId" : 2,
+      "units" : [ {
+        "troopType" : 10,
+        "count" : 500,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      }, {
+        "troopType" : 11,
+        "count" : 300,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      }, {
+        "troopType" : 18,
+        "count" : 800,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      }, {
+        "troopType" : 20,
+        "count" : 50,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      } ],
+      "formationId" : 7,
+      "formationLevel" : 3,
+      "officer" : {
+        "name" : "空军元帅",
+        "mil" : 75,
+        "scholar" : 45,
+        "logi" : 50,
+        "skills" : [ {
+          "id" : 5,
+          "level" : 3
+        }, {
+          "id" : 8,
+          "level" : 1
+        } ]
+      },
+      "techs" : {
+        "武器" : 5,
+        "装甲" : 5,
+        "火控" : 5,
+        "推进" : 5,
+        "生命" : 5
+      },
+      "wallHp" : 0,
+      "wallArmor" : 0,
+      "wallLabel" : null,
+      "defense" : null
+    },
+    "defender" : {
+      "name" : "地面守军",
+      "raceId" : 1,
+      "units" : [ {
+        "troopType" : 1,
+        "count" : 4000,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      }, {
+        "troopType" : 7,
+        "count" : 600,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      }, {
+        "troopType" : 6,
+        "count" : 400,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      }, {
+        "troopType" : 19,
+        "count" : 800,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      } ],
+      "formationId" : 2,
+      "formationLevel" : 4,
+      "officer" : {
+        "name" : "陆军上将",
+        "mil" : 60,
+        "scholar" : 70,
+        "logi" : 30,
+        "skills" : [ {
+          "id" : 2,
+          "level" : 3
+        }, {
+          "id" : 6,
+          "level" : 2
+        } ]
+      },
+      "techs" : {
+        "武器" : 4,
+        "装甲" : 4,
+        "火控" : 4,
+        "推进" : 4,
+        "生命" : 4
+      },
+      "wallHp" : 0,
+      "wallArmor" : 0,
+      "wallLabel" : null,
+      "defense" : null
+    },
+    "attackerOfficerId" : 1001,
+    "conquest" : false,
+    "maxRounds" : 30
+  },
+  "output" : {
+    "winner" : "DEFENDER",
+    "totalRounds" : 8,
+    "attackerLossByType" : {
+      "10" : 500,
+      "11" : 300,
+      "18" : 800,
+      "20" : 50
+    },
+    "defenderLossByType" : {
+      "1" : 4000,
+      "7" : 36,
+      "19" : 545
+    },
+    "battlefield" : {
+      "length" : 57.07,
+      "maxRange" : 14.0,
+      "attackerFastest" : 32.46,
+      "defenderFastest" : 9.61,
+      "note" : "战场初始化完毕：一维战场长度 57.07（加成后最远射程 14 + 进攻方最快速度 32.46 + 防守方最快速度 9.61 + 1）。进攻方起点 57.07，防守方与城防武器起点 0。首回合进攻方不攻击。 阵法克制：进攻方【鸟翔阵】大克防守方【地载阵】→ 进攻方全程伤害 ×1.10。 进攻方阵法【鸟翔阵】Lv3：速度+28%。 防守方阵法【地载阵】Lv4：防御+32%。 第28回合起进入白热化：每回合双方攻击 +10%、防御 -10%。"
+    },
+    "panels" : [ {
+      "side" : "进攻方",
+      "name" : "进攻方",
+      "officer" : "空军元帅（军事75/学识45/后勤50）",
+      "officerName" : "空军元帅",
+      "officerStats" : {
+        "mil" : 75,
+        "scholar" : 45,
+        "logi" : 50
+      },
+      "officerSkills" : [ {
+        "id" : 5,
+        "level" : 3
+      }, {
+        "id" : 8,
+        "level" : 1
+      } ],
+      "formation" : "鸟翔阵 3级",
+      "formationId" : 7,
+      "formationLevel" : 3,
+      "formationName" : "鸟翔阵",
+      "formationBonus" : {
+        "initiative" : 0.0,
+        "def" : 1.0,
+        "hp" : 1.0,
+        "atk" : 1.0,
+        "range" : 0.0,
+        "speed" : 1.28
+      },
+      "formationCounter" : {
+        "mult" : 1.1,
+        "kind" : "大克",
+        "target" : "地载阵"
+      },
+      "raceId" : 2,
+      "raceName" : "夕鸮",
+      "raceBonus" : {
+        "counters" : "朝蟒",
+        "critRateAdd" : 0.0,
+        "branchAttrMult" : 1.05,
+        "branch" : "空军",
+        "rangeMult" : 1.0,
+        "finalDamageBonus" : 0.08,
+        "name" : "夕鸮",
+        "dodgeRateAdd" : 0.05
+      },
+      "techs" : {
+        "武器" : 5,
+        "装甲" : 5,
+        "火控" : 5,
+        "推进" : 5,
+        "生命" : 5
+      },
+      "units" : [ {
+        "troopType" : 10,
+        "name" : "歼击机",
+        "label" : "歼击机",
+        "phantom" : false,
+        "count" : 500,
+        "atk" : 112.61,
+        "armor" : 59.47,
+        "speed" : 32.46,
+        "hp" : 638.4,
+        "range" : 13.5,
+        "raceBonus" : {
+          "rangeMult" : 1.0,
+          "branchAttrMult" : 1.05
+        },
+        "atkParts" : {
+          "base" : 55.0,
+          "race" : 2.75,
+          "officer" : 17.33,
+          "tech" : 37.54,
+          "formation" : 0.0,
+          "final" : 112.61
+        },
+        "atkFormula" : "攻击 55（基础） + 2.75（种族） + 17.33（军官） + 37.54（科技） + 0（阵法） = 112.61",
+        "armorParts" : {
+          "base" : 32.0,
+          "race" : 1.6,
+          "officer" : 6.05,
+          "tech" : 19.82,
+          "formation" : 0.0,
+          "final" : 59.47
+        },
+        "hpParts" : {
+          "base" : 400.0,
+          "race" : 20.0,
+          "officer" : 0.0,
+          "tech" : 218.4,
+          "formation" : 0.0,
+          "final" : 638.4
+        },
+        "speedParts" : {
+          "base" : 14.0,
+          "race" : 0.7,
+          "officer" : 2.2,
+          "tech" : 8.45,
+          "formation" : 7.1,
+          "final" : 32.46
+        },
+        "rangeParts" : {
+          "base" : 9.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 4.5,
+          "formation" : 0.0,
+          "final" : 13.5
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 32（基础） + 1.6（种族） + 6.05（军官） + 19.82（科技） + 0（阵法） = 59.47",
+          "rangeFormula" : "射程 9（基础） + 0（种族） + 4.5（火控科技） + 0（阵法） = 13.5",
+          "base" : {
+            "armor" : 32,
+            "atk" : 55,
+            "speed" : 14,
+            "range" : 9,
+            "hp" : 400
+          },
+          "atkParts" : {
+            "base" : 55.0,
+            "race" : 2.75,
+            "officer" : 17.33,
+            "tech" : 37.54,
+            "formation" : 0.0,
+            "final" : 112.61
+          },
+          "speedFormula" : "速度 14（基础） + 0.7（种族） + 2.2（军官） + 8.45（科技） + 7.1（阵法） = 32.46",
+          "atk" : "攻击 55（基础） + 2.75（种族） + 17.33（军官） + 37.54（科技） + 0（阵法） = 112.61",
+          "hpFormula" : "生命 400（基础） + 20（种族） + 0（军官） + 218.4（科技） + 0（阵法） = 638.4"
+        }
+      }, {
+        "troopType" : 11,
+        "name" : "轰炸机",
+        "label" : "轰炸机",
+        "phantom" : false,
+        "count" : 300,
+        "atk" : 249.8,
+        "armor" : 111.51,
+        "speed" : 18.55,
+        "hp" : 1468.32,
+        "range" : 7.5,
+        "raceBonus" : {
+          "rangeMult" : 1.0,
+          "branchAttrMult" : 1.05
+        },
+        "atkParts" : {
+          "base" : 122.0,
+          "race" : 6.1,
+          "officer" : 38.43,
+          "tech" : 83.27,
+          "formation" : 0.0,
+          "final" : 249.8
+        },
+        "atkFormula" : "攻击 122（基础） + 6.1（种族） + 38.43（军官） + 83.27（科技） + 0（阵法） = 249.8",
+        "armorParts" : {
+          "base" : 60.0,
+          "race" : 3.0,
+          "officer" : 11.34,
+          "tech" : 37.17,
+          "formation" : 0.0,
+          "final" : 111.51
+        },
+        "hpParts" : {
+          "base" : 920.0,
+          "race" : 46.0,
+          "officer" : 0.0,
+          "tech" : 502.32,
+          "formation" : 0.0,
+          "final" : 1468.32
+        },
+        "speedParts" : {
+          "base" : 8.0,
+          "race" : 0.4,
+          "officer" : 1.26,
+          "tech" : 4.83,
+          "formation" : 4.06,
+          "final" : 18.55
+        },
+        "rangeParts" : {
+          "base" : 5.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 2.5,
+          "formation" : 0.0,
+          "final" : 7.5
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 60（基础） + 3（种族） + 11.34（军官） + 37.17（科技） + 0（阵法） = 111.51",
+          "rangeFormula" : "射程 5（基础） + 0（种族） + 2.5（火控科技） + 0（阵法） = 7.5",
+          "base" : {
+            "armor" : 60,
+            "atk" : 122,
+            "speed" : 8,
+            "range" : 5,
+            "hp" : 920
+          },
+          "atkParts" : {
+            "base" : 122.0,
+            "race" : 6.1,
+            "officer" : 38.43,
+            "tech" : 83.27,
+            "formation" : 0.0,
+            "final" : 249.8
+          },
+          "speedFormula" : "速度 8（基础） + 0.4（种族） + 1.26（军官） + 4.83（科技） + 4.06（阵法） = 18.55",
+          "atk" : "攻击 122（基础） + 6.1（种族） + 38.43（军官） + 83.27（科技） + 0（阵法） = 249.8",
+          "hpFormula" : "生命 920（基础） + 46（种族） + 0（军官） + 502.32（科技） + 0（阵法） = 1468.32"
+        }
+      }, {
+        "troopType" : 18,
+        "name" : "无人机",
+        "label" : "无人机",
+        "phantom" : false,
+        "count" : 800,
+        "atk" : 102.38,
+        "armor" : 9.29,
+        "speed" : 25.5,
+        "hp" : 239.4,
+        "range" : 6.0,
+        "raceBonus" : {
+          "rangeMult" : 1.0,
+          "branchAttrMult" : 1.05
+        },
+        "atkParts" : {
+          "base" : 50.0,
+          "race" : 2.5,
+          "officer" : 15.75,
+          "tech" : 34.13,
+          "formation" : 0.0,
+          "final" : 102.38
+        },
+        "atkFormula" : "攻击 50（基础） + 2.5（种族） + 15.75（军官） + 34.13（科技） + 0（阵法） = 102.38",
+        "armorParts" : {
+          "base" : 5.0,
+          "race" : 0.25,
+          "officer" : 0.94,
+          "tech" : 3.1,
+          "formation" : 0.0,
+          "final" : 9.29
+        },
+        "hpParts" : {
+          "base" : 150.0,
+          "race" : 7.5,
+          "officer" : 0.0,
+          "tech" : 81.9,
+          "formation" : 0.0,
+          "final" : 239.4
+        },
+        "speedParts" : {
+          "base" : 11.0,
+          "race" : 0.55,
+          "officer" : 1.73,
+          "tech" : 6.64,
+          "formation" : 5.58,
+          "final" : 25.5
+        },
+        "rangeParts" : {
+          "base" : 4.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 2.0,
+          "formation" : 0.0,
+          "final" : 6.0
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 5（基础） + 0.25（种族） + 0.94（军官） + 3.1（科技） + 0（阵法） = 9.29",
+          "rangeFormula" : "射程 4（基础） + 0（种族） + 2（火控科技） + 0（阵法） = 6",
+          "base" : {
+            "armor" : 5,
+            "atk" : 50,
+            "speed" : 11,
+            "range" : 4,
+            "hp" : 150
+          },
+          "atkParts" : {
+            "base" : 50.0,
+            "race" : 2.5,
+            "officer" : 15.75,
+            "tech" : 34.13,
+            "formation" : 0.0,
+            "final" : 102.38
+          },
+          "speedFormula" : "速度 11（基础） + 0.55（种族） + 1.73（军官） + 6.64（科技） + 5.58（阵法） = 25.5",
+          "atk" : "攻击 50（基础） + 2.5（种族） + 15.75（军官） + 34.13（科技） + 0（阵法） = 102.38",
+          "hpFormula" : "生命 150（基础） + 7.5（种族） + 0（军官） + 81.9（科技） + 0（阵法） = 239.4"
+        }
+      }, {
+        "troopType" : 20,
+        "name" : "空天机甲",
+        "label" : "空天机甲",
+        "phantom" : false,
+        "count" : 50,
+        "atk" : 485.26,
+        "armor" : 74.34,
+        "speed" : 11.59,
+        "hp" : 5250.84,
+        "range" : 13.5,
+        "raceBonus" : {
+          "rangeMult" : 1.0,
+          "branchAttrMult" : 1.05
+        },
+        "atkParts" : {
+          "base" : 237.0,
+          "race" : 11.85,
+          "officer" : 74.66,
+          "tech" : 161.75,
+          "formation" : 0.0,
+          "final" : 485.26
+        },
+        "atkFormula" : "攻击 237（基础） + 11.85（种族） + 74.66（军官） + 161.75（科技） + 0（阵法） = 485.26",
+        "armorParts" : {
+          "base" : 40.0,
+          "race" : 2.0,
+          "officer" : 7.56,
+          "tech" : 24.78,
+          "formation" : 0.0,
+          "final" : 74.34
+        },
+        "hpParts" : {
+          "base" : 3290.0,
+          "race" : 164.5,
+          "officer" : 0.0,
+          "tech" : 1796.34,
+          "formation" : 0.0,
+          "final" : 5250.84
+        },
+        "speedParts" : {
+          "base" : 5.0,
+          "race" : 0.25,
+          "officer" : 0.79,
+          "tech" : 3.02,
+          "formation" : 2.54,
+          "final" : 11.59
+        },
+        "rangeParts" : {
+          "base" : 9.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 4.5,
+          "formation" : 0.0,
+          "final" : 13.5
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 40（基础） + 2（种族） + 7.56（军官） + 24.78（科技） + 0（阵法） = 74.34",
+          "rangeFormula" : "射程 9（基础） + 0（种族） + 4.5（火控科技） + 0（阵法） = 13.5",
+          "base" : {
+            "armor" : 40,
+            "atk" : 237,
+            "speed" : 5,
+            "range" : 9,
+            "hp" : 3290
+          },
+          "atkParts" : {
+            "base" : 237.0,
+            "race" : 11.85,
+            "officer" : 74.66,
+            "tech" : 161.75,
+            "formation" : 0.0,
+            "final" : 485.26
+          },
+          "speedFormula" : "速度 5（基础） + 0.25（种族） + 0.79（军官） + 3.02（科技） + 2.54（阵法） = 11.59",
+          "atk" : "攻击 237（基础） + 11.85（种族） + 74.66（军官） + 161.75（科技） + 0（阵法） = 485.26",
+          "hpFormula" : "生命 3290（基础） + 164.5（种族） + 0（军官） + 1796.34（科技） + 0（阵法） = 5250.84"
+        }
+      } ]
+    }, {
+      "side" : "防守方",
+      "name" : "地面守军",
+      "officer" : "陆军上将（军事60/学识70/后勤30）",
+      "officerName" : "陆军上将",
+      "officerStats" : {
+        "mil" : 60,
+        "scholar" : 70,
+        "logi" : 30
+      },
+      "officerSkills" : [ {
+        "id" : 2,
+        "level" : 3
+      }, {
+        "id" : 6,
+        "level" : 2
+      } ],
+      "formation" : "地载阵 4级",
+      "formationId" : 2,
+      "formationLevel" : 4,
+      "formationName" : "地载阵",
+      "formationBonus" : {
+        "initiative" : 0.0,
+        "def" : 1.32,
+        "hp" : 1.0,
+        "atk" : 1.0,
+        "range" : 0.0,
+        "speed" : 1.0
+      },
+      "formationCounter" : {
+        "mult" : 1.0,
+        "kind" : "无",
+        "target" : "鸟翔阵"
+      },
+      "raceId" : 1,
+      "raceName" : "朝蟒",
+      "raceBonus" : {
+        "counters" : "夜兔",
+        "critRateAdd" : 0.05,
+        "branchAttrMult" : 1.05,
+        "branch" : "陆军",
+        "rangeMult" : 1.0,
+        "finalDamageBonus" : 0.08,
+        "name" : "朝蟒",
+        "dodgeRateAdd" : 0.0
+      },
+      "techs" : {
+        "武器" : 4,
+        "装甲" : 4,
+        "火控" : 4,
+        "推进" : 4,
+        "生命" : 4
+      },
+      "units" : [ {
+        "troopType" : 1,
+        "name" : "步兵",
+        "label" : "步兵",
+        "phantom" : false,
+        "count" : 4000,
+        "atk" : 18.23,
+        "armor" : 12.42,
+        "speed" : 4.81,
+        "hp" : 143.85,
+        "range" : 1.4,
+        "raceBonus" : {
+          "rangeMult" : 1.0,
+          "branchAttrMult" : 1.05
+        },
+        "atkParts" : {
+          "base" : 10.0,
+          "race" : 0.5,
+          "officer" : 2.52,
+          "tech" : 5.21,
+          "formation" : 0.0,
+          "final" : 18.23
+        },
+        "atkFormula" : "攻击 10（基础） + 0.5（种族） + 2.52（军官） + 5.21（科技） + 0（阵法） = 18.23",
+        "armorParts" : {
+          "base" : 5.0,
+          "race" : 0.25,
+          "officer" : 1.47,
+          "tech" : 2.69,
+          "formation" : 3.01,
+          "final" : 12.42
+        },
+        "hpParts" : {
+          "base" : 100.0,
+          "race" : 5.0,
+          "officer" : 0.0,
+          "tech" : 38.85,
+          "formation" : 0.0,
+          "final" : 143.85
+        },
+        "speedParts" : {
+          "base" : 3.0,
+          "race" : 0.15,
+          "officer" : 0.28,
+          "tech" : 1.37,
+          "formation" : 0.0,
+          "final" : 4.81
+        },
+        "rangeParts" : {
+          "base" : 1.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 0.4,
+          "formation" : 0.0,
+          "final" : 1.4
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 5（基础） + 0.25（种族） + 1.47（军官） + 2.69（科技） + 3.01（阵法） = 12.42",
+          "rangeFormula" : "射程 1（基础） + 0（种族） + 0.4（火控科技） + 0（阵法） = 1.4",
+          "base" : {
+            "armor" : 5,
+            "atk" : 10,
+            "speed" : 3,
+            "range" : 1,
+            "hp" : 100
+          },
+          "atkParts" : {
+            "base" : 10.0,
+            "race" : 0.5,
+            "officer" : 2.52,
+            "tech" : 5.21,
+            "formation" : 0.0,
+            "final" : 18.23
+          },
+          "speedFormula" : "速度 3（基础） + 0.15（种族） + 0.28（军官） + 1.37（科技） + 0（阵法） = 4.81",
+          "atk" : "攻击 10（基础） + 0.5（种族） + 2.52（军官） + 5.21（科技） + 0（阵法） = 18.23",
+          "hpFormula" : "生命 100（基础） + 5（种族） + 0（军官） + 38.85（科技） + 0（阵法） = 143.85"
+        }
+      }, {
+        "troopType" : 7,
+        "name" : "主战坦克",
+        "label" : "主战坦克",
+        "phantom" : false,
+        "count" : 600,
+        "atk" : 200.51,
+        "armor" : 198.7,
+        "speed" : 8.01,
+        "hp" : 1582.35,
+        "range" : 5.6,
+        "raceBonus" : {
+          "rangeMult" : 1.0,
+          "branchAttrMult" : 1.05
+        },
+        "atkParts" : {
+          "base" : 110.0,
+          "race" : 5.5,
+          "officer" : 27.72,
+          "tech" : 57.29,
+          "formation" : 0.0,
+          "final" : 200.51
+        },
+        "atkFormula" : "攻击 110（基础） + 5.5（种族） + 27.72（军官） + 57.29（科技） + 0（阵法） = 200.51",
+        "armorParts" : {
+          "base" : 80.0,
+          "race" : 4.0,
+          "officer" : 23.52,
+          "tech" : 43.01,
+          "formation" : 48.17,
+          "final" : 198.7
+        },
+        "hpParts" : {
+          "base" : 1100.0,
+          "race" : 55.0,
+          "officer" : 0.0,
+          "tech" : 427.35,
+          "formation" : 0.0,
+          "final" : 1582.35
+        },
+        "speedParts" : {
+          "base" : 5.0,
+          "race" : 0.25,
+          "officer" : 0.47,
+          "tech" : 2.29,
+          "formation" : 0.0,
+          "final" : 8.01
+        },
+        "rangeParts" : {
+          "base" : 4.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 1.6,
+          "formation" : 0.0,
+          "final" : 5.6
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 80（基础） + 4（种族） + 23.52（军官） + 43.01（科技） + 48.17（阵法） = 198.7",
+          "rangeFormula" : "射程 4（基础） + 0（种族） + 1.6（火控科技） + 0（阵法） = 5.6",
+          "base" : {
+            "armor" : 80,
+            "atk" : 110,
+            "speed" : 5,
+            "range" : 4,
+            "hp" : 1100
+          },
+          "atkParts" : {
+            "base" : 110.0,
+            "race" : 5.5,
+            "officer" : 27.72,
+            "tech" : 57.29,
+            "formation" : 0.0,
+            "final" : 200.51
+          },
+          "speedFormula" : "速度 5（基础） + 0.25（种族） + 0.47（军官） + 2.29（科技） + 0（阵法） = 8.01",
+          "atk" : "攻击 110（基础） + 5.5（种族） + 27.72（军官） + 57.29（科技） + 0（阵法） = 200.51",
+          "hpFormula" : "生命 1100（基础） + 55（种族） + 0（军官） + 427.35（科技） + 0（阵法） = 1582.35"
+        }
+      }, {
+        "troopType" : 6,
+        "name" : "突击炮",
+        "label" : "突击炮",
+        "phantom" : false,
+        "count" : 400,
+        "atk" : 109.37,
+        "armor" : 19.87,
+        "speed" : 9.61,
+        "hp" : 230.16,
+        "range" : 14.0,
+        "raceBonus" : {
+          "rangeMult" : 1.0,
+          "branchAttrMult" : 1.05
+        },
+        "atkParts" : {
+          "base" : 60.0,
+          "race" : 3.0,
+          "officer" : 15.12,
+          "tech" : 31.25,
+          "formation" : 0.0,
+          "final" : 109.37
+        },
+        "atkFormula" : "攻击 60（基础） + 3（种族） + 15.12（军官） + 31.25（科技） + 0（阵法） = 109.37",
+        "armorParts" : {
+          "base" : 8.0,
+          "race" : 0.4,
+          "officer" : 2.35,
+          "tech" : 4.3,
+          "formation" : 4.82,
+          "final" : 19.87
+        },
+        "hpParts" : {
+          "base" : 160.0,
+          "race" : 8.0,
+          "officer" : 0.0,
+          "tech" : 62.16,
+          "formation" : 0.0,
+          "final" : 230.16
+        },
+        "speedParts" : {
+          "base" : 6.0,
+          "race" : 0.3,
+          "officer" : 0.57,
+          "tech" : 2.75,
+          "formation" : 0.0,
+          "final" : 9.61
+        },
+        "rangeParts" : {
+          "base" : 10.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 4.0,
+          "formation" : 0.0,
+          "final" : 14.0
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 8（基础） + 0.4（种族） + 2.35（军官） + 4.3（科技） + 4.82（阵法） = 19.87",
+          "rangeFormula" : "射程 10（基础） + 0（种族） + 4（火控科技） + 0（阵法） = 14",
+          "base" : {
+            "armor" : 8,
+            "atk" : 60,
+            "speed" : 6,
+            "range" : 10,
+            "hp" : 160
+          },
+          "atkParts" : {
+            "base" : 60.0,
+            "race" : 3.0,
+            "officer" : 15.12,
+            "tech" : 31.25,
+            "formation" : 0.0,
+            "final" : 109.37
+          },
+          "speedFormula" : "速度 6（基础） + 0.3（种族） + 0.57（军官） + 2.75（科技） + 0（阵法） = 9.61",
+          "atk" : "攻击 60（基础） + 3（种族） + 15.12（军官） + 31.25（科技） + 0（阵法） = 109.37",
+          "hpFormula" : "生命 160（基础） + 8（种族） + 0（军官） + 62.16（科技） + 0（阵法） = 230.16"
+        }
+      }, {
+        "troopType" : 19,
+        "name" : "机器狗",
+        "label" : "机器狗",
+        "phantom" : false,
+        "count" : 800,
+        "atk" : 61.98,
+        "armor" : 7.45,
+        "speed" : 6.41,
+        "hp" : 129.47,
+        "range" : 5.6,
+        "raceBonus" : {
+          "rangeMult" : 1.0,
+          "branchAttrMult" : 1.05
+        },
+        "atkParts" : {
+          "base" : 34.0,
+          "race" : 1.7,
+          "officer" : 8.57,
+          "tech" : 17.71,
+          "formation" : 0.0,
+          "final" : 61.98
+        },
+        "atkFormula" : "攻击 34（基础） + 1.7（种族） + 8.57（军官） + 17.71（科技） + 0（阵法） = 61.98",
+        "armorParts" : {
+          "base" : 3.0,
+          "race" : 0.15,
+          "officer" : 0.88,
+          "tech" : 1.61,
+          "formation" : 1.81,
+          "final" : 7.45
+        },
+        "hpParts" : {
+          "base" : 90.0,
+          "race" : 4.5,
+          "officer" : 0.0,
+          "tech" : 34.97,
+          "formation" : 0.0,
+          "final" : 129.47
+        },
+        "speedParts" : {
+          "base" : 4.0,
+          "race" : 0.2,
+          "officer" : 0.38,
+          "tech" : 1.83,
+          "formation" : 0.0,
+          "final" : 6.41
+        },
+        "rangeParts" : {
+          "base" : 4.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 1.6,
+          "formation" : 0.0,
+          "final" : 5.6
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 3（基础） + 0.15（种族） + 0.88（军官） + 1.61（科技） + 1.81（阵法） = 7.45",
+          "rangeFormula" : "射程 4（基础） + 0（种族） + 1.6（火控科技） + 0（阵法） = 5.6",
+          "base" : {
+            "armor" : 3,
+            "atk" : 34,
+            "speed" : 4,
+            "range" : 4,
+            "hp" : 90
+          },
+          "atkParts" : {
+            "base" : 34.0,
+            "race" : 1.7,
+            "officer" : 8.57,
+            "tech" : 17.71,
+            "formation" : 0.0,
+            "final" : 61.98
+          },
+          "speedFormula" : "速度 4（基础） + 0.2（种族） + 0.38（军官） + 1.83（科技） + 0（阵法） = 6.41",
+          "atk" : "攻击 34（基础） + 1.7（种族） + 8.57（军官） + 17.71（科技） + 0（阵法） = 61.98",
+          "hpFormula" : "生命 90（基础） + 4.5（种族） + 0（军官） + 34.97（科技） + 0（阵法） = 129.47"
+        }
+      } ]
+    } ],
+    "rounds" : [ {
+      "round" : 1,
+      "declarations" : [ "第1回合 进攻方军官空军元帅发动技能【制空】III：前 3 回合生效（速度 +30%、附加属性 +5%）", "第1回合 进攻方军官空军元帅的【一击致命】I进入第 1/1 回合窗口，按 20% 判定本回合是否触发", "第1回合 防守方军官陆军上将发动技能【固若金汤】III：防守方全军防御 +30%（本回合生效）", "第1回合 防守方军官陆军上将发动技能【锋线突击】II：前 3 回合生效（速度 +20%、附加属性 +5%）" ],
+      "actions" : [ {
+        "actor" : "进攻方·歼击机",
+        "pos" : 14.88,
+        "move" : {
+          "from" : 57.07,
+          "to" : 14.88,
+          "dist" : 42.19
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "进攻方·无人机",
+        "pos" : 23.92,
+        "move" : {
+          "from" : 57.07,
+          "to" : 23.92,
+          "dist" : 33.15
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "进攻方·轰炸机",
+        "pos" : 32.96,
+        "move" : {
+          "from" : 57.07,
+          "to" : 32.96,
+          "dist" : 24.11
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "进攻方·空天机甲",
+        "pos" : 42.0,
+        "move" : {
+          "from" : 57.07,
+          "to" : 42.0,
+          "dist" : 15.07
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "防守方·突击炮",
+        "pos" : 3.85,
+        "move" : {
+          "from" : 0.0,
+          "to" : 3.85,
+          "dist" : 3.85
+        },
+        "action" : "攻击",
+        "target" : "进攻方·歼击机",
+        "dist" : 11.03,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 43747,
+          "typeBonus" : 0.5,
+          "skillBonus" : 984
+        },
+        "dodged" : true,
+        "result" : "目标闪避成功，本次攻击完全无效"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 9.61,
+        "move" : {
+          "from" : 0.0,
+          "to" : 9.61,
+          "dist" : 9.61
+        },
+        "action" : "攻击",
+        "target" : "进攻方·歼击机",
+        "dist" : 5.26,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.84,
+          "base" : 120305,
+          "typeBonus" : 2.0,
+          "skillBonus" : 10130,
+          "armor" : 59.47,
+          "perUnit" : 295.06,
+          "total" : 177038,
+          "armorAbsorbed" : 35683,
+          "real" : 177038,
+          "losses" : 277,
+          "targetLeft" : 223
+        },
+        "result" : "歼击机 损失 277（剩余 223）"
+      }, {
+        "actor" : "防守方·机器狗",
+        "pos" : 7.69,
+        "move" : {
+          "from" : 0.0,
+          "to" : 7.69,
+          "dist" : 7.69
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "防守方·步兵",
+        "pos" : 5.77,
+        "move" : {
+          "from" : 0.0,
+          "to" : 5.77,
+          "dist" : 5.77
+        },
+        "action" : "移动"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "歼击机" : 223,
+          "轰炸机" : 300,
+          "无人机" : 800,
+          "空天机甲" : 50
+        },
+        "防守方" : {
+          "步兵" : 4000,
+          "主战坦克" : 600,
+          "突击炮" : 400,
+          "机器狗" : 800
+        }
+      }
+    }, {
+      "round" : 2,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·歼击机",
+        "pos" : 14.88,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 5.26,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 1.04,
+          "base" : 25113,
+          "typeBonus" : 0.78,
+          "skillBonus" : 1125,
+          "raceCounter" : 1.08,
+          "armor" : 198.7,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 21474,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·无人机",
+        "pos" : 14.11,
+        "move" : {
+          "from" : 23.92,
+          "to" : 14.11,
+          "dist" : 9.8
+        },
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 4.5,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 81900,
+          "typeBonus" : 1.3,
+          "skillBonus" : 5270,
+          "raceCounter" : 1.08,
+          "armor" : 198.7,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 100614,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·轰炸机",
+        "pos" : 15.24,
+        "move" : {
+          "from" : 32.96,
+          "to" : 15.24,
+          "dist" : 17.72
+        },
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 5.63,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 74939,
+          "typeBonus" : 1.44,
+          "skillBonus" : 5342,
+          "raceCounter" : 1.08,
+          "armor" : 198.7,
+          "perUnit" : 141.22,
+          "total" : 50332,
+          "armorAbsorbed" : 59609,
+          "real" : 50332,
+          "losses" : 31,
+          "targetLeft" : 569
+        },
+        "result" : "主战坦克 损失 31（剩余 569）"
+      }, {
+        "actor" : "进攻方·空天机甲",
+        "pos" : 26.93,
+        "move" : {
+          "from" : 42.0,
+          "to" : 26.93,
+          "dist" : 15.07
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "防守方·突击炮",
+        "pos" : 3.85,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "进攻方·无人机",
+        "dist" : 10.26,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.92,
+          "base" : 43747,
+          "typeBonus" : 0.5,
+          "skillBonus" : 1007,
+          "crit" : 1.5,
+          "armor" : 9.29,
+          "perUnit" : 70.01,
+          "total" : 28004,
+          "armorAbsorbed" : 3717,
+          "real" : 28004,
+          "losses" : 116,
+          "targetLeft" : 684
+        },
+        "result" : "无人机 损失 116（剩余 684）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 9.7,
+        "move" : {
+          "from" : 9.61,
+          "to" : 9.7,
+          "dist" : 0.09
+        },
+        "action" : "攻击",
+        "target" : "进攻方·无人机",
+        "dist" : 4.41,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 114089,
+          "typeBonus" : 2.0,
+          "skillBonus" : 10268,
+          "armor" : 9.29,
+          "perUnit" : 369.67,
+          "total" : 210341,
+          "armorAbsorbed" : 5287,
+          "real" : 210341,
+          "losses" : 878,
+          "targetLeft" : 0
+        },
+        "result" : "无人机 全灭",
+        "splash" : {
+          "actor" : "防守方·主战坦克",
+          "action" : "溅射（溢出 46591 ×50%）",
+          "target" : "进攻方·歼击机",
+          "result" : "歼击机 损失 36（剩余 187）"
+        }
+      }, {
+        "actor" : "防守方·机器狗",
+        "pos" : 10.47,
+        "move" : {
+          "from" : 7.69,
+          "to" : 10.47,
+          "dist" : 2.78
+        },
+        "action" : "攻击",
+        "target" : "进攻方·歼击机",
+        "dist" : 4.41,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 49580,
+          "typeBonus" : 1.5,
+          "skillBonus" : 3347,
+          "armor" : 59.47,
+          "perUnit" : 28.38,
+          "total" : 22702,
+          "armorAbsorbed" : 47578,
+          "real" : 22702,
+          "losses" : 35,
+          "targetLeft" : 152
+        },
+        "result" : "歼击机 损失 35（剩余 152）"
+      }, {
+        "actor" : "防守方·步兵",
+        "pos" : 11.54,
+        "move" : {
+          "from" : 5.77,
+          "to" : 11.54,
+          "dist" : 5.77
+        },
+        "action" : "移动"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "歼击机" : 152,
+          "轰炸机" : 300,
+          "无人机" : 0,
+          "空天机甲" : 50
+        },
+        "防守方" : {
+          "步兵" : 4000,
+          "主战坦克" : 569,
+          "突击炮" : 400,
+          "机器狗" : 800
+        }
+      }
+    }, {
+      "round" : 3,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·歼击机",
+        "pos" : 14.88,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 3.34,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 1.1,
+          "base" : 17117,
+          "typeBonus" : 0.78,
+          "skillBonus" : 809,
+          "raceCounter" : 1.08,
+          "armor" : 12.42,
+          "perUnit" : 89.13,
+          "total" : 16095,
+          "armorAbsorbed" : 1888,
+          "real" : 16095,
+          "losses" : 111,
+          "targetLeft" : 3889
+        },
+        "result" : "步兵 损失 111（剩余 3889）"
+      }, {
+        "actor" : "进攻方·轰炸机",
+        "pos" : 15.24,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 3.7,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 1.0,
+          "base" : 74939,
+          "typeBonus" : 1.44,
+          "skillBonus" : 5950,
+          "raceCounter" : 1.08,
+          "armor" : 12.42,
+          "perUnit" : 366.23,
+          "total" : 130526,
+          "armorAbsorbed" : 3726,
+          "real" : 130526,
+          "losses" : 907,
+          "targetLeft" : 2982
+        },
+        "result" : "步兵 损失 907（剩余 2982）"
+      }, {
+        "actor" : "进攻方·空天机甲",
+        "pos" : 21.66,
+        "move" : {
+          "from" : 26.93,
+          "to" : 21.66,
+          "dist" : 5.27
+        },
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 10.13,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 24263,
+          "typeBonus" : 1.8,
+          "skillBonus" : 2162,
+          "raceCounter" : 1.08,
+          "armor" : 12.42,
+          "perUnit" : 813.0,
+          "total" : 48292,
+          "armorAbsorbed" : 621,
+          "real" : 48292,
+          "losses" : 335,
+          "targetLeft" : 2647
+        },
+        "result" : "步兵 损失 335（剩余 2647）"
+      }, {
+        "actor" : "防守方·突击炮",
+        "pos" : 3.85,
+        "action" : "攻击",
+        "target" : "进攻方·歼击机",
+        "dist" : 11.03,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 43747,
+          "typeBonus" : 0.5,
+          "skillBonus" : 984,
+          "armor" : 59.47,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 20671,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 10.47,
+        "move" : {
+          "from" : 9.7,
+          "to" : 10.47,
+          "dist" : 0.76
+        },
+        "action" : "攻击",
+        "target" : "进攻方·歼击机",
+        "dist" : 4.41,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 114089,
+          "typeBonus" : 2.0,
+          "skillBonus" : 10268,
+          "armor" : 59.47,
+          "perUnit" : 319.49,
+          "total" : 181789,
+          "armorAbsorbed" : 33840,
+          "real" : 181789,
+          "losses" : 284,
+          "targetLeft" : 0
+        },
+        "result" : "歼击机 全灭",
+        "splash" : {
+          "actor" : "防守方·主战坦克",
+          "action" : "溅射（溢出 84752 ×50%）",
+          "target" : "进攻方·轰炸机",
+          "result" : "轰炸机 损失 28（剩余 272）"
+        }
+      }, {
+        "actor" : "防守方·机器狗",
+        "pos" : 10.83,
+        "move" : {
+          "from" : 10.47,
+          "to" : 10.83,
+          "dist" : 0.36
+        },
+        "action" : "攻击",
+        "target" : "进攻方·轰炸机",
+        "dist" : 4.41,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 49580,
+          "typeBonus" : 1.5,
+          "skillBonus" : 3347,
+          "armor" : 111.51,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 70280,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "防守方·步兵",
+        "pos" : 14.14,
+        "move" : {
+          "from" : 11.54,
+          "to" : 14.14,
+          "dist" : 2.6
+        },
+        "action" : "攻击",
+        "target" : "进攻方·轰炸机",
+        "dist" : 1.1,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 48250,
+          "typeBonus" : 0.3,
+          "skillBonus" : 651,
+          "armor" : 111.51,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 13679,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "歼击机" : 0,
+          "轰炸机" : 272,
+          "无人机" : 0,
+          "空天机甲" : 50
+        },
+        "防守方" : {
+          "步兵" : 2647,
+          "主战坦克" : 569,
+          "突击炮" : 400,
+          "机器狗" : 800
+        }
+      }
+    }, {
+      "round" : 4,
+      "declarations" : [ "第4回合 防守方军官陆军上将发动技能【固若金汤】III：防守方全军防御 +30%（本回合生效）" ],
+      "actions" : [ {
+        "actor" : "进攻方·轰炸机",
+        "pos" : 15.24,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 1.1,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 1.14,
+          "base" : 67944,
+          "typeBonus" : 1.44,
+          "raceCounter" : 1.08,
+          "armor" : 16.14,
+          "perUnit" : 394.35,
+          "total" : 127429,
+          "armorAbsorbed" : 4391,
+          "real" : 127429,
+          "losses" : 885,
+          "targetLeft" : 1762
+        },
+        "result" : "步兵 损失 885（剩余 1762）"
+      }, {
+        "actor" : "进攻方·空天机甲",
+        "pos" : 21.66,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 7.53,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.98,
+          "base" : 24263,
+          "typeBonus" : 1.8,
+          "raceCounter" : 1.08,
+          "armor" : 16.14,
+          "perUnit" : 837.26,
+          "total" : 49733,
+          "armorAbsorbed" : 807,
+          "real" : 49733,
+          "losses" : 345,
+          "targetLeft" : 1417
+        },
+        "result" : "步兵 损失 345（剩余 1417）"
+      }, {
+        "actor" : "防守方·突击炮",
+        "pos" : 4.74,
+        "move" : {
+          "from" : 3.85,
+          "to" : 4.74,
+          "dist" : 0.89
+        },
+        "action" : "攻击",
+        "target" : "进攻方·轰炸机",
+        "dist" : 10.5,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 43747,
+          "typeBonus" : 0.5
+        },
+        "dodged" : true,
+        "result" : "目标闪避成功，本次攻击完全无效"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 11.04,
+        "move" : {
+          "from" : 10.47,
+          "to" : 11.04,
+          "dist" : 0.57
+        },
+        "action" : "攻击",
+        "target" : "进攻方·轰炸机",
+        "dist" : 4.2,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 114089,
+          "typeBonus" : 2.0,
+          "armor" : 111.51,
+          "perUnit" : 249.4,
+          "total" : 141911,
+          "armorAbsorbed" : 63449,
+          "real" : 141911,
+          "losses" : 96,
+          "targetLeft" : 176
+        },
+        "result" : "轰炸机 损失 96（剩余 176）"
+      }, {
+        "actor" : "防守方·机器狗",
+        "pos" : 11.04,
+        "move" : {
+          "from" : 10.83,
+          "to" : 11.04,
+          "dist" : 0.21
+        },
+        "action" : "攻击",
+        "target" : "进攻方·轰炸机",
+        "dist" : 4.2,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 49580,
+          "typeBonus" : 1.5,
+          "armor" : 111.51,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 66933,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "防守方·步兵",
+        "pos" : 14.19,
+        "move" : {
+          "from" : 14.14,
+          "to" : 14.19,
+          "dist" : 0.05
+        },
+        "action" : "攻击",
+        "target" : "进攻方·轰炸机",
+        "dist" : 1.05,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 25829,
+          "typeBonus" : 0.3,
+          "armor" : 111.51,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 6974,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "歼击机" : 0,
+          "轰炸机" : 176,
+          "无人机" : 0,
+          "空天机甲" : 50
+        },
+        "防守方" : {
+          "步兵" : 1417,
+          "主战坦克" : 569,
+          "突击炮" : 400,
+          "机器狗" : 800
+        }
+      }
+    }, {
+      "round" : 5,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·轰炸机",
+        "pos" : 15.24,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 1.05,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 1.14,
+          "base" : 43964,
+          "typeBonus" : 1.44,
+          "raceCounter" : 1.08,
+          "armor" : 12.42,
+          "perUnit" : 399.08,
+          "total" : 83444,
+          "armorAbsorbed" : 2186,
+          "real" : 83444,
+          "losses" : 580,
+          "targetLeft" : 837
+        },
+        "result" : "步兵 损失 580（剩余 837）"
+      }, {
+        "actor" : "进攻方·空天机甲",
+        "pos" : 21.66,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 7.47,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.98,
+          "base" : 24263,
+          "typeBonus" : 1.8,
+          "raceCounter" : 1.08,
+          "armor" : 12.42,
+          "perUnit" : 842.34,
+          "total" : 50035,
+          "armorAbsorbed" : 621,
+          "real" : 50035,
+          "losses" : 347,
+          "targetLeft" : 490
+        },
+        "result" : "步兵 损失 347（剩余 490）"
+      }, {
+        "actor" : "防守方·突击炮",
+        "pos" : 4.74,
+        "action" : "攻击",
+        "target" : "进攻方·轰炸机",
+        "dist" : 10.5,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 43747,
+          "typeBonus" : 0.5
+        },
+        "dodged" : true,
+        "result" : "目标闪避成功，本次攻击完全无效"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 11.04,
+        "action" : "攻击",
+        "target" : "进攻方·轰炸机",
+        "dist" : 4.2,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 114089,
+          "typeBonus" : 2.0,
+          "armor" : 111.51,
+          "perUnit" : 249.4,
+          "total" : 141911,
+          "armorAbsorbed" : 63449,
+          "real" : 141911,
+          "losses" : 96,
+          "targetLeft" : 80
+        },
+        "result" : "轰炸机 损失 96（剩余 80）"
+      }, {
+        "actor" : "防守方·机器狗",
+        "pos" : 11.04,
+        "action" : "攻击",
+        "target" : "进攻方·轰炸机",
+        "dist" : 4.2,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 49580,
+          "typeBonus" : 1.5,
+          "armor" : 111.51,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 66933,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "防守方·步兵",
+        "pos" : 14.19,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "进攻方·轰炸机",
+        "dist" : 1.05,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 8932,
+          "typeBonus" : 0.3,
+          "armor" : 111.51,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 2412,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "歼击机" : 0,
+          "轰炸机" : 80,
+          "无人机" : 0,
+          "空天机甲" : 50
+        },
+        "防守方" : {
+          "步兵" : 490,
+          "主战坦克" : 569,
+          "突击炮" : 400,
+          "机器狗" : 800
+        }
+      }
+    }, {
+      "round" : 6,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·轰炸机",
+        "pos" : 15.24,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 1.05,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 1.14,
+          "base" : 19984,
+          "typeBonus" : 1.44,
+          "raceCounter" : 1.08,
+          "armor" : 12.42,
+          "perUnit" : 399.08,
+          "total" : 37929,
+          "armorAbsorbed" : 993,
+          "real" : 37929,
+          "losses" : 263,
+          "targetLeft" : 227
+        },
+        "result" : "步兵 损失 263（剩余 227）"
+      }, {
+        "actor" : "进攻方·空天机甲",
+        "pos" : 21.66,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 7.47,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.98,
+          "base" : 24263,
+          "typeBonus" : 1.8,
+          "raceCounter" : 1.08,
+          "armor" : 12.42,
+          "perUnit" : 842.34,
+          "total" : 50035,
+          "armorAbsorbed" : 621,
+          "real" : 50035,
+          "losses" : 347,
+          "targetLeft" : 0
+        },
+        "result" : "步兵 全灭",
+        "splash" : {
+          "actor" : "进攻方·空天机甲",
+          "action" : "溅射（溢出 17381 ×50%）",
+          "target" : "防守方·主战坦克",
+          "result" : "主战坦克 损失 5（剩余 564）"
+        }
+      }, {
+        "actor" : "防守方·突击炮",
+        "pos" : 4.74,
+        "action" : "攻击",
+        "target" : "进攻方·轰炸机",
+        "dist" : 10.5,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 43747,
+          "typeBonus" : 0.5,
+          "armor" : 111.51,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19686,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 11.04,
+        "action" : "攻击",
+        "target" : "进攻方·轰炸机",
+        "dist" : 4.2,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 113087,
+          "typeBonus" : 2.0,
+          "armor" : 111.51,
+          "perUnit" : 249.4,
+          "total" : 140664,
+          "armorAbsorbed" : 62892,
+          "real" : 140664,
+          "losses" : 95,
+          "targetLeft" : 0
+        },
+        "result" : "轰炸机 全灭",
+        "splash" : {
+          "actor" : "防守方·主战坦克",
+          "action" : "溅射（溢出 23198 ×50%）",
+          "target" : "进攻方·空天机甲",
+          "result" : "空天机甲 损失 2（剩余 48）"
+        }
+      }, {
+        "actor" : "防守方·机器狗",
+        "pos" : 17.45,
+        "move" : {
+          "from" : 11.04,
+          "to" : 17.45,
+          "dist" : 6.41
+        },
+        "action" : "攻击",
+        "target" : "进攻方·空天机甲",
+        "dist" : 4.21,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 49580,
+          "typeBonus" : 1.5,
+          "armor" : 74.34,
+          "perUnit" : 9.24,
+          "total" : 7389,
+          "armorAbsorbed" : 59472,
+          "real" : 7389,
+          "losses" : 1,
+          "targetLeft" : 47
+        },
+        "result" : "空天机甲 损失 1（剩余 47）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "歼击机" : 0,
+          "轰炸机" : 0,
+          "无人机" : 0,
+          "空天机甲" : 47
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "主战坦克" : 564,
+          "突击炮" : 400,
+          "机器狗" : 800
+        }
+      }
+    }, {
+      "round" : 7,
+      "declarations" : [ "第7回合 防守方军官陆军上将发动技能【固若金汤】III：防守方全军防御 +30%（本回合生效）" ],
+      "actions" : [ {
+        "actor" : "进攻方·空天机甲",
+        "pos" : 21.66,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·机器狗",
+        "dist" : 4.21,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 1.08,
+          "base" : 22807,
+          "typeBonus" : 1.8,
+          "raceCounter" : 1.08,
+          "armor" : 9.69,
+          "perUnit" : 929.42,
+          "total" : 51895,
+          "armorAbsorbed" : 455,
+          "real" : 51895,
+          "losses" : 400,
+          "targetLeft" : 400
+        },
+        "result" : "机器狗 损失 400（剩余 400）"
+      }, {
+        "actor" : "防守方·突击炮",
+        "pos" : 11.16,
+        "move" : {
+          "from" : 4.74,
+          "to" : 11.16,
+          "dist" : 6.42
+        },
+        "action" : "攻击",
+        "target" : "进攻方·空天机甲",
+        "dist" : 10.5,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 43747,
+          "typeBonus" : 0.5,
+          "armor" : 74.34,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19686,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 17.46,
+        "move" : {
+          "from" : 11.04,
+          "to" : 17.46,
+          "dist" : 6.42
+        },
+        "action" : "攻击",
+        "target" : "进攻方·空天机甲",
+        "dist" : 4.2,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 113087,
+          "typeBonus" : 2.0,
+          "armor" : 74.34,
+          "perUnit" : 286.57,
+          "total" : 161628,
+          "armorAbsorbed" : 41928,
+          "real" : 161628,
+          "losses" : 30,
+          "targetLeft" : 17
+        },
+        "result" : "空天机甲 损失 30（剩余 17）"
+      }, {
+        "actor" : "防守方·机器狗",
+        "pos" : 17.46,
+        "move" : {
+          "from" : 17.45,
+          "to" : 17.46,
+          "dist" : 0.01
+        },
+        "action" : "攻击",
+        "target" : "进攻方·空天机甲",
+        "dist" : 4.2,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 24790,
+          "typeBonus" : 1.5,
+          "armor" : 74.34,
+          "perUnit" : 9.33,
+          "total" : 3731,
+          "armorAbsorbed" : 29736,
+          "real" : 3731,
+          "losses" : 0,
+          "targetLeft" : 17
+        },
+        "result" : "伤害不足，未掉兵"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "歼击机" : 0,
+          "轰炸机" : 0,
+          "无人机" : 0,
+          "空天机甲" : 17
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "主战坦克" : 564,
+          "突击炮" : 400,
+          "机器狗" : 400
+        }
+      }
+    }, {
+      "round" : 8,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·空天机甲",
+        "pos" : 21.66,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·机器狗",
+        "dist" : 4.2,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 1.08,
+          "base" : 8249,
+          "typeBonus" : 1.8,
+          "raceCounter" : 1.08,
+          "armor" : 7.45,
+          "perUnit" : 932.01,
+          "total" : 18823,
+          "armorAbsorbed" : 127,
+          "real" : 18823,
+          "losses" : 145,
+          "targetLeft" : 255
+        },
+        "result" : "机器狗 损失 145（剩余 255）"
+      }, {
+        "actor" : "防守方·突击炮",
+        "pos" : 11.16,
+        "action" : "攻击",
+        "target" : "进攻方·空天机甲",
+        "dist" : 10.5,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 43747,
+          "typeBonus" : 0.5,
+          "armor" : 74.34,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19686,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 17.46,
+        "action" : "攻击",
+        "target" : "进攻方·空天机甲",
+        "dist" : 4.2,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 113087,
+          "typeBonus" : 2.0,
+          "armor" : 74.34,
+          "perUnit" : 286.57,
+          "total" : 161628,
+          "armorAbsorbed" : 41928,
+          "real" : 161628,
+          "losses" : 30,
+          "targetLeft" : 0
+        },
+        "result" : "空天机甲 全灭"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "歼击机" : 0,
+          "轰炸机" : 0,
+          "无人机" : 0,
+          "空天机甲" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "主战坦克" : 564,
+          "突击炮" : 400,
+          "机器狗" : 255
+        }
+      }
+    } ],
+    "lossReport" : [ {
+      "lines" : [ {
+        "kind" : "troop",
+        "troopType" : 10,
+        "name" : "歼击机",
+        "label" : "歼击机",
+        "start" : 500,
+        "end" : 0
+      }, {
+        "kind" : "troop",
+        "troopType" : 11,
+        "name" : "轰炸机",
+        "label" : "轰炸机",
+        "start" : 300,
+        "end" : 0
+      }, {
+        "kind" : "troop",
+        "troopType" : 18,
+        "name" : "无人机",
+        "label" : "无人机",
+        "start" : 800,
+        "end" : 0
+      }, {
+        "kind" : "troop",
+        "troopType" : 20,
+        "name" : "空天机甲",
+        "label" : "空天机甲",
+        "start" : 50,
+        "end" : 0
+      } ],
+      "side" : "进攻方"
+    }, {
+      "lines" : [ {
+        "kind" : "troop",
+        "troopType" : 1,
+        "name" : "步兵",
+        "label" : "步兵",
+        "start" : 4000,
+        "end" : 0
+      }, {
+        "kind" : "troop",
+        "troopType" : 7,
+        "name" : "主战坦克",
+        "label" : "主战坦克",
+        "start" : 600,
+        "end" : 564
+      }, {
+        "kind" : "troop",
+        "troopType" : 6,
+        "name" : "突击炮",
+        "label" : "突击炮",
+        "start" : 400,
+        "end" : 400
+      }, {
+        "kind" : "troop",
+        "troopType" : 19,
+        "name" : "机器狗",
+        "label" : "机器狗",
+        "start" : 800,
+        "end" : 255
+      } ],
+      "side" : "防守方"
+    } ]
+  }
+}

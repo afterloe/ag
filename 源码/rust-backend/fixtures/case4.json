@@ -1,0 +1,4560 @@
+{
+  "input" : {
+    "attacker" : {
+      "name" : "进攻方",
+      "raceId" : 3,
+      "units" : [ {
+        "troopType" : 13,
+        "count" : 100,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      }, {
+        "troopType" : 15,
+        "count" : 60,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      }, {
+        "troopType" : 16,
+        "count" : 20,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      }, {
+        "troopType" : 17,
+        "count" : 10,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      } ],
+      "formationId" : 3,
+      "formationLevel" : 4,
+      "officer" : {
+        "name" : "舰队司令",
+        "mil" : 65,
+        "scholar" : 55,
+        "logi" : 45,
+        "skills" : [ {
+          "id" : 7,
+          "level" : 2
+        }, {
+          "id" : 9,
+          "level" : 1
+        } ]
+      },
+      "techs" : {
+        "武器" : 6,
+        "装甲" : 6,
+        "火控" : 6,
+        "推进" : 5,
+        "生命" : 5
+      },
+      "wallHp" : 0,
+      "wallArmor" : 0,
+      "wallLabel" : null,
+      "defense" : null
+    },
+    "defender" : {
+      "name" : "海域守军",
+      "raceId" : 2,
+      "units" : [ {
+        "troopType" : 14,
+        "count" : 80,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      }, {
+        "troopType" : 13,
+        "count" : 120,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      }, {
+        "troopType" : 15,
+        "count" : 40,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      } ],
+      "formationId" : 4,
+      "formationLevel" : 2,
+      "officer" : {
+        "name" : "海防都督",
+        "mil" : 40,
+        "scholar" : 50,
+        "logi" : 20,
+        "skills" : [ {
+          "id" : 7,
+          "level" : 1
+        }, {
+          "id" : 2,
+          "level" : 1
+        } ]
+      },
+      "techs" : {
+        "武器" : 4,
+        "装甲" : 4,
+        "火控" : 4,
+        "推进" : 4,
+        "生命" : 4
+      },
+      "wallHp" : 0,
+      "wallArmor" : 0,
+      "wallLabel" : null,
+      "defense" : null
+    },
+    "attackerOfficerId" : 1001,
+    "conquest" : false,
+    "maxRounds" : 30
+  },
+  "output" : {
+    "winner" : "DRAW",
+    "totalRounds" : 30,
+    "attackerLossByType" : {
+      "13" : 6,
+      "15" : 60
+    },
+    "defenderLossByType" : {
+      "14" : 57,
+      "15" : 40
+    },
+    "battlefield" : {
+      "length" : 72.71,
+      "maxRange" : 26.88,
+      "attackerFastest" : 24.88,
+      "defenderFastest" : 19.94,
+      "note" : "战场初始化完毕：一维战场长度 72.71（加成后最远射程 26.88 + 进攻方最快速度 24.88 + 防守方最快速度 19.94 + 1）。进攻方起点 72.71，防守方与城防武器起点 0。首回合进攻方不攻击。 进攻方阵法【风扬阵】Lv4：攻击+16%、速度+16%。 防守方阵法【云垂阵】Lv2：防御+12%、速度+12%。 第28回合起进入白热化：每回合双方攻击 +10%、防御 -10%。"
+    },
+    "panels" : [ {
+      "side" : "进攻方",
+      "name" : "进攻方",
+      "officer" : "舰队司令（军事65/学识55/后勤45）",
+      "officerName" : "舰队司令",
+      "officerStats" : {
+        "mil" : 65,
+        "scholar" : 55,
+        "logi" : 45
+      },
+      "officerSkills" : [ {
+        "id" : 7,
+        "level" : 2
+      }, {
+        "id" : 9,
+        "level" : 1
+      } ],
+      "formation" : "风扬阵 4级",
+      "formationId" : 3,
+      "formationLevel" : 4,
+      "formationName" : "风扬阵",
+      "formationBonus" : {
+        "initiative" : 0.0,
+        "def" : 1.0,
+        "hp" : 1.0,
+        "atk" : 1.16,
+        "range" : 0.0,
+        "speed" : 1.16
+      },
+      "formationCounter" : {
+        "mult" : 1.0,
+        "kind" : "无",
+        "target" : "云垂阵"
+      },
+      "raceId" : 3,
+      "raceName" : "夜兔",
+      "raceBonus" : {
+        "counters" : "夕鸮",
+        "critRateAdd" : 0.0,
+        "branchAttrMult" : 1.05,
+        "branch" : "海军",
+        "rangeMult" : 1.05,
+        "finalDamageBonus" : 0.08,
+        "name" : "夜兔",
+        "dodgeRateAdd" : 0.0
+      },
+      "techs" : {
+        "武器" : 6,
+        "装甲" : 6,
+        "火控" : 6,
+        "推进" : 5,
+        "生命" : 5
+      },
+      "units" : [ {
+        "troopType" : 13,
+        "name" : "驱逐舰",
+        "label" : "驱逐舰",
+        "phantom" : false,
+        "count" : 100,
+        "atk" : 424.87,
+        "armor" : 137.46,
+        "speed" : 12.44,
+        "hp" : 2585.52,
+        "range" : 13.44,
+        "raceBonus" : {
+          "rangeMult" : 1.05,
+          "branchAttrMult" : 1.05
+        },
+        "atkParts" : {
+          "base" : 130.0,
+          "race" : 6.5,
+          "officer" : 35.49,
+          "tech" : 103.19,
+          "formation" : 149.69,
+          "final" : 424.87
+        },
+        "atkFormula" : "攻击 130（基础） + 6.5（种族） + 35.49（军官） + 103.19（科技） + 149.69（阵法） = 424.87",
+        "armorParts" : {
+          "base" : 92.0,
+          "race" : 4.6,
+          "officer" : 21.25,
+          "tech" : 70.71,
+          "formation" : -51.1,
+          "final" : 137.46
+        },
+        "hpParts" : {
+          "base" : 1620.0,
+          "race" : 81.0,
+          "officer" : 0.0,
+          "tech" : 884.52,
+          "formation" : 0.0,
+          "final" : 2585.52
+        },
+        "speedParts" : {
+          "base" : 6.0,
+          "race" : 0.3,
+          "officer" : 0.85,
+          "tech" : 3.58,
+          "formation" : 1.72,
+          "final" : 12.44
+        },
+        "rangeParts" : {
+          "base" : 8.0,
+          "race" : 0.4,
+          "officer" : 0.0,
+          "tech" : 5.04,
+          "formation" : 0.0,
+          "final" : 13.44
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 92（基础） + 4.6（种族） + 21.25（军官） + 70.71（科技） + -51.1（阵法） = 137.46",
+          "rangeFormula" : "射程 8（基础） + 0.4（种族） + 5.04（火控科技） + 0（阵法） = 13.44",
+          "base" : {
+            "armor" : 92,
+            "atk" : 130,
+            "speed" : 6,
+            "range" : 8,
+            "hp" : 1620
+          },
+          "atkParts" : {
+            "base" : 130.0,
+            "race" : 6.5,
+            "officer" : 35.49,
+            "tech" : 103.19,
+            "formation" : 149.69,
+            "final" : 424.87
+          },
+          "speedFormula" : "速度 6（基础） + 0.3（种族） + 0.85（军官） + 3.58（科技） + 1.72（阵法） = 12.44",
+          "atk" : "攻击 130（基础） + 6.5（种族） + 35.49（军官） + 103.19（科技） + 149.69（阵法） = 424.87",
+          "hpFormula" : "生命 1620（基础） + 81（种族） + 0（军官） + 884.52（科技） + 0（阵法） = 2585.52"
+        }
+      }, {
+        "troopType" : 15,
+        "name" : "潜艇",
+        "label" : "潜艇",
+        "phantom" : false,
+        "count" : 60,
+        "atk" : 405.16,
+        "armor" : 102.48,
+        "speed" : 24.88,
+        "hp" : 1324.68,
+        "range" : 11.76,
+        "raceBonus" : {
+          "rangeMult" : 1.05,
+          "branchAttrMult" : 1.05
+        },
+        "atkParts" : {
+          "base" : 165.0,
+          "race" : 8.25,
+          "officer" : 45.05,
+          "tech" : 130.98,
+          "formation" : 55.88,
+          "final" : 405.16
+        },
+        "atkFormula" : "攻击 165（基础） + 8.25（种族） + 45.05（军官） + 130.98（科技） + 55.88（阵法） = 405.16",
+        "armorParts" : {
+          "base" : 50.0,
+          "race" : 2.5,
+          "officer" : 11.55,
+          "tech" : 38.43,
+          "formation" : 0.0,
+          "final" : 102.48
+        },
+        "hpParts" : {
+          "base" : 830.0,
+          "race" : 41.5,
+          "officer" : 0.0,
+          "tech" : 453.18,
+          "formation" : 0.0,
+          "final" : 1324.68
+        },
+        "speedParts" : {
+          "base" : 12.0,
+          "race" : 0.6,
+          "officer" : 1.7,
+          "tech" : 7.15,
+          "formation" : 3.43,
+          "final" : 24.88
+        },
+        "rangeParts" : {
+          "base" : 7.0,
+          "race" : 0.35,
+          "officer" : 0.0,
+          "tech" : 4.41,
+          "formation" : 0.0,
+          "final" : 11.76
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 50（基础） + 2.5（种族） + 11.55（军官） + 38.43（科技） + 0（阵法） = 102.48",
+          "rangeFormula" : "射程 7（基础） + 0.35（种族） + 4.41（火控科技） + 0（阵法） = 11.76",
+          "base" : {
+            "armor" : 50,
+            "atk" : 165,
+            "speed" : 12,
+            "range" : 7,
+            "hp" : 830
+          },
+          "atkParts" : {
+            "base" : 165.0,
+            "race" : 8.25,
+            "officer" : 45.05,
+            "tech" : 130.98,
+            "formation" : 55.88,
+            "final" : 405.16
+          },
+          "speedFormula" : "速度 12（基础） + 0.6（种族） + 1.7（军官） + 7.15（科技） + 3.43（阵法） = 24.88",
+          "atk" : "攻击 165（基础） + 8.25（种族） + 45.05（军官） + 130.98（科技） + 55.88（阵法） = 405.16",
+          "hpFormula" : "生命 830（基础） + 41.5（种族） + 0（军官） + 453.18（科技） + 0（阵法） = 1324.68"
+        }
+      }, {
+        "troopType" : 16,
+        "name" : "战列舰",
+        "label" : "战列舰",
+        "phantom" : false,
+        "count" : 20,
+        "atk" : 784.38,
+        "armor" : 224.12,
+        "speed" : 12.44,
+        "hp" : 4404.96,
+        "range" : 15.12,
+        "raceBonus" : {
+          "rangeMult" : 1.05,
+          "branchAttrMult" : 1.05
+        },
+        "atkParts" : {
+          "base" : 240.0,
+          "race" : 12.0,
+          "officer" : 65.52,
+          "tech" : 190.51,
+          "formation" : 276.35,
+          "final" : 784.38
+        },
+        "atkFormula" : "攻击 240（基础） + 12（种族） + 65.52（军官） + 190.51（科技） + 276.35（阵法） = 784.38",
+        "armorParts" : {
+          "base" : 150.0,
+          "race" : 7.5,
+          "officer" : 34.65,
+          "tech" : 115.29,
+          "formation" : -83.32,
+          "final" : 224.12
+        },
+        "hpParts" : {
+          "base" : 2760.0,
+          "race" : 138.0,
+          "officer" : 0.0,
+          "tech" : 1506.96,
+          "formation" : 0.0,
+          "final" : 4404.96
+        },
+        "speedParts" : {
+          "base" : 6.0,
+          "race" : 0.3,
+          "officer" : 0.85,
+          "tech" : 3.58,
+          "formation" : 1.72,
+          "final" : 12.44
+        },
+        "rangeParts" : {
+          "base" : 9.0,
+          "race" : 0.45,
+          "officer" : 0.0,
+          "tech" : 5.67,
+          "formation" : 0.0,
+          "final" : 15.12
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 150（基础） + 7.5（种族） + 34.65（军官） + 115.29（科技） + -83.32（阵法） = 224.12",
+          "rangeFormula" : "射程 9（基础） + 0.45（种族） + 5.67（火控科技） + 0（阵法） = 15.12",
+          "base" : {
+            "armor" : 150,
+            "atk" : 240,
+            "speed" : 6,
+            "range" : 9,
+            "hp" : 2760
+          },
+          "atkParts" : {
+            "base" : 240.0,
+            "race" : 12.0,
+            "officer" : 65.52,
+            "tech" : 190.51,
+            "formation" : 276.35,
+            "final" : 784.38
+          },
+          "speedFormula" : "速度 6（基础） + 0.3（种族） + 0.85（军官） + 3.58（科技） + 1.72（阵法） = 12.44",
+          "atk" : "攻击 240（基础） + 12（种族） + 65.52（军官） + 190.51（科技） + 276.35（阵法） = 784.38",
+          "hpFormula" : "生命 2760（基础） + 138（种族） + 0（军官） + 1506.96（科技） + 0（阵法） = 4404.96"
+        }
+      }, {
+        "troopType" : 17,
+        "name" : "航空母舰",
+        "label" : "航空母舰",
+        "phantom" : false,
+        "count" : 10,
+        "atk" : 869.36,
+        "armor" : 110.57,
+        "speed" : 10.37,
+        "hp" : 3527.16,
+        "range" : 26.88,
+        "raceBonus" : {
+          "rangeMult" : 1.05,
+          "branchAttrMult" : 1.05
+        },
+        "atkParts" : {
+          "base" : 266.0,
+          "race" : 13.3,
+          "officer" : 72.62,
+          "tech" : 211.15,
+          "formation" : 306.29,
+          "final" : 869.36
+        },
+        "atkFormula" : "攻击 266（基础） + 13.3（种族） + 72.62（军官） + 211.15（科技） + 306.29（阵法） = 869.36",
+        "armorParts" : {
+          "base" : 74.0,
+          "race" : 3.7,
+          "officer" : 17.09,
+          "tech" : 56.88,
+          "formation" : -41.1,
+          "final" : 110.57
+        },
+        "hpParts" : {
+          "base" : 2210.0,
+          "race" : 110.5,
+          "officer" : 0.0,
+          "tech" : 1206.66,
+          "formation" : 0.0,
+          "final" : 3527.16
+        },
+        "speedParts" : {
+          "base" : 5.0,
+          "race" : 0.25,
+          "officer" : 0.71,
+          "tech" : 2.98,
+          "formation" : 1.43,
+          "final" : 10.37
+        },
+        "rangeParts" : {
+          "base" : 16.0,
+          "race" : 0.8,
+          "officer" : 0.0,
+          "tech" : 10.08,
+          "formation" : 0.0,
+          "final" : 26.88
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 74（基础） + 3.7（种族） + 17.09（军官） + 56.88（科技） + -41.1（阵法） = 110.57",
+          "rangeFormula" : "射程 16（基础） + 0.8（种族） + 10.08（火控科技） + 0（阵法） = 26.88",
+          "base" : {
+            "armor" : 74,
+            "atk" : 266,
+            "speed" : 5,
+            "range" : 16,
+            "hp" : 2210
+          },
+          "atkParts" : {
+            "base" : 266.0,
+            "race" : 13.3,
+            "officer" : 72.62,
+            "tech" : 211.15,
+            "formation" : 306.29,
+            "final" : 869.36
+          },
+          "speedFormula" : "速度 5（基础） + 0.25（种族） + 0.71（军官） + 2.98（科技） + 1.43（阵法） = 10.37",
+          "atk" : "攻击 266（基础） + 13.3（种族） + 72.62（军官） + 211.15（科技） + 306.29（阵法） = 869.36",
+          "hpFormula" : "生命 2210（基础） + 110.5（种族） + 0（军官） + 1206.66（科技） + 0（阵法） = 3527.16"
+        }
+      } ]
+    }, {
+      "side" : "防守方",
+      "name" : "海域守军",
+      "officer" : "海防都督（军事40/学识50/后勤20）",
+      "officerName" : "海防都督",
+      "officerStats" : {
+        "mil" : 40,
+        "scholar" : 50,
+        "logi" : 20
+      },
+      "officerSkills" : [ {
+        "id" : 7,
+        "level" : 1
+      }, {
+        "id" : 2,
+        "level" : 1
+      } ],
+      "formation" : "云垂阵 2级",
+      "formationId" : 4,
+      "formationLevel" : 2,
+      "formationName" : "云垂阵",
+      "formationBonus" : {
+        "initiative" : 0.0,
+        "def" : 1.12,
+        "hp" : 1.0,
+        "atk" : 1.0,
+        "range" : 0.0,
+        "speed" : 1.12
+      },
+      "formationCounter" : {
+        "mult" : 1.05,
+        "kind" : "小克",
+        "target" : "风扬阵"
+      },
+      "raceId" : 2,
+      "raceName" : "夕鸮",
+      "raceBonus" : {
+        "counters" : "朝蟒",
+        "critRateAdd" : 0.0,
+        "branchAttrMult" : 1.05,
+        "branch" : "空军",
+        "rangeMult" : 1.0,
+        "finalDamageBonus" : 0.08,
+        "name" : "夕鸮",
+        "dodgeRateAdd" : 0.05
+      },
+      "techs" : {
+        "武器" : 4,
+        "装甲" : 4,
+        "火控" : 4,
+        "推进" : 4,
+        "生命" : 4
+      },
+      "units" : [ {
+        "troopType" : 14,
+        "name" : "护卫舰",
+        "label" : "护卫舰",
+        "phantom" : false,
+        "count" : 80,
+        "atk" : 118.88,
+        "armor" : 260.62,
+        "speed" : 13.3,
+        "hp" : 5206.0,
+        "range" : 9.8,
+        "atkParts" : {
+          "base" : 55.0,
+          "race" : 0.0,
+          "officer" : 8.8,
+          "tech" : 25.52,
+          "formation" : 29.56,
+          "final" : 118.88
+        },
+        "atkFormula" : "攻击 55（基础） + 0（种族） + 8.8（军官） + 25.52（科技） + 29.56（阵法） = 118.88",
+        "armorParts" : {
+          "base" : 190.0,
+          "race" : 0.0,
+          "officer" : 38.0,
+          "tech" : 91.2,
+          "formation" : -58.58,
+          "final" : 260.62
+        },
+        "hpParts" : {
+          "base" : 3800.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 1406.0,
+          "formation" : 0.0,
+          "final" : 5206.0
+        },
+        "speedParts" : {
+          "base" : 8.0,
+          "race" : 0.0,
+          "officer" : 0.48,
+          "tech" : 3.39,
+          "formation" : 1.42,
+          "final" : 13.3
+        },
+        "rangeParts" : {
+          "base" : 7.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 2.8,
+          "formation" : 0.0,
+          "final" : 9.8
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 190（基础） + 0（种族） + 38（军官） + 91.2（科技） + -58.58（阵法） = 260.62",
+          "rangeFormula" : "射程 7（基础） + 0（种族） + 2.8（火控科技） + 0（阵法） = 9.8",
+          "base" : {
+            "armor" : 190,
+            "atk" : 55,
+            "speed" : 8,
+            "range" : 7,
+            "hp" : 3800
+          },
+          "atkParts" : {
+            "base" : 55.0,
+            "race" : 0.0,
+            "officer" : 8.8,
+            "tech" : 25.52,
+            "formation" : 29.56,
+            "final" : 118.88
+          },
+          "speedFormula" : "速度 8（基础） + 0（种族） + 0.48（军官） + 3.39（科技） + 1.42（阵法） = 13.3",
+          "atk" : "攻击 55（基础） + 0（种族） + 8.8（军官） + 25.52（科技） + 29.56（阵法） = 118.88",
+          "hpFormula" : "生命 3800（基础） + 0（种族） + 0（军官） + 1406（科技） + 0（阵法） = 5206"
+        }
+      }, {
+        "troopType" : 13,
+        "name" : "驱逐舰",
+        "label" : "驱逐舰",
+        "phantom" : false,
+        "count" : 120,
+        "atk" : 281.0,
+        "armor" : 126.2,
+        "speed" : 9.97,
+        "hp" : 2219.4,
+        "range" : 11.2,
+        "atkParts" : {
+          "base" : 130.0,
+          "race" : 0.0,
+          "officer" : 20.8,
+          "tech" : 60.32,
+          "formation" : 69.88,
+          "final" : 281.0
+        },
+        "atkFormula" : "攻击 130（基础） + 0（种族） + 20.8（军官） + 60.32（科技） + 69.88（阵法） = 281",
+        "armorParts" : {
+          "base" : 92.0,
+          "race" : 0.0,
+          "officer" : 18.4,
+          "tech" : 44.16,
+          "formation" : -28.36,
+          "final" : 126.2
+        },
+        "hpParts" : {
+          "base" : 1620.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 599.4,
+          "formation" : 0.0,
+          "final" : 2219.4
+        },
+        "speedParts" : {
+          "base" : 6.0,
+          "race" : 0.0,
+          "officer" : 0.36,
+          "tech" : 2.54,
+          "formation" : 1.07,
+          "final" : 9.97
+        },
+        "rangeParts" : {
+          "base" : 8.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 3.2,
+          "formation" : 0.0,
+          "final" : 11.2
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 92（基础） + 0（种族） + 18.4（军官） + 44.16（科技） + -28.36（阵法） = 126.2",
+          "rangeFormula" : "射程 8（基础） + 0（种族） + 3.2（火控科技） + 0（阵法） = 11.2",
+          "base" : {
+            "armor" : 92,
+            "atk" : 130,
+            "speed" : 6,
+            "range" : 8,
+            "hp" : 1620
+          },
+          "atkParts" : {
+            "base" : 130.0,
+            "race" : 0.0,
+            "officer" : 20.8,
+            "tech" : 60.32,
+            "formation" : 69.88,
+            "final" : 281.0
+          },
+          "speedFormula" : "速度 6（基础） + 0（种族） + 0.36（军官） + 2.54（科技） + 1.07（阵法） = 9.97",
+          "atk" : "攻击 130（基础） + 0（种族） + 20.8（军官） + 60.32（科技） + 69.88（阵法） = 281",
+          "hpFormula" : "生命 1620（基础） + 0（种族） + 0（军官） + 599.4（科技） + 0（阵法） = 2219.4"
+        }
+      }, {
+        "troopType" : 15,
+        "name" : "潜艇",
+        "label" : "潜艇",
+        "phantom" : false,
+        "count" : 40,
+        "atk" : 267.96,
+        "armor" : 94.08,
+        "speed" : 19.94,
+        "hp" : 1137.1,
+        "range" : 9.8,
+        "atkParts" : {
+          "base" : 165.0,
+          "race" : 0.0,
+          "officer" : 26.4,
+          "tech" : 76.56,
+          "formation" : 0.0,
+          "final" : 267.96
+        },
+        "atkFormula" : "攻击 165（基础） + 0（种族） + 26.4（军官） + 76.56（科技） + 0（阵法） = 267.96",
+        "armorParts" : {
+          "base" : 50.0,
+          "race" : 0.0,
+          "officer" : 10.0,
+          "tech" : 24.0,
+          "formation" : 10.08,
+          "final" : 94.08
+        },
+        "hpParts" : {
+          "base" : 830.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 307.1,
+          "formation" : 0.0,
+          "final" : 1137.1
+        },
+        "speedParts" : {
+          "base" : 12.0,
+          "race" : 0.0,
+          "officer" : 0.72,
+          "tech" : 5.09,
+          "formation" : 2.14,
+          "final" : 19.94
+        },
+        "rangeParts" : {
+          "base" : 7.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 2.8,
+          "formation" : 0.0,
+          "final" : 9.8
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 50（基础） + 0（种族） + 10（军官） + 24（科技） + 10.08（阵法） = 94.08",
+          "rangeFormula" : "射程 7（基础） + 0（种族） + 2.8（火控科技） + 0（阵法） = 9.8",
+          "base" : {
+            "armor" : 50,
+            "atk" : 165,
+            "speed" : 12,
+            "range" : 7,
+            "hp" : 830
+          },
+          "atkParts" : {
+            "base" : 165.0,
+            "race" : 0.0,
+            "officer" : 26.4,
+            "tech" : 76.56,
+            "formation" : 0.0,
+            "final" : 267.96
+          },
+          "speedFormula" : "速度 12（基础） + 0（种族） + 0.72（军官） + 5.09（科技） + 2.14（阵法） = 19.94",
+          "atk" : "攻击 165（基础） + 0（种族） + 26.4（军官） + 76.56（科技） + 0（阵法） = 267.96",
+          "hpFormula" : "生命 830（基础） + 0（种族） + 0（军官） + 307.1（科技） + 0（阵法） = 1137.1"
+        }
+      } ]
+    } ],
+    "rounds" : [ {
+      "round" : 1,
+      "declarations" : [ "第1回合 进攻方军官舰队司令发动技能【舰阵】II：前 3 回合生效（速度 +20%、附加属性 +5%）", "第1回合 进攻方军官舰队司令的【连战】I进入第 1/1 回合窗口，按 10% 判定本回合是否触发", "第1回合 防守方军官海防都督发动技能【舰阵】I：前 3 回合生效（速度 +10%、附加属性 +5%）", "第1回合 防守方军官海防都督发动技能【固若金汤】I：防守方全军防御 +5%（本回合生效）" ],
+      "actions" : [ {
+        "actor" : "进攻方·潜艇",
+        "pos" : 42.85,
+        "move" : {
+          "from" : 72.71,
+          "to" : 42.85,
+          "dist" : 29.86
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "防守方·潜艇",
+        "pos" : 21.94,
+        "move" : {
+          "from" : 0.0,
+          "to" : 21.94,
+          "dist" : 21.94
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "防守方·护卫舰",
+        "pos" : 14.63,
+        "move" : {
+          "from" : 0.0,
+          "to" : 14.63,
+          "dist" : 14.63
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 57.78,
+        "move" : {
+          "from" : 72.71,
+          "to" : 57.78,
+          "dist" : 14.93
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 57.78,
+        "move" : {
+          "from" : 72.71,
+          "to" : 57.78,
+          "dist" : 14.93
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 60.27,
+        "move" : {
+          "from" : 72.71,
+          "to" : 60.27,
+          "dist" : 12.44
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 10.97,
+        "move" : {
+          "from" : 0.0,
+          "to" : 10.97,
+          "dist" : 10.97
+        },
+        "action" : "移动"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 100,
+          "潜艇" : 60,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 80,
+          "驱逐舰" : 120,
+          "潜艇" : 40
+        }
+      }
+    }, {
+      "round" : 2,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·潜艇",
+        "pos" : 30.76,
+        "move" : {
+          "from" : 42.85,
+          "to" : 30.76,
+          "dist" : 12.09
+        },
+        "action" : "攻击",
+        "target" : "防守方·潜艇",
+        "dist" : 8.82,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 24309,
+          "typeBonus" : 3.94,
+          "skillBonus" : 4310
+        },
+        "dodged" : true,
+        "result" : "目标闪避成功，本次攻击完全无效"
+      }, {
+        "actor" : "防守方·潜艇",
+        "pos" : 23.41,
+        "move" : {
+          "from" : 21.94,
+          "to" : 23.41,
+          "dist" : 1.47
+        },
+        "action" : "攻击",
+        "target" : "进攻方·潜艇",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 10718,
+          "typeBonus" : 3.94,
+          "skillBonus" : 1995,
+          "armor" : 107.6,
+          "perUnit" : 890.09,
+          "total" : 37384,
+          "armorAbsorbed" : 4304,
+          "real" : 37384,
+          "losses" : 28,
+          "targetLeft" : 32
+        },
+        "result" : "潜艇 损失 28（剩余 32）"
+      }, {
+        "actor" : "防守方·护卫舰",
+        "pos" : 23.41,
+        "move" : {
+          "from" : 14.63,
+          "to" : 23.41,
+          "dist" : 8.78
+        },
+        "action" : "攻击",
+        "target" : "进攻方·潜艇",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 7146,
+          "typeBonus" : 1.0,
+          "skillBonus" : 338,
+          "armor" : 107.6,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 6753,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 42.85,
+        "move" : {
+          "from" : 57.78,
+          "to" : 42.85,
+          "dist" : 14.93
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 42.85,
+        "move" : {
+          "from" : 57.78,
+          "to" : 42.85,
+          "dist" : 14.93
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 47.82,
+        "move" : {
+          "from" : 60.27,
+          "to" : 47.82,
+          "dist" : 12.44
+        },
+        "action" : "攻击",
+        "target" : "防守方·潜艇",
+        "dist" : 24.42,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.84,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "skillBonus" : 232,
+          "raceCounter" : 1.08,
+          "armor" : 98.78,
+          "perUnit" : 388.95,
+          "total" : 4201,
+          "armorAbsorbed" : 988,
+          "real" : 4201,
+          "losses" : 3,
+          "targetLeft" : 37
+        },
+        "result" : "潜艇 损失 3（剩余 37）"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 21.94,
+        "move" : {
+          "from" : 10.97,
+          "to" : 21.94,
+          "dist" : 10.97
+        },
+        "action" : "攻击",
+        "target" : "进攻方·潜艇",
+        "dist" : 8.82,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.88,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "skillBonus" : 1012,
+          "armor" : 107.6,
+          "perUnit" : 61.11,
+          "total" : 7700,
+          "armorAbsorbed" : 12912,
+          "real" : 7700,
+          "losses" : 5,
+          "targetLeft" : 27
+        },
+        "result" : "潜艇 损失 5（剩余 27）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 100,
+          "潜艇" : 27,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 80,
+          "驱逐舰" : 120,
+          "潜艇" : 37
+        }
+      }
+    }, {
+      "round" : 3,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·潜艇",
+        "pos" : 30.76,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·潜艇",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.95,
+          "base" : 10939,
+          "typeBonus" : 3.94,
+          "skillBonus" : 2047,
+          "raceCounter" : 1.08,
+          "armor" : 98.78,
+          "perUnit" : 1493.54,
+          "total" : 43552,
+          "armorAbsorbed" : 2667,
+          "real" : 43552,
+          "losses" : 38,
+          "targetLeft" : 0
+        },
+        "result" : "潜艇 全灭",
+        "splash" : {
+          "actor" : "进攻方·潜艇",
+          "action" : "溅射（溢出 1479 ×50%）",
+          "target" : "防守方·护卫舰",
+          "result" : "护卫舰 损失 0（剩余 80）"
+        }
+      }, {
+        "actor" : "防守方·护卫舰",
+        "pos" : 23.41,
+        "action" : "攻击",
+        "target" : "进攻方·潜艇",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 7146,
+          "typeBonus" : 1.0,
+          "skillBonus" : 338,
+          "armor" : 107.6,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 6753,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "move" : {
+          "from" : 42.85,
+          "to" : 34.75,
+          "dist" : 8.1
+        },
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 11.34,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "skillBonus" : 875,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 543.51,
+          "total" : 11740,
+          "armorAbsorbed" : 7508,
+          "real" : 11740,
+          "losses" : 2,
+          "targetLeft" : 78
+        },
+        "result" : "护卫舰 损失 2（剩余 78）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "move" : {
+          "from" : 42.85,
+          "to" : 33.49,
+          "dist" : 9.36
+        },
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 10.08,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 31921,
+          "typeBonus" : 0.86,
+          "skillBonus" : 1235,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 25942,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "move" : {
+          "from" : 47.82,
+          "to" : 43.57,
+          "dist" : 4.26
+        },
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 20.16,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "skillBonus" : 250,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 149.27,
+          "total" : 1612,
+          "armorAbsorbed" : 3754,
+          "real" : 1612,
+          "losses" : 0,
+          "targetLeft" : 78
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 22.36,
+        "move" : {
+          "from" : 21.94,
+          "to" : 22.36,
+          "dist" : 0.42
+        },
+        "action" : "攻击",
+        "target" : "进攻方·潜艇",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "skillBonus" : 1029,
+          "armor" : 107.6,
+          "perUnit" : 63.97,
+          "total" : 8061,
+          "armorAbsorbed" : 12912,
+          "real" : 8061,
+          "losses" : 6,
+          "targetLeft" : 21
+        },
+        "result" : "潜艇 损失 6（剩余 21）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 100,
+          "潜艇" : 21,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 78,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 4,
+      "declarations" : [ "第4回合 防守方军官海防都督发动技能【固若金汤】I：防守方全军防御 +5%（本回合生效）" ],
+      "actions" : [ {
+        "actor" : "进攻方·潜艇",
+        "pos" : 30.76,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.95,
+          "base" : 8508,
+          "typeBonus" : 3.94,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 1141.12,
+          "total" : 25881,
+          "armorAbsorbed" : 7883,
+          "real" : 25881,
+          "losses" : 4,
+          "targetLeft" : 74
+        },
+        "result" : "护卫舰 损失 4（剩余 74）"
+      }, {
+        "actor" : "防守方·护卫舰",
+        "pos" : 23.41,
+        "action" : "攻击",
+        "target" : "进攻方·潜艇",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 6610,
+          "typeBonus" : 1.0,
+          "armor" : 102.48,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 5949,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 11.34,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 499.76,
+          "total" : 10795,
+          "armorAbsorbed" : 7508,
+          "real" : 10795,
+          "losses" : 2,
+          "targetLeft" : 72
+        },
+        "result" : "护卫舰 损失 2（剩余 72）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 10.08,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 31921,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 24707,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 20.16,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 124.29,
+          "total" : 1342,
+          "armorAbsorbed" : 3754,
+          "real" : 1342,
+          "losses" : 0,
+          "targetLeft" : 72
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 22.36,
+        "action" : "攻击",
+        "target" : "进攻方·潜艇",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 102.48,
+          "perUnit" : 60.93,
+          "total" : 7677,
+          "armorAbsorbed" : 12298,
+          "real" : 7677,
+          "losses" : 5,
+          "targetLeft" : 16
+        },
+        "result" : "潜艇 损失 5（剩余 16）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 100,
+          "潜艇" : 16,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 72,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 5,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·潜艇",
+        "pos" : 30.76,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.95,
+          "base" : 6482,
+          "typeBonus" : 3.94
+        },
+        "dodged" : true,
+        "result" : "目标闪避成功，本次攻击完全无效"
+      }, {
+        "actor" : "防守方·护卫舰",
+        "pos" : 23.41,
+        "action" : "攻击",
+        "target" : "进攻方·潜艇",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 6431,
+          "typeBonus" : 1.0,
+          "armor" : 102.48,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 5788,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 11.34,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 517.63,
+          "total" : 11181,
+          "armorAbsorbed" : 7150,
+          "real" : 11181,
+          "losses" : 2,
+          "targetLeft" : 70
+        },
+        "result" : "护卫舰 损失 2（剩余 70）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 10.08,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 31921,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 24707,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 20.16,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 142.16,
+          "total" : 1535,
+          "armorAbsorbed" : 3575,
+          "real" : 1535,
+          "losses" : 0,
+          "targetLeft" : 70
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 22.36,
+        "action" : "攻击",
+        "target" : "进攻方·潜艇",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 102.48,
+          "perUnit" : 60.93,
+          "total" : 7677,
+          "armorAbsorbed" : 12298,
+          "real" : 7677,
+          "losses" : 5,
+          "targetLeft" : 11
+        },
+        "result" : "潜艇 损失 5（剩余 11）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 100,
+          "潜艇" : 11,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 70,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 6,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·潜艇",
+        "pos" : 30.76,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.95,
+          "base" : 4457,
+          "typeBonus" : 3.94
+        },
+        "dodged" : true,
+        "result" : "目标闪避成功，本次攻击完全无效"
+      }, {
+        "actor" : "防守方·护卫舰",
+        "pos" : 23.41,
+        "action" : "攻击",
+        "target" : "进攻方·潜艇",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 6252,
+          "typeBonus" : 1.0,
+          "armor" : 102.48,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 5627,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 11.34,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 517.63,
+          "total" : 11181,
+          "armorAbsorbed" : 7150,
+          "real" : 11181,
+          "losses" : 2,
+          "targetLeft" : 68
+        },
+        "result" : "护卫舰 损失 2（剩余 68）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 10.08,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 31921,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 24707,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 20.16,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 142.16,
+          "total" : 1535,
+          "armorAbsorbed" : 3575,
+          "real" : 1535,
+          "losses" : 0,
+          "targetLeft" : 68
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 22.36,
+        "action" : "攻击",
+        "target" : "进攻方·潜艇",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 102.48,
+          "perUnit" : 60.93,
+          "total" : 7677,
+          "armorAbsorbed" : 12298,
+          "real" : 7677,
+          "losses" : 5,
+          "targetLeft" : 6
+        },
+        "result" : "潜艇 损失 5（剩余 6）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 100,
+          "潜艇" : 6,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 68,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 7,
+      "declarations" : [ "第7回合 防守方军官海防都督发动技能【固若金汤】I：防守方全军防御 +5%（本回合生效）" ],
+      "actions" : [ {
+        "actor" : "进攻方·潜艇",
+        "pos" : 30.76,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.95,
+          "base" : 2431,
+          "typeBonus" : 3.94,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 1141.12,
+          "total" : 7394,
+          "armorAbsorbed" : 2252,
+          "real" : 7394,
+          "losses" : 1,
+          "targetLeft" : 67
+        },
+        "result" : "护卫舰 损失 1（剩余 67）"
+      }, {
+        "actor" : "防守方·护卫舰",
+        "pos" : 23.41,
+        "action" : "攻击",
+        "target" : "进攻方·潜艇",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 5984,
+          "typeBonus" : 1.0,
+          "armor" : 102.48,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 5386,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 11.34,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 499.76,
+          "total" : 10795,
+          "armorAbsorbed" : 7508,
+          "real" : 10795,
+          "losses" : 2,
+          "targetLeft" : 65
+        },
+        "result" : "护卫舰 损失 2（剩余 65）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 10.08,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 31921,
+          "typeBonus" : 0.86
+        },
+        "dodged" : true,
+        "result" : "目标闪避成功，本次攻击完全无效"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 20.16,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 124.29,
+          "total" : 1342,
+          "armorAbsorbed" : 3754,
+          "real" : 1342,
+          "losses" : 0,
+          "targetLeft" : 65
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 22.36,
+        "action" : "攻击",
+        "target" : "进攻方·潜艇",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 102.48,
+          "perUnit" : 60.93,
+          "total" : 7677,
+          "armorAbsorbed" : 12298,
+          "real" : 7677,
+          "losses" : 5,
+          "targetLeft" : 1
+        },
+        "result" : "潜艇 损失 5（剩余 1）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 100,
+          "潜艇" : 1,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 65,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 8,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·潜艇",
+        "pos" : 30.76,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.95,
+          "base" : 405,
+          "typeBonus" : 3.94,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 1158.99,
+          "total" : 1252,
+          "armorAbsorbed" : 358,
+          "real" : 1252,
+          "losses" : 0,
+          "targetLeft" : 65
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·护卫舰",
+        "pos" : 23.41,
+        "action" : "攻击",
+        "target" : "进攻方·潜艇",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 5806,
+          "typeBonus" : 1.0,
+          "armor" : 102.48,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 5225,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 11.34,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 517.63,
+          "total" : 11181,
+          "armorAbsorbed" : 7150,
+          "real" : 11181,
+          "losses" : 2,
+          "targetLeft" : 63
+        },
+        "result" : "护卫舰 损失 2（剩余 63）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 10.08,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 31921,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 24707,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 20.16,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 142.16,
+          "total" : 1535,
+          "armorAbsorbed" : 3575,
+          "real" : 1535,
+          "losses" : 0,
+          "targetLeft" : 63
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 22.36,
+        "action" : "攻击",
+        "target" : "进攻方·潜艇",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 102.48,
+          "perUnit" : 60.93,
+          "total" : 7677,
+          "armorAbsorbed" : 12298,
+          "real" : 7677,
+          "losses" : 5,
+          "targetLeft" : 0
+        },
+        "result" : "潜艇 全灭",
+        "splash" : {
+          "actor" : "防守方·驱逐舰",
+          "action" : "溅射（溢出 6352 ×50%）",
+          "target" : "进攻方·驱逐舰",
+          "result" : "驱逐舰 损失 1（剩余 99）"
+        }
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 63,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 9,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "move" : {
+          "from" : 23.41,
+          "to" : 26.14,
+          "dist" : 2.73
+        },
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 5627,
+          "typeBonus" : 1.0,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 5064,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 587.86,
+          "total" : 12698,
+          "armorAbsorbed" : 7150,
+          "real" : 12698,
+          "losses" : 2,
+          "targetLeft" : 61
+        },
+        "result" : "护卫舰 损失 2（剩余 61）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 31602,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 26668,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 164.72,
+          "total" : 1779,
+          "armorAbsorbed" : 3575,
+          "real" : 1779,
+          "losses" : 0,
+          "targetLeft" : 61
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "move" : {
+          "from" : 22.36,
+          "to" : 25.09,
+          "dist" : 2.73
+        },
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19609,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 61,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 10,
+      "declarations" : [ "第10回合 防守方军官海防都督发动技能【固若金汤】I：防守方全军防御 +5%（本回合生效）" ],
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 5449,
+          "typeBonus" : 1.0,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 4904,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 569.98,
+          "total" : 12312,
+          "armorAbsorbed" : 7508,
+          "real" : 12312,
+          "losses" : 2,
+          "targetLeft" : 59
+        },
+        "result" : "护卫舰 损失 2（剩余 59）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 31602,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 26668,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 146.84,
+          "total" : 1586,
+          "armorAbsorbed" : 3754,
+          "real" : 1586,
+          "losses" : 0,
+          "targetLeft" : 59
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19609,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 59,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 11,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 5270,
+          "typeBonus" : 1.0,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 4743,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 587.86,
+          "total" : 12698,
+          "armorAbsorbed" : 7150,
+          "real" : 12698,
+          "losses" : 2,
+          "targetLeft" : 57
+        },
+        "result" : "护卫舰 损失 2（剩余 57）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 31602,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 26668,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 164.72,
+          "total" : 1779,
+          "armorAbsorbed" : 3575,
+          "real" : 1779,
+          "losses" : 0,
+          "targetLeft" : 57
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19609,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 57,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 12,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 5091,
+          "typeBonus" : 1.0,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 4582,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 587.86,
+          "total" : 12698,
+          "armorAbsorbed" : 7150,
+          "real" : 12698,
+          "losses" : 2,
+          "targetLeft" : 55
+        },
+        "result" : "护卫舰 损失 2（剩余 55）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 31602,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 26668,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 164.72,
+          "total" : 1779,
+          "armorAbsorbed" : 3575,
+          "real" : 1779,
+          "losses" : 0,
+          "targetLeft" : 55
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19609,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 55,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 13,
+      "declarations" : [ "第13回合 防守方军官海防都督发动技能【固若金汤】I：防守方全军防御 +5%（本回合生效）" ],
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 4913,
+          "typeBonus" : 1.0,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 4421,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 569.98,
+          "total" : 12312,
+          "armorAbsorbed" : 7508,
+          "real" : 12312,
+          "losses" : 2,
+          "targetLeft" : 53
+        },
+        "result" : "护卫舰 损失 2（剩余 53）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 31602,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 26668,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 146.84,
+          "total" : 1586,
+          "armorAbsorbed" : 3754,
+          "real" : 1586,
+          "losses" : 0,
+          "targetLeft" : 53
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19609,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 53,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 14,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 4734,
+          "typeBonus" : 1.0,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 4261,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 11786,
+          "typeBonus" : 1.65
+        },
+        "dodged" : true,
+        "result" : "目标闪避成功，本次攻击完全无效"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 31602,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 26668,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 164.72,
+          "total" : 1779,
+          "armorAbsorbed" : 3575,
+          "real" : 1779,
+          "losses" : 0,
+          "targetLeft" : 53
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19609,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 53,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 15,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 4734,
+          "typeBonus" : 1.0,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 4261,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 587.86,
+          "total" : 12698,
+          "armorAbsorbed" : 7150,
+          "real" : 12698,
+          "losses" : 2,
+          "targetLeft" : 51
+        },
+        "result" : "护卫舰 损失 2（剩余 51）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 31602,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 26668,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 164.72,
+          "total" : 1779,
+          "armorAbsorbed" : 3575,
+          "real" : 1779,
+          "losses" : 0,
+          "targetLeft" : 51
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19609,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 51,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 16,
+      "declarations" : [ "第16回合 防守方军官海防都督发动技能【固若金汤】I：防守方全军防御 +5%（本回合生效）" ],
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 4555,
+          "typeBonus" : 1.0,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 4100,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 569.98,
+          "total" : 12312,
+          "armorAbsorbed" : 7508,
+          "real" : 12312,
+          "losses" : 2,
+          "targetLeft" : 49
+        },
+        "result" : "护卫舰 损失 2（剩余 49）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 31602,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 26668,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 146.84,
+          "total" : 1586,
+          "armorAbsorbed" : 3754,
+          "real" : 1586,
+          "losses" : 0,
+          "targetLeft" : 49
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19609,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 49,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 17,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 4377,
+          "typeBonus" : 1.0,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 3939,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 587.86,
+          "total" : 12698,
+          "armorAbsorbed" : 7150,
+          "real" : 12698,
+          "losses" : 2,
+          "targetLeft" : 47
+        },
+        "result" : "护卫舰 损失 2（剩余 47）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 31602,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 26668,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 164.72,
+          "total" : 1779,
+          "armorAbsorbed" : 3575,
+          "real" : 1779,
+          "losses" : 0,
+          "targetLeft" : 47
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19609,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 47,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 18,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 4198,
+          "typeBonus" : 1.0,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 3778,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 587.86,
+          "total" : 12698,
+          "armorAbsorbed" : 7150,
+          "real" : 12698,
+          "losses" : 2,
+          "targetLeft" : 45
+        },
+        "result" : "护卫舰 损失 2（剩余 45）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 31602,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 26668,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 164.72,
+          "total" : 1779,
+          "armorAbsorbed" : 3575,
+          "real" : 1779,
+          "losses" : 0,
+          "targetLeft" : 45
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19609,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 45,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 19,
+      "declarations" : [ "第19回合 防守方军官海防都督发动技能【固若金汤】I：防守方全军防御 +5%（本回合生效）" ],
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 4019,
+          "typeBonus" : 1.0,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 3617,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 569.98,
+          "total" : 12312,
+          "armorAbsorbed" : 7508,
+          "real" : 12312,
+          "losses" : 2,
+          "targetLeft" : 43
+        },
+        "result" : "护卫舰 损失 2（剩余 43）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 31602,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 26668,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 146.84,
+          "total" : 1586,
+          "armorAbsorbed" : 3754,
+          "real" : 1586,
+          "losses" : 0,
+          "targetLeft" : 43
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19609,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 43,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 20,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 3841,
+          "typeBonus" : 1.0,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 3457,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 587.86,
+          "total" : 12698,
+          "armorAbsorbed" : 7150,
+          "real" : 12698,
+          "losses" : 2,
+          "targetLeft" : 41
+        },
+        "result" : "护卫舰 损失 2（剩余 41）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 31602,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 26668,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 164.72,
+          "total" : 1779,
+          "armorAbsorbed" : 3575,
+          "real" : 1779,
+          "losses" : 0,
+          "targetLeft" : 41
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19609,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 41,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 21,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 3662,
+          "typeBonus" : 1.0,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 3296,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 587.86,
+          "total" : 12698,
+          "armorAbsorbed" : 7150,
+          "real" : 12698,
+          "losses" : 2,
+          "targetLeft" : 39
+        },
+        "result" : "护卫舰 损失 2（剩余 39）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 31602,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 26668,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 164.72,
+          "total" : 1779,
+          "armorAbsorbed" : 3575,
+          "real" : 1779,
+          "losses" : 0,
+          "targetLeft" : 39
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19609,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 39,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 22,
+      "declarations" : [ "第22回合 防守方军官海防都督发动技能【固若金汤】I：防守方全军防御 +5%（本回合生效）" ],
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 3483,
+          "typeBonus" : 1.0,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 3135,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 569.98,
+          "total" : 12312,
+          "armorAbsorbed" : 7508,
+          "real" : 12312,
+          "losses" : 2,
+          "targetLeft" : 37
+        },
+        "result" : "护卫舰 损失 2（剩余 37）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 31602,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 26668,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 146.84,
+          "total" : 1586,
+          "armorAbsorbed" : 3754,
+          "real" : 1586,
+          "losses" : 0,
+          "targetLeft" : 37
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19609,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 37,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 23,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 3305,
+          "typeBonus" : 1.0,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 2974,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 587.86,
+          "total" : 12698,
+          "armorAbsorbed" : 7150,
+          "real" : 12698,
+          "losses" : 2,
+          "targetLeft" : 35
+        },
+        "result" : "护卫舰 损失 2（剩余 35）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 31602,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 26668,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 164.72,
+          "total" : 1779,
+          "armorAbsorbed" : 3575,
+          "real" : 1779,
+          "losses" : 0,
+          "targetLeft" : 35
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19609,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 35,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 24,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 3126,
+          "typeBonus" : 1.0,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 2814,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 587.86,
+          "total" : 12698,
+          "armorAbsorbed" : 7150,
+          "real" : 12698,
+          "losses" : 2,
+          "targetLeft" : 33
+        },
+        "result" : "护卫舰 损失 2（剩余 33）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 31602,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 26668,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 164.72,
+          "total" : 1779,
+          "armorAbsorbed" : 3575,
+          "real" : 1779,
+          "losses" : 0,
+          "targetLeft" : 33
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19609,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 33,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 25,
+      "declarations" : [ "第25回合 防守方军官海防都督发动技能【固若金汤】I：防守方全军防御 +5%（本回合生效）" ],
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 2948,
+          "typeBonus" : 1.0,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 2653,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 569.98,
+          "total" : 12312,
+          "armorAbsorbed" : 7508,
+          "real" : 12312,
+          "losses" : 2,
+          "targetLeft" : 31
+        },
+        "result" : "护卫舰 损失 2（剩余 31）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 31602,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 26668,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 375.38,
+          "perUnit" : 146.84,
+          "total" : 1586,
+          "armorAbsorbed" : 3754,
+          "real" : 1586,
+          "losses" : 0,
+          "targetLeft" : 31
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19609,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 31,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 26,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 2769,
+          "typeBonus" : 1.0,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 2492,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 11786,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 587.86,
+          "total" : 12698,
+          "armorAbsorbed" : 7150,
+          "real" : 12698,
+          "losses" : 2,
+          "targetLeft" : 29
+        },
+        "result" : "护卫舰 损失 2（剩余 29）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 31602,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 26668,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 164.72,
+          "total" : 1779,
+          "armorAbsorbed" : 3575,
+          "real" : 1779,
+          "losses" : 0,
+          "targetLeft" : 29
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19609,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 29,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 27,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 2590,
+          "typeBonus" : 1.0,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 2331,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 11786,
+          "typeBonus" : 1.65
+        },
+        "dodged" : true,
+        "result" : "目标闪避成功，本次攻击完全无效"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 31602,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 26668,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 6532,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 357.5,
+          "perUnit" : 164.72,
+          "total" : 1779,
+          "armorAbsorbed" : 3575,
+          "real" : 1779,
+          "losses" : 0,
+          "targetLeft" : 29
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 25334,
+          "typeBonus" : 0.86,
+          "armor" : 188.56,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 19609,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 29,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 28,
+      "declarations" : [ "第28回合 防守方军官海防都督发动技能【固若金汤】I：防守方全军防御 +5%（本回合生效）", "第28回合起进入白热化：每回合双方攻击 +10%、防御 -10%，回合越久差距越大。" ],
+      "heat" : {
+        "stacks" : 1,
+        "atkMult" : 1.1,
+        "armorMult" : 0.9,
+        "round" : 28
+      },
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 2849,
+          "typeBonus" : 1.0,
+          "armor" : 169.71,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 2564,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 12965,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 337.84,
+          "perUnit" : 702.06,
+          "total" : 15164,
+          "armorAbsorbed" : 6757,
+          "real" : 15164,
+          "losses" : 2,
+          "targetLeft" : 27
+        },
+        "result" : "护卫舰 损失 2（剩余 27）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 34762,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 337.84,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 29335,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 7185,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 337.84,
+          "perUnit" : 236.6,
+          "total" : 2555,
+          "armorAbsorbed" : 3378,
+          "real" : 2555,
+          "losses" : 0,
+          "targetLeft" : 27
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 27868,
+          "typeBonus" : 0.86,
+          "armor" : 169.71,
+          "perUnit" : 10.04,
+          "total" : 1265,
+          "armorAbsorbed" : 20365,
+          "real" : 1265,
+          "losses" : 0,
+          "targetLeft" : 99
+        },
+        "result" : "伤害不足，未掉兵"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 99,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 27,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 29,
+      "declarations" : [ ],
+      "heat" : {
+        "stacks" : 2,
+        "atkMult" : 1.21,
+        "armorMult" : 0.81,
+        "round" : 29
+      },
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 2918,
+          "typeBonus" : 1.0,
+          "armor" : 152.74,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 2626,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 14261,
+          "typeBonus" : 1.65,
+          "raceCounter" : 1.08,
+          "armor" : 289.58,
+          "perUnit" : 854.31,
+          "total" : 18453,
+          "armorAbsorbed" : 5792,
+          "real" : 18453,
+          "losses" : 3,
+          "targetLeft" : 24
+        },
+        "result" : "护卫舰 损失 3（剩余 24）"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 38239,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 289.58,
+          "perUnit" : 36.37,
+          "total" : 3888,
+          "armorAbsorbed" : 28668,
+          "real" : 3888,
+          "losses" : 0,
+          "targetLeft" : 24
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 7903,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 289.58,
+          "perUnit" : 342.31,
+          "total" : 3697,
+          "armorAbsorbed" : 2896,
+          "real" : 3697,
+          "losses" : 0,
+          "targetLeft" : 24
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 30655,
+          "typeBonus" : 0.86,
+          "armor" : 152.74,
+          "perUnit" : 44.99,
+          "total" : 5668,
+          "armorAbsorbed" : 18328,
+          "real" : 5668,
+          "losses" : 2,
+          "targetLeft" : 97
+        },
+        "result" : "驱逐舰 损失 2（剩余 97）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 97,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 24,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    }, {
+      "round" : 30,
+      "declarations" : [ ],
+      "heat" : {
+        "stacks" : 3,
+        "atkMult" : 1.331,
+        "armorMult" : 0.729,
+        "round" : 30
+      },
+      "actions" : [ {
+        "actor" : "防守方·护卫舰",
+        "pos" : 26.14,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 2853,
+          "typeBonus" : 1.0,
+          "armor" : 137.46,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 2568,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·战列舰",
+        "pos" : 34.75,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 8.61,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.97,
+          "base" : 15688,
+          "typeBonus" : 1.65
+        },
+        "dodged" : true,
+        "result" : "目标闪避成功，本次攻击完全无效"
+      }, {
+        "actor" : "进攻方·驱逐舰",
+        "pos" : 33.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 7.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.98,
+          "base" : 41213,
+          "typeBonus" : 0.86,
+          "raceCounter" : 1.08,
+          "armor" : 260.62,
+          "perUnit" : 97.92,
+          "total" : 10258,
+          "armorAbsorbed" : 25280,
+          "real" : 10258,
+          "losses" : 1,
+          "targetLeft" : 23
+        },
+        "result" : "护卫舰 损失 1（剩余 23）"
+      }, {
+        "actor" : "进攻方·航空母舰",
+        "pos" : 43.57,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·护卫舰",
+        "dist" : 17.43,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.94,
+          "base" : 8694,
+          "typeBonus" : 0.85,
+          "raceCounter" : 1.08,
+          "armor" : 260.62,
+          "perUnit" : 434.46,
+          "total" : 4692,
+          "armorAbsorbed" : 2606,
+          "real" : 4692,
+          "losses" : 0,
+          "targetLeft" : 23
+        },
+        "result" : "伤害不足，未掉兵"
+      }, {
+        "actor" : "防守方·驱逐舰",
+        "pos" : 25.09,
+        "action" : "攻击",
+        "target" : "进攻方·驱逐舰",
+        "dist" : 8.4,
+        "calc" : {
+          "formationCounter" : 1.05,
+          "decay" : 0.9,
+          "base" : 33720,
+          "typeBonus" : 0.86,
+          "armor" : 137.46,
+          "perUnit" : 80.03,
+          "total" : 10084,
+          "armorAbsorbed" : 16496,
+          "real" : 10084,
+          "losses" : 3,
+          "targetLeft" : 94
+        },
+        "result" : "驱逐舰 损失 3（剩余 94）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "驱逐舰" : 94,
+          "潜艇" : 0,
+          "战列舰" : 20,
+          "航空母舰" : 10
+        },
+        "防守方" : {
+          "护卫舰" : 23,
+          "驱逐舰" : 120,
+          "潜艇" : 0
+        }
+      }
+    } ],
+    "lossReport" : [ {
+      "lines" : [ {
+        "kind" : "troop",
+        "troopType" : 13,
+        "name" : "驱逐舰",
+        "label" : "驱逐舰",
+        "start" : 100,
+        "end" : 94
+      }, {
+        "kind" : "troop",
+        "troopType" : 15,
+        "name" : "潜艇",
+        "label" : "潜艇",
+        "start" : 60,
+        "end" : 0
+      }, {
+        "kind" : "troop",
+        "troopType" : 16,
+        "name" : "战列舰",
+        "label" : "战列舰",
+        "start" : 20,
+        "end" : 20
+      }, {
+        "kind" : "troop",
+        "troopType" : 17,
+        "name" : "航空母舰",
+        "label" : "航空母舰",
+        "start" : 10,
+        "end" : 10
+      } ],
+      "side" : "进攻方"
+    }, {
+      "lines" : [ {
+        "kind" : "troop",
+        "troopType" : 14,
+        "name" : "护卫舰",
+        "label" : "护卫舰",
+        "start" : 80,
+        "end" : 23
+      }, {
+        "kind" : "troop",
+        "troopType" : 13,
+        "name" : "驱逐舰",
+        "label" : "驱逐舰",
+        "start" : 120,
+        "end" : 120
+      }, {
+        "kind" : "troop",
+        "troopType" : 15,
+        "name" : "潜艇",
+        "label" : "潜艇",
+        "start" : 40,
+        "end" : 0
+      } ],
+      "side" : "防守方"
+    } ]
+  }
+}
