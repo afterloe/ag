@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AG 后端 API 文档</title>
+<style>
+  :root {
+    --bg: #0d1117; --bg2: #11161d; --bg3: #161c25; --bd: #232c38;
+    --fg: #d8dee9; --dim: #8b97a8; --accent: #58a6ff; --accent2: #3b82f6;
+    --get: #3fb950; --post: #58a6ff; --put: #d29922; --delete: #f85149; --patch: #bc8cff;
+    --ok: #3fb950; --err: #f85149; --warn: #d29922;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--fg); font-size: 13px; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  }
+  code, pre, .mono { font-family: "Cascadia Mono", "JetBrains Mono", Consolas, ui-monospace, monospace; }
+  a { color: var(--accent); text-decoration: none; }
+  /* ---------- top bar ---------- */
+  header {
+    height: 48px; display: flex; align-items: center; gap: 14px; padding: 0 14px;
+    background: var(--bg2); border-bottom: 1px solid var(--bd); position: relative; z-index: 5;
+  }
+  header h1 { font-size: 14px; font-weight: 600; margin: 0; white-space: nowrap; }
+  header h1 span { color: var(--dim); font-weight: 400; margin-left: 6px; font-size: 12px; }
+  .grow { flex: 1; }
+  .token-wrap { display: flex; align-items: center; gap: 6px; }
+  .token-wrap label { color: var(--dim); font-size: 12px; white-space: nowrap; }
+  input, textarea, select {
+    background: var(--bg); color: var(--fg); border: 1px solid var(--bd); border-radius: 4px;
+    padding: 4px 7px; font-size: 12px; outline: none;
+  }
+  input:focus, textarea:focus { border-color: var(--accent2); }
+  #token { width: 240px; font-family: ui-monospace, monospace; }
+  .btn {
+    background: var(--bg3); color: var(--fg); border: 1px solid var(--bd); border-radius: 4px;
+    padding: 4px 10px; font-size: 12px; cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--accent2); color: #fff; }
+  .btn.primary { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+  .btn.primary:hover { background: #2f6fd0; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  /* ---------- layout ---------- */
+  #app { display: flex; height: calc(100% - 48px); }
+  aside {
+    width: 330px; min-width: 330px; border-right: 1px solid var(--bd);
+    background: var(--bg2); display: flex; flex-direction: column;
+  }
+  .side-top { padding: 10px; border-bottom: 1px solid var(--bd); }
+  #search { width: 100%; }
+  #nav { flex: 1; overflow-y: auto; padding: 6px 0 20px; }
+  .taggrp { margin-top: 8px; }
+  .taggrp > .taghead {
+    display: flex; align-items: center; gap: 6px; padding: 4px 12px; cursor: pointer;
+    color: var(--dim); font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px;
+    user-select: none;
+  }
+  .taggrp > .taghead:hover { color: var(--fg); }
+  .taghead .caret { width: 10px; display: inline-block; transition: transform .15s; }
+  .taggrp.closed .caret { transform: rotate(-90deg); }
+  .taghead .cnt { color: #5b6675; }
+  .taggrp.closed .ops { display: none; }
+  .ops { padding: 2px 0; }
+  .oprow {
+    display: flex; align-items: baseline; gap: 7px; padding: 3px 12px 3px 22px;
+    cursor: pointer; border-left: 2px solid transparent;
+  }
+  .oprow:hover { background: #1a212b; }
+  .oprow.active { background: #1b2534; border-left-color: var(--accent); }
+  .m {
+    font-size: 9.5px; font-weight: 700; letter-spacing: .3px; padding: 1px 4px; border-radius: 3px;
+    min-width: 38px; text-align: center; color: #0d1117; flex: none;
+  }
+  .m.get { background: var(--get); } .m.post { background: var(--post); }
+  .m.put { background: var(--put); } .m.delete { background: var(--delete); }
+  .m.patch { background: var(--patch); }
+  .oprow .p { font-size: 11.5px; color: var(--fg); word-break: break-all; font-family: ui-monospace, monospace; }
+  .oprow .t { font-size: 11px; color: var(--dim); display: block; margin-top: 1px; }
+  /* ---------- main ---------- */
+  main { flex: 1; overflow-y: auto; position: relative; }
+  .wrap { max-width: 1020px; padding: 22px 26px 80px; }
+  .crumb { color: var(--dim); font-size: 12px; margin-bottom: 10px; }
+  h2.title { font-size: 19px; margin: 0 0 4px; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  h2.title .path { font-family: ui-monospace, monospace; color: #fff; word-break: break-all; }
+  .sum { color: var(--dim); margin: 6px 0 18px; font-size: 13px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .chip {
+    font-size: 11px; padding: 2px 7px; border: 1px solid var(--bd); border-radius: 10px; color: var(--dim);
+  }
+  .chip.auth { color: #e3b341; border-color: #4a3a12; background: #241c0b; }
+  .chip.anon { color: #7ee787; border-color: #1c3a22; background: #0f2415; }
+  section.box {
+    border: 1px solid var(--bd); border-radius: 6px; margin: 0 0 16px; background: var(--bg2); overflow: hidden;
+  }
+  section.box > h3 {
+    margin: 0; padding: 8px 12px; font-size: 12.5px; font-weight: 600; color: var(--fg);
+    background: #141a22; border-bottom: 1px solid var(--bd); display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .inner { padding: 10px 12px; }
+  table.fields { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.fields th {
+    text-align: left; color: var(--dim); font-weight: 500; font-size: 11px; padding: 3px 8px 3px 0;
+    border-bottom: 1px solid var(--bd); white-space: nowrap;
+  }
+  table.fields td { padding: 4px 8px 4px 0; vertical-align: top; border-bottom: 1px solid #1a212b; }
+  table.fields tr:last-child td { border-bottom: none; }
+  table.fields td.n { font-family: ui-monospace, monospace; color: #e6edf3; white-space: nowrap; }
+  table.fields td.n .req { color: var(--err); margin-left: 2px; }
+  table.fields td.ty { font-family: ui-monospace, monospace; color: #79c0ff; white-space: nowrap; }
+  table.fields td.ds { color: var(--dim); }
+  table.fields td.ex { font-family: ui-monospace, monospace; color: #a5d6ff; max-width: 220px; overflow-wrap: anywhere; }
+  .nested { margin: 2px 0 2px 10px; border-left: 1px dashed #2b3543; padding-left: 8px; }
+  .nested > summary { cursor: pointer; color: #79c0ff; font-size: 11.5px; }
+  pre.ex {
+    margin: 0; padding: 10px 12px; background: #0a0e14; border-top: 1px solid var(--bd);
+    overflow: auto; max-height: 380px; font-size: 11.5px; line-height: 1.55; color: #c9d1d9;
+  }
+  pre.ex.small { border: 1px solid var(--bd); border-radius: 4px; max-height: 220px; }
+  /* ---------- try it ---------- */
+  .trygrid { display: grid; grid-template-columns: 150px 1fr; gap: 6px 10px; align-items: center; }
+  .trygrid label { color: var(--dim); font-size: 12px; }
+  .trygrid input { width: 100%; font-family: ui-monospace, monospace; }
+  #resbox { margin-top: 10px; }
+  .status { display: flex; align-items: center; gap: 10px; font-size: 12px; margin-bottom: 6px; flex-wrap: wrap; }
+  .status .code { font-weight: 700; padding: 1px 7px; border-radius: 3px; }
+  .status .code.ok { background: #10331b; color: var(--ok); border: 1px solid #1c5c2e; }
+  .status .code.bad { background: #33110f; color: var(--err); border: 1px solid #6e2320; }
+  .status .meta { color: var(--dim); }
+  .empty { color: var(--dim); padding: 40px 10px; text-align: center; }
+  .errbox { margin: 30px auto; max-width: 520px; text-align: center; }
+  .errbox h3 { color: var(--err); }
+  .errbox pre { text-align: left; background: #0a0e14; border: 1px solid var(--bd); border-radius: 4px; padding: 10px; overflow: auto; }
+  .note { color: var(--dim); font-size: 12px; line-height: 1.7; }
+  .note b { color: var(--fg); }
+  .schemarow {
+    display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid #1a212b;
+    cursor: pointer; font-size: 12px;
+  }
+  .schemarow:hover { color: var(--accent); }
+  .schemarow span:last-child { color: var(--dim); font-size: 11px; }
+  .hidden { display: none !important; }
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-thumb { background: #2a333f; border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3a4653; }
+  ::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AG 后端 API<span>OpenAPI 3.0.3</span></h1>
+  <div class="grow"></div>
+  <div class="token-wrap">
+    <label for="token">Bearer Token</label>
+    <input id="token" type="password" placeholder="粘贴 /api/auth/login 返回的 JWT" autocomplete="off" spellcheck="false" />
+    <button class="btn" id="tokenToggle" title="显示/隐藏">显示</button>
+  </div>
+  <button class="btn" id="reload">重新加载规范</button>
+</header>
+
+<div id="app">
+  <aside>
+    <div class="side-top">
+      <input id="search" placeholder="搜索路径、operationId 或描述…" spellcheck="false" />
+    </div>
+    <div id="nav"><div class="empty">正在加载 /api/openapi.json …</div></div>
+  </aside>
+  <main id="main">
+    <div class="wrap">
+      <div class="errbox" id="loading"><h3>加载中…</h3><div class="note">正在从同源 <b>/api/openapi.json</b> 拉取规范。</div></div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var SPEC_URLS = ["/api/openapi.json", "api/openapi.json", "../api/openapi.json", "./openapi.json"];
+  var state = { spec: null, token: localStorage.getItem("ag_token") || "", cur: null, filter: "", view: "op" };
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------------- 工具 ---------------- */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function pretty(v) { try { return JSON.stringify(v, null, 2); } catch (e) { return String(v); } }
+
+  /* 解析本地 $ref（带循环保护），返回新的普通对象 */
+  function resolve(node, seen, depth) {
+    if (!node || typeof node !== "object") return node;
+    if (depth > 12) return node;
+    seen = seen || {};
+    if (Array.isArray(node)) return node.map(function (n) { return resolve(n, seen, (depth || 0) + 1); });
+    if (node.$ref) {
+      var p = String(node.$ref);
+      if (p.indexOf("#/") !== 0) return node;
+      if (seen[p]) return { type: "object", description: "（递归引用 " + p + "）" };
+      var target = state.spec;
+      p.slice(2).split("/").forEach(function (k) { target = target && target[k]; });
+      if (!target) return { type: "object" };
+      var s2 = {}; for (var k2 in seen) s2[k2] = true;
+      s2[p] = true;
+      var out = resolve(JSON.parse(JSON.stringify(target)), s2, (depth || 0) + 1);
+      out = out || {};
+      if (node.description && !out.description) out.description = node.description;
+      return out;
+    }
+    var o = {};
+    for (var k in node) {
+      if (k === "example" || k === "examples") { o[k] = node[k]; continue; }
+      o[k] = resolve(node[k], seen, (depth || 0) + 1);
+    }
+    return o;
+  }
+
+  /* 合并 allOf，得到扁平 schema */
+  function flatten(schema, depth) {
+    schema = schema || {};
+    if (depth > 8) return schema;
+    var out = { type: schema.type, properties: {}, required: (schema.required || []).slice(), description: schema.description, items: schema.items, example: schema.example };
+    var merge = function (s) {
+      s = s || {};
+      if (s.allOf) { s.allOf.forEach(merge); }
+      if (s.type) out.type = s.type;
+      if (s.description && !out.description) out.description = s.description;
+      if (s.properties) for (var p in s.properties) out.properties[p] = s.properties[p];
+      if (s.required) out.required = out.required.concat(s.required);
+      if (s.items) out.items = s.items;
+      if (s.example !== undefined && out.example === undefined) out.example = s.example;
+      if (s.additionalProperties !== undefined) out.additionalProperties = s.additionalProperties;
+    };
+    merge(schema);
+    out.required = out.required.filter(function (v, i, a) { return a.indexOf(v) === i; });
+    return out;
+  }
+
+  function typeLabel(s) {
+    s = s || {};
+    if (s.type === "array") {
+      var it = s.items || {};
+      var t = it.type || (it.$ref ? refName(it.$ref) : "any");
+      if (it.type === "array") return "array[]";
+      return t + "[]";
+    }
+    if (s.enum) return (s.type || "string") + " · 枚举(" + s.enum.join(" / ") + ")";
+    if (s.type === "string" && s.format) return "string(" + s.format + ")";
+    return s.type || (s.properties ? "object" : "any");
+  }
+
+  function refName(ref) { return String(ref).split("/").pop(); }
+
+  function exampleOf(s, depth) {
+    if (!s || typeof s !== "object") return undefined;
+    if (s.example !== undefined) return s.example;
+    if (s.default !== undefined) return s.default;
+    depth = depth || 0;
+    if (depth > 6) return undefined;
+    var f = flatten(s);
+    if (f.example !== undefined) return f.example;
+    if (f.type === "array" || f.items) {
+      var one = exampleOf(f.items, depth + 1);
+      return one === undefined ? [] : [one];
+    }
+    if (f.properties) {
+      var o = {}, any = false;
+      for (var k in f.properties) {
+        var v = exampleOf(f.properties[k], depth + 1);
+        if (v !== undefined) { o[k] = v; any = true; }
+      }
+      return any ? o : undefined;
+    }
+    if (f.type === "string") return "string";
+    if (f.type === "integer" || f.type === "number") return 0;
+    if (f.type === "boolean") return true;
+    return undefined;
+  }
+
+  function methodClass(m) { return String(m).toLowerCase(); }
+
+  /* ---------------- 左侧导航 ---------------- */
+  function buildNav() {
+    var spec = state.spec, nav = $("nav");
+    var html = "";
+    var tags = (spec.tags || []).map(function (t) { return t.name; });
+    // 补上规范里出现但未声明 tag 的
+    Object.keys(spec.paths).forEach(function (p) {
+      Object.keys(spec.paths[p]).forEach(function (m) {
+        var o = spec.paths[p][m]; if (!o || typeof o !== "object") return;
+        (o.tags || []).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); });
+      });
+    });
+    var groups = {};
+    tags.forEach(function (t) { groups[t] = []; });
+    var all = [];
+    Object.keys(spec.paths).forEach(function (p) {
+      Object.keys(spec.paths[p]).forEach(function (m) {
+        if (!/^(get|post|put|delete|patch)$/.test(m)) return;
+        var o = spec.paths[p][m];
+        var rec = { method: m, path: p, op: o, tag: (o.tags && o.tags[0]) || "other" };
+        if (!groups[rec.tag]) groups[rec.tag] = [];
+        groups[rec.tag].push(rec);
+        all.push(rec);
+      });
+    });
+    state.all = all;
+    tags.forEach(function (t) {
+      var list = groups[t]; if (!list || !list.length) return;
+      list.sort(function (a, b) { return a.path.localeCompare(b.path) || a.method.localeCompare(b.method); });
+      var desc = ((spec.tags || []).filter(function (x) { return x.name === t; })[0] || {}).description || "";
+      html += '<div class="taggrp" data-tag="' + esc(t) + '">' +
+        '<div class="taghead" title="' + esc(desc) + '"><span class="caret">▼</span>' + esc(t) +
+        ' <span class="cnt">' + list.length + "</span></div><div class=\"ops\">";
+      list.forEach(function (r) {
+        html += opRow(r);
+      });
+      html += "</div></div>";
+    });
+    // 数据模型入口
+    html += '<div class="taggrp" data-tag="__schemas"><div class="taghead"><span class="caret">▼</span>数据模型 ' +
+      '<span class="cnt">' + Object.keys(spec.components.schemas || {}).length + "</span></div><div class=\"ops\">" +
+      '<div class="oprow" data-schemas="1"><span class="m get">SCH</span><span><span class="p">components.schemas</span>' +
+      '<span class="t">全部业务对象字段定义</span></span></div></div></div>';
+    nav.innerHTML = html;
+
+    nav.addEventListener("click", function (e) {
+      var head = e.target.closest(".taghead");
+      if (head) { head.parentNode.classList.toggle("closed"); return; }
+      var row = e.target.closest(".oprow");
+      if (!row) return;
+      if (row.getAttribute("data-schemas")) { showSchemas(); return; }
+      var m = row.getAttribute("data-m"), p = row.getAttribute("data-p");
+      var rec = state.all.filter(function (r) { return r.method === m && r.path === p; })[0];
+      if (rec) showOp(rec);
+    });
+    applyFilter();
+  }
+
+  function opRow(r) {
+    return '<div class="oprow" data-m="' + r.method + '" data-p="' + esc(r.path) + '">' +
+      '<span class="m ' + methodClass(r.method) + '">' + r.method.toUpperCase() + "</span>" +
+      '<span><span class="p">' + esc(r.path) + '</span>' +
+      '<span class="t">' + esc(r.op.summary || r.op.operationId || "") + "</span></span></div>";
+  }
+
+  function applyFilter() {
+    var q = state.filter.trim().toLowerCase();
+    var nav = $("nav");
+    var rows = nav.querySelectorAll(".oprow");
+    Array.prototype.forEach.call(rows, function (row) {
+      if (!q) { row.classList.remove("hidden"); return; }
+      var txt = (row.textContent || "").toLowerCase();
+      row.classList.toggle("hidden", txt.indexOf(q) < 0);
+    });
+    Array.prototype.forEach.call(nav.querySelectorAll(".taggrp"), function (g) {
+      var vis = 0;
+      Array.prototype.forEach.call(g.querySelectorAll(".oprow"), function (r) {
+        if (!r.classList.contains("hidden")) vis++;
+      });
+      g.classList.toggle("hidden", vis === 0);
+      if (q && vis) g.classList.remove("closed");
+    });
+  }
+
+  /* ---------------- 右侧：operation 详情 ---------------- */
+  function highlightNav(method, path) {
+    Array.prototype.forEach.call(document.querySelectorAll(".oprow"), function (r) {
+      r.classList.toggle("active", r.getAttribute("data-m") === method && r.getAttribute("data-p") === path);
+    });
+  }
+
+  var PARAM_EXAMPLE = { id: "5", cityId: "5", tileId: "2412", officerId: "31", itemType: "1", reportId: "1", towerIndex: "1", wildlandId: "2412", troopsId: "1001" };
+
+  function showOp(rec) {
+    state.cur = rec;
+    state.view = "op";
+    highlightNav(rec.method, rec.path);
+    var op = rec.op, spec = state.spec;
+    var doc = [];
+    var security = op.security || spec.security || [];
+    var requiresAuth = !!(security && security.length && security[0] && security[0].bearerAuth !== undefined);
+    var tagDesc = ((spec.tags || []).filter(function (t) { return t.name === (op.tags || [])[0]; })[0] || {}).description || "";
+
+    doc.push('<div class="crumb">' + esc((op.tags || []).join(" / ")) + (tagDesc ? " · " + esc(tagDesc) : "") + "</div>");
+    doc.push('<h2 class="title"><span class="m ' + methodClass(rec.method) + '" style="font-size:12px;padding:3px 8px">' +
+      rec.method.toUpperCase() + '</span><span class="path">' + esc(rec.path) + "</span></h2>");
+    if (op.summary) doc.push('<div class="sum">' + esc(op.summary) + "</div>");
+    doc.push('<div class="chips"><span class="chip mono">operationId: ' + esc(op.operationId || "-") + "</span>" +
+      (requiresAuth ? '<span class="chip auth">需要 Authorization: Bearer &lt;JWT&gt;</span>' : '<span class="chip anon">免鉴权</span>') +
+      "</div>");
+    if (op.description) doc.push('<div class="note" style="margin-bottom:16px">' + esc(op.description) + "</div>");
+
+    /* 参数 */
+    var params = (op.parameters || []).map(function (p) { return resolve(p); });
+    var pathParams = params.filter(function (p) { return p.in === "path"; });
+    var otherParams = params.filter(function (p) { return p.in !== "path"; });
+    if (params.length) {
+      doc.push('<section class="box"><h3>参数</h3><div class="inner"><table class="fields">' +
+        "<tr><th>名称</th><th>位置</th><th>类型</th><th>必填</th><th>说明</th><th>示例</th></tr>");
+      params.forEach(function (p) {
+        var s = p.schema || {};
+        var exv = p.example !== undefined ? p.example : exampleOf(s);
+        doc.push("<tr><td class=\"n\">" + esc(p.name) + "</td><td>" + esc(p.in) + "</td><td class=\"ty\">" +
+          esc(typeLabel(s)) + "</td><td>" + (p.required || p.in === "path" ? '<span style="color:var(--err)">是</span>' : "否") +
+          "</td><td class=\"ds\">" + esc(p.description || "") + "</td><td class=\"ex\">" +
+          esc(exv === undefined ? "" : JSON.stringify(exv)) + "</td></tr>");
+      });
+      doc.push("</table></div></section>");
+    }
+
+    /* 请求体 */
+    var rb = op.requestBody;
+    var bodySchema = null;
+    if (rb) {
+      rb = resolve(rb);
+      var ct = rb.content || {};
+      var media = ct["application/json"] || ct[Object.keys(ct)[0]] || {};
+      bodySchema = media.schema;
+      doc.push('<section class="box"><h3>请求体 <span class="note" style="font-weight:400">application/json</span></h3>');
+      if (rb.description) doc.push('<div class="inner note">' + esc(rb.description) + "</div>");
+      doc.push('<div class="inner">' + fieldsTable(bodySchema) + "</div>");
+      var bex = exampleOf(bodySchema);
+      doc.push('<pre class="ex">' + esc(pretty(bex !== undefined ? bex : {})) + "</pre></section>");
+    }
+
+    /* 响应 */
+    var responses = op.responses || {};
+    Object.keys(responses).forEach(function (code) {
+      var r = resolve(responses[code]);
+      doc.push('<section class="box"><h3>' + esc(code) + " 响应 <span class=\"note\" style=\"font-weight:400\">" +
+        esc(r.description || "") + "</span></h3>");
+      if (r.content) {
+        var mt = r.content["application/json"] || r.content[Object.keys(r.content)[0]] || {};
+        var ex = mt.example !== undefined ? mt.example : exampleOf(mt.schema);
+        if (mt.schema) doc.push('<div class="inner">' + fieldsTable(mt.schema) + "</div>");
+        if (ex !== undefined) doc.push('<pre class="ex">' + esc(pretty(ex)) + "</pre>");
+      }
+      doc.push("</section>");
+    });
+
+    /* Try it */
+    doc.push('<section class="box"><h3>Try it <span class="note" style="font-weight:400">直接请求当前同源接口</span></h3><div class="inner">');
+    doc.push('<div class="trygrid">');
+    pathParams.forEach(function (p) {
+      var exv = p.example !== undefined ? p.example : (exampleOf(p.schema) !== undefined ? exampleOf(p.schema) : PARAM_EXAMPLE[p.name]);
+      doc.push('<label>路径参数 ' + esc(p.name) + "</label><input class=\"tinput\" data-in=\"path\" data-name=\"" + esc(p.name) +
+        "\" value=\"" + esc(exv === undefined ? "" : exv) + "\" />");
+    });
+    otherParams.forEach(function (p) {
+      var exv = p.example !== undefined ? p.example : exampleOf(p.schema);
+      doc.push('<label>' + esc(p.in === "query" ? "查询参数 " : p.in + " ") + esc(p.name) +
+        (p.required ? ' <span style="color:var(--err)">*</span>' : "") + "</label><input class=\"tinput\" data-in=\"" + esc(p.in) +
+        "\" data-name=\"" + esc(p.name) + "\" value=\"" + esc(exv === undefined ? "" : (typeof exv === "object" ? JSON.stringify(exv) : exv)) + "\" />");
+    });
+    if (bodySchema) {
+      var bex2 = exampleOf(bodySchema);
+      doc.push('<label>请求体 JSON</label><textarea id="tbody" rows="6" spellcheck="false" style="font-family:ui-monospace,monospace">' +
+        esc(pretty(bex2 !== undefined ? bex2 : {})) + "</textarea>");
+    }
+    doc.push("</div>");
+    doc.push('<div style="margin-top:12px;display:flex;gap:8px;align-items:center">' +
+      '<button class="btn primary" id="sendBtn">发送请求</button>' +
+      '<button class="btn" id="curlBtn">复制 cURL</button>' +
+      '<span class="note" id="tryHint">' + (requiresAuth && !state.token ? "未填写 Token，服务器可能返回 4001 未登录" : "") + "</span></div>");
+    doc.push('<div id="resbox"></div></div></section>');
+
+    $("main").innerHTML = '<div class="wrap">' + doc.join("") + "</div>";
+    $("main").scrollTop = 0;
+    $("sendBtn").onclick = function () { doSend(rec, requiresAuth); };
+    $("curlBtn").onclick = function () { copyCurl(rec, requiresAuth); };
+  }
+
+  /* 字段表（支持一层嵌套展开） */
+  function fieldsTable(schema, depth) {
+    depth = depth || 0;
+    var f = flatten(resolve(schema));
+    var props = f.properties || {};
+    var keys = Object.keys(props);
+    if (!keys.length) {
+      if (f.type === "array") return fieldsTable(f.items, depth) + "";
+      return '<div class="note">无固定字段（' + esc(f.type || "any") + "）</div>";
+    }
+    var h = '<table class="fields"><tr><th>字段</th><th>类型</th><th>说明</th><th>示例</th></tr>';
+    keys.forEach(function (k) {
+      var ps = flatten(resolve(props[k]));
+      var req = f.required.indexOf(k) >= 0;
+      var exv = exampleOf(ps);
+      var row = "<tr><td class=\"n\">" + esc(k) + (req ? '<span class="req">*</span>' : "") + "</td><td class=\"ty\">" +
+        esc(typeLabel(ps)) + "</td><td class=\"ds\">" + esc(ps.description || "") + "</td><td class=\"ex\">" +
+        esc(exv === undefined ? "" : (typeof exv === "object" ? JSON.stringify(exv).slice(0, 90) : JSON.stringify(exv))) + "</td></tr>";
+      h += row;
+      var sub = ps.type === "array" ? flatten(resolve(ps.items)) : ps;
+      if (depth < 2 && sub && sub.properties && Object.keys(sub.properties).length) {
+        h += '<tr><td colspan="4" style="padding:0 0 0 14px"><details class="nested"><summary>' + esc(k) +
+          " 的子字段</summary>" + fieldsTable(sub, depth + 1) + "</details></td></tr>";
+      }
+    });
+    return h + "</table>";
+  }
+
+  /* ---------------- 数据模型 ---------------- */
+  function showSchemas() {
+    state.view = "schemas"; state.cur = null;
+    Array.prototype.forEach.call(document.querySelectorAll(".oprow"), function (r) { r.classList.remove("active"); });
+    var schemas = (state.spec.components && state.spec.components.schemas) || {};
+    var names = Object.keys(schemas).sort();
+    var h = '<div class="wrap"><div class="crumb">components.schemas · 共 ' + names.length + " 个对象</div>" +
+      '<h2 class="title"><span class="path">数据模型</span></h2>' +
+      '<div class="note" style="margin:6px 0 16px">字段来源：Rust handler 的 <b>json!</b> 输出、CONTRACT.md 与前端 <b>game.ts</b> 类型。带 <span style="color:var(--err)">*</span> 为必填（后端通常总会返回）。</div>';
+    names.forEach(function (n) {
+      var s = schemas[n];
+      h += '<section class="box"><h3>' + esc(n) + ' <span class="note" style="font-weight:400">' + esc(s.description || "") + '</span></h3><div class="inner">' +
+        fieldsTable(s) + "</div>";
+      var ex = exampleOf(s);
+      if (ex !== undefined) h += '<pre class="ex">' + esc(pretty(ex)) + "</pre>";
+      h += "</section>";
+    });
+    h += "</div>";
+    $("main").innerHTML = h;
+    $("main").scrollTop = 0;
+  }
+
+  /* ---------------- 发送请求 ---------------- */
+  function buildRequest(rec) {
+    var url = rec.path;
+    var qs = [];
+    Array.prototype.forEach.call(document.querySelectorAll(".tinput"), function (inp) {
+      var name = inp.getAttribute("data-name"), kind = inp.getAttribute("data-in");
+      var v = inp.value;
+      if (kind === "path") url = url.replace("{" + name + "}", encodeURIComponent(v));
+      else if (kind === "query" && v !== "") qs.push(encodeURIComponent(name) + "=" + encodeURIComponent(v));
+      else if (kind === "header" && v !== "") qs.push("");
+    });
+    if (qs.length) url += "?" + qs.filter(Boolean).join("&");
+    var headers = { "Accept": "application/json" };
+    var ta = $("tbody");
+    var body;
+    if (rec.method !== "get" && rec.method !== "delete") {
+      if (ta && ta.value.trim() !== "") {
+        body = ta.value;
+        headers["Content-Type"] = "application/json";
+      }
+    }
+    if (state.token) headers["Authorization"] = "Bearer " + state.token;
+    return { url: url, method: rec.method.toUpperCase(), headers: headers, body: body };
+  }
+
+  function doSend(rec, requiresAuth) {
+    var req;
+    try { req = buildRequest(rec); } catch (e) { alert("构建请求失败：" + e.message); return; }
+    var btn = $("sendBtn"); btn.disabled = true; btn.textContent = "请求中…";
+    var box = $("resbox");
+    box.innerHTML = '<div class="note">正在请求 ' + esc(req.method) + " " + esc(req.url) + " …</div>";
+    var t0 = performance.now();
+    fetch(req.url, { method: req.method, headers: req.headers, body: req.body })
+      .then(function (res) {
+        return res.text().then(function (txt) { return { res: res, txt: txt }; });
+      })
+      .then(function (o) {
+        var ms = Math.round(performance.now() - t0);
+        var json = null, parseErr = null;
+        try { json = JSON.parse(o.txt); } catch (e) { parseErr = e.message; }
+        var ok = o.res.status >= 200 && o.res.status < 300 && (!json || json.code === 0 || json.code === undefined);
+        var h = '<div class="status"><span class="code ' + (ok ? "ok" : "bad") + '">HTTP ' + o.res.status + " " + esc(o.res.statusText || "") +
+          "</span>" + (json && typeof json.code === "number" ?
+            '<span class="chip ' + (json.code === 0 ? "" : "auth") + '">code ' + json.code + " · " + esc(json.message || "") + "</span>" : "") +
+          '<span class="meta">' + ms + " ms · " + (o.txt ? o.txt.length : 0) + " 字节</span>";
+        if (json && json.serverTime) h += '<span class="meta">serverTime ' + esc(json.serverTime) + "</span>";
+        h += "</div>";
+        if (parseErr && o.txt) h += '<div class="note" style="color:var(--warn)">响应不是 JSON（' + esc(parseErr) + "），以下为原文：</div>";
+        h += '<pre class="ex small">' + esc(json !== null ? pretty(json) : o.txt || "(空响应体)") + "</pre>";
+        box.innerHTML = h;
+      })
+      .catch(function (err) {
+        box.innerHTML = '<div class="status"><span class="code bad">请求失败</span></div><div class="note" style="color:var(--err)">' +
+          esc(err && err.message ? err.message : String(err)) + "</div>" +
+          '<div class="note">可能原因：跨域被拒、服务未启动、或 /docs 未与 API 同源。可先用 curl 验证。</div>';
+      })
+      .then(function () { btn.disabled = false; btn.textContent = "发送请求"; });
+  }
+
+  function copyCurl(rec, requiresAuth) {
+    var req;
+    try { req = buildRequest(rec); } catch (e) { alert(e.message); return; }
+    var q = function (s) { return String(s).replace(/'/g, "'\\''"); };
+    var parts = ["curl -X " + req.method + " '" + q(location.origin + req.url) + "'"];
+    Object.keys(req.headers).forEach(function (k) {
+      var v = req.headers[k];
+      parts.push("-H '" + q(k + ": " + v) + "'");
+    });
+    if (req.body) parts.push("--data-raw '" + q(req.body) + "'");
+    var cmd = parts.join(" \\\n  ");
+    var done = function () {
+      var hint = $("tryHint"); if (hint) { hint.textContent = "已复制 cURL 到剪贴板"; setTimeout(function () { hint.textContent = ""; }, 2000); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(cmd).then(done, function () { alert(cmd); });
+    } else {
+      alert(cmd);
+    }
+  }
+
+  /* ---------------- 启动 / 加载 ---------------- */
+  function fail(msg, detail) {
+    $("nav").innerHTML = '<div class="empty">规范未加载</div>';
+    $("main").innerHTML = '<div class="wrap"><div class="errbox"><h3>无法加载 OpenAPI 规范</h3>' +
+      '<div class="note">' + esc(msg) + "</div>" +
+      (detail ? '<pre class="ex small">' + esc(detail) + "</pre>" : "") +
+      '<div class="note" style="margin:10px 0 16px">' + "排查：① 确认 Rust 服务已启动且提供 <b>/api/openapi.json</b>；② 若直接打开本地文件，浏览器会因跨域/文件协议拒绝，请通过服务访问 <b>/docs</b>。</div>" +
+      '<button class="btn primary" id="retry">重试</button></div></div>';
+    $("retry").onclick = function () { load(); };
+  }
+
+  var specIndex = 0;
+  function load() {
+    $("nav").innerHTML = '<div class="empty">正在加载 /api/openapi.json …</div>';
+    $("main").innerHTML = '<div class="wrap"><div class="errbox"><h3>加载中…</h3><div class="note">正在拉取规范。</div></div></div>';
+    specIndex = 0;
+    tryNext();
+
+    function tryNext() {
+      if (specIndex >= SPEC_URLS.length) {
+        fail("已尝试所有候选地址：" + SPEC_URLS.join(" , "));
+        return;
+      }
+      var u = SPEC_URLS[specIndex++];
+      fetch(u, { cache: "no-store" })
+        .then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status + " " + u);
+          return r.json();
+        })
+        .then(function (spec) {
+          if (!spec || !spec.paths) throw new Error("响应不是有效的 OpenAPI 文档（缺少 paths）");
+          state.spec = spec;
+          $("reload").textContent = "重新加载规范";
+          buildNav();
+          var first = state.all[0];
+          if (first) showOp(first); else showSchemas();
+        })
+        .catch(function (e) { tryNext(); });
+    }
+  }
+
+  /* 事件绑定 */
+  $("token").value = state.token;
+  $("token").addEventListener("input", function () {
+    state.token = this.value.trim();
+    localStorage.setItem("ag_token", state.token);
+  });
+  $("tokenToggle").onclick = function () {
+    var t = $("token");
+    if (t.type === "password") { t.type = "text"; this.textContent = "隐藏"; }
+    else { t.type = "password"; this.textContent = "显示"; }
+  };
+  $("reload").onclick = function () { load(); };
+  var st = null;
+  $("search").addEventListener("input", function () {
+    state.filter = this.value;
+    clearTimeout(st);
+    st = setTimeout(applyFilter, 120);
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
