@@ -81,3 +81,11 @@ venv/
 
 # 打包/临时
 *.7z
+
+# ---------- 本地启动包装 / 运行时目录（不入库） ----------
+/start.bat
+/stop.bat
+/restart.bat
+/ai-player/
+/play/
+源码/release/runtime/
