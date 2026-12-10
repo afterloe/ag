@@ -135,12 +135,12 @@ async fn main() {
             let mut tick = tokio::time::interval(std::time::Duration::from_secs(300));
             tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
             loop {
+                tick.tick().await;
                 match expedition::respawn_due(&bg, 100).await {
                     Ok(n) if n > 0 => tracing::info!("schedule: respawned {n} kou(s)"),
                     Ok(_) => {}
                     Err(e) => tracing::warn!("schedule kou respawn failed: {e:?}"),
                 }
-                tick.tick().await;
             }
         });
     }
