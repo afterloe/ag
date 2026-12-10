@@ -310,9 +310,6 @@ async fn use_impl(
     let city_id = body.get("cityId").and_then(as_num).unwrap_or(0);
     let item_type = body.get("itemType").and_then(as_num).unwrap_or(0);
 
-    if count_of(state, player_id, item_type).await? <= 0 {
-        return Err(ApiError::new(error::PARAM_ERROR, "参数错误: 道具数量不足"));
-    }
     let Some(def) = state
         .cfg
         .items
@@ -330,47 +327,65 @@ async fn use_impl(
         ));
     }
 
-    let (message, extra): (String, Value) = if (8..=20).contains(&item_type) {
-        open_box(state, &city, item_type, body).await?
-    } else if item_type == POPULATION_TOKEN {
-        fill_population(state, &city).await?
-    } else if item_type == RANDOM_RELOCATE {
-        relocate(state, &city, true, body).await?
-    } else if item_type == ADVANCED_RELOCATE {
-        relocate(state, &city, false, body).await?
-    } else if item_type == BUILDER_BOOST {
-        builder_boost(state, player_id).await?
-    } else if item_type == COMPLETE_BUILDINGS {
-        complete_construction(state, &city).await?
-    } else if item_type == RACE_CHANGE {
-        race_change(state, player_id, body).await?
-    } else if matches!(
-        item_type,
-        SPEED_30 | SPEED_10_MIN | INSTANT_FINISH | SPEED_1_HOUR | SPEED_3_HOUR | SPEED_5_HOUR
-    ) {
-        accelerate(state, &city, item_type, body).await?
-    } else {
-        return Err(ApiError::new(
-            error::PARAM_ERROR,
-            "参数错误: 该道具请在军官/阵法界面使用",
-        ));
-    };
-
-    // 与 Java 一致：效果执行成功后扣 1 个；并发下扣失败视为数量不足。
-    let affected = sqlx::query(
+    // 对齐 Java `ItemService.use` 的 @Transactional：先原子扣 1 个（并发下即为数量校验），
+    // 效果失败则把道具加回去，保证「效果成功才真正消耗」。
+    let remaining: i64 = match sqlx::query_scalar::<_, i64>(
         "UPDATE player_item SET count = count - 1 \
-         WHERE player_id = $1 AND item_type = $2 AND count > 0",
+         WHERE player_id = $1 AND item_type = $2 AND count > 0 RETURNING count",
     )
     .bind(player_id)
     .bind(item_type as i16)
-    .execute(&state.pool)
+    .fetch_optional(&state.pool)
     .await?
-    .rows_affected();
-    if affected == 0 {
-        return Err(ApiError::new(error::PARAM_ERROR, "参数错误: 道具数量不足"));
-    }
+    {
+        Some(n) => n,
+        None => return Err(ApiError::new(error::PARAM_ERROR, "参数错误: 道具数量不足")),
+    };
 
-    let remaining = count_of(state, player_id, item_type).await?;
+    let effect: Result<(String, Value), ApiError> = async {
+        let out = if (8..=20).contains(&item_type) {
+            open_box(state, &city, item_type, body).await?
+        } else if item_type == POPULATION_TOKEN {
+            fill_population(state, &city).await?
+        } else if item_type == RANDOM_RELOCATE {
+            relocate(state, &city, true, body).await?
+        } else if item_type == ADVANCED_RELOCATE {
+            relocate(state, &city, false, body).await?
+        } else if item_type == BUILDER_BOOST {
+            builder_boost(state, player_id).await?
+        } else if item_type == COMPLETE_BUILDINGS {
+            complete_construction(state, &city).await?
+        } else if item_type == RACE_CHANGE {
+            race_change(state, player_id, body).await?
+        } else if matches!(
+            item_type,
+            SPEED_30 | SPEED_10_MIN | INSTANT_FINISH | SPEED_1_HOUR | SPEED_3_HOUR | SPEED_5_HOUR
+        ) {
+            accelerate(state, &city, item_type, body).await?
+        } else {
+            return Err(ApiError::new(
+                error::PARAM_ERROR,
+                "参数错误: 该道具请在军官/阵法界面使用",
+            ));
+        };
+        Ok(out)
+    }
+    .await;
+
+    let (message, extra) = match effect {
+        Ok(v) => v,
+        Err(e) => {
+            // 回滚扣减（Java 事务回滚的等价处理）
+            let _ = sqlx::query(
+                "UPDATE player_item SET count = count + 1 WHERE player_id = $1 AND item_type = $2",
+            )
+            .bind(player_id)
+            .bind(item_type as i16)
+            .execute(&state.pool)
+            .await;
+            return Err(e);
+        }
+    };
     let mut out = match extra {
         Value::Object(m) => m,
         _ => Map::new(),

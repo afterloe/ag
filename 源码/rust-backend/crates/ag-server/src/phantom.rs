@@ -1220,7 +1220,7 @@ const ITEM_POGE: i16 = 3; // 破格令
 
 /// 发经验 + 升级链（07 §5.1）：EXP(L)=100×L，溢出带入下一级；每级三维 +1（不超上限）；
 /// 升级固定奖励 + 随机领悟技能。与 Java 一致：领悟判定基于升级前技能快照，且升级奖励无幂等日志。
-async fn award_officer_exp(
+pub(crate) async fn award_officer_exp(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     player_id: i64,
     city_id: i64,

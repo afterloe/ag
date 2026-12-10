@@ -1,15 +1,16 @@
 //! 出征（第 6/11 章）：预览、创建（8 种类型）、到点结算、返程结算、中途撤回、指挥部视图。
 //!
 //! 类型：1 侦查 / 2 掠夺 / 3 征服 / 4 派遣 / 5 运输 / 6 采集 / 7 城市调动 / 8 城际资源补给。
-//! 战斗类型抵达即算即结（不模拟 Java 的 30 秒/回合实时观战），战报落库后进入返程；
-//! 征服无主野地成功后部队留驻（ARRIVED），可被后续运输/采集/召回操作。
+//! 战斗类型抵达后交给 `crate::live`：10 秒准备、每 30 秒推进一回合、玩家可实时指挥；
+//! 战斗结束由 [`settle_live_battle`] 结算战利品/归属/道具/经验并写战报，随后返程或留驻。
 
 use std::collections::{BTreeMap, HashMap};
 
 use chrono::{Duration, Utc};
+use rand::Rng;
 use serde_json::{json, Value};
 
-use ag_domain::{simulate_with_seed, BattleSnapshot, DefenseWeapon, Unit};
+use ag_domain::{BattleSnapshot, DefenseWeapon, Unit};
 
 use crate::error;
 use crate::error::ApiError;
@@ -29,6 +30,15 @@ const TYPE_COLLECT: i64 = 6;
 const TYPE_TRANSFER: i64 = 7;
 const TYPE_CITY_SUPPLY: i64 = 8;
 
+/// 军官道具 id（与 `officer.rs` / `phantom.rs` 顶部常量保持一致）。
+const ITEM_JIANGXING: i64 = 1; // 将星令
+const ITEM_BINGSHU: i64 = 2; // 兵书残卷
+const ITEM_POGE: i64 = 3; // 破格令
+const ITEM_WUDAO: i64 = 4; // 悟道卷
+const ITEM_YANWU: i64 = 5; // 演武卷
+const ITEM_ZHANGONG: i64 = 6; // 战功簿
+const ITEM_ZHENCHUAN: i64 = 7; // 真传卷
+
 const HQ_SLOTS: [i64; 10] = [1, 1, 2, 2, 3, 4, 5, 6, 7, 8];
 const HQ_UNIT_CAP: [i64; 10] = [
     2500, 4500, 7500, 12000, 18000, 25000, 35000, 55000, 80000, 120000,
@@ -44,6 +54,10 @@ const KOU_LOOT: [i64; 10] = [
 /// 寇掠夺 = 征服口径 ×30%，8 级及以上恒 300 万
 const KOU_RAID_RATIO: f64 = 0.30;
 const KOU_RAID_CAP: i64 = 3_000_000;
+/// 寇征服黄金单资源上限（13 §10；黄金不走 [`KOU_LOOT`] 表，对齐 Java `KOU_GOLD`）。
+const KOU_GOLD: [i64; 10] = [
+    73_400, 161_300, 273_900, 411_600, 574_400, 762_400, 992_800, 1_312_300, 1_742_900, 2_307_000,
+];
 
 const RES_KEYS: [&str; 5] = ["food", "stone", "oil", "rare", "gold"];
 const TERRAIN: [&str; 9] = [
@@ -79,28 +93,28 @@ pub struct TileInfo {
 }
 
 #[derive(Debug, Clone)]
-struct Exp {
-    id: i64,
-    city_id: i64,
-    kind: i64,
-    from_tile_id: i64,
-    to_tile_id: i64,
-    status: String,
-    snapshot: Value,
-    carrying: Value,
-    seed: i64,
+pub struct Exp {
+    pub id: i64,
+    pub city_id: i64,
+    pub kind: i64,
+    pub from_tile_id: i64,
+    pub to_tile_id: i64,
+    pub status: String,
+    pub snapshot: Value,
+    pub carrying: Value,
+    pub seed: i64,
 }
 
 #[derive(Debug, Clone)]
-struct Kou {
-    level: i64,
-    coastal: bool,
-    broken: bool,
-    wall_state: f64,
-    troops: Value,
-    officer: Value,
-    formation_id: i64,
-    defense: Value,
+pub struct Kou {
+    pub level: i64,
+    pub coastal: bool,
+    pub broken: bool,
+    pub wall_state: f64,
+    pub troops: Value,
+    pub officer: Value,
+    pub formation_id: i64,
+    pub defense: Value,
 }
 
 pub fn terrain_name(t: i64) -> &'static str {
@@ -1421,7 +1435,13 @@ async fn do_collect(state: &Ctx, e: &Exp) -> Result<(), ApiError> {
 // ---------------------------------------------------------------- 战斗结算
 
 async fn do_combat(state: &Ctx, e: &Exp, tile: &TileInfo) -> Result<(), ApiError> {
-    let kou = kou_at(state, tile.id).await?;
+    // 寇记录只对 status=4 的据点有效（对齐 Java `tile.status == 4 ? findByTile : null`），
+    // 避免残留在野地上的旧 kou 行污染普通战斗的守军与征服判定。
+    let kou = if tile.status == 4 {
+        kou_at(state, tile.id).await?
+    } else {
+        None
+    };
     let is_conquer = e.kind == TYPE_CONQUER;
     let conquest = is_conquer && (kou.is_some() || tile.status == 2);
 
@@ -1452,60 +1472,327 @@ async fn do_combat(state: &Ctx, e: &Exp, tile: &TileInfo) -> Result<(), ApiError
     } else {
         Utc::now().timestamp_nanos_opt().unwrap_or(0)
     };
-    let report = simulate_with_seed(&snap, seed);
-    let attacker_won = report.winner == "ATTACKER";
-    let total_rounds = report.total_rounds;
 
-    // 幸存编成
-    let base_units = snapshot_units(&e.snapshot);
-    let mut survived = BTreeMap::new();
-    for (troop, count) in &base_units {
-        let loss = report
+    // 出发城市：进攻方 playerId（道具/经验归属）与城市缺失时兜底结束出征。
+    let Some(owner) = db::find_city(&state.pool, e.city_id).await? else {
+        return finish(&state.pool, e.id).await;
+    };
+    // 侦查情报在开战时冻结，战斗结束随战报落库（对齐 Java `buildScoutIntel`）。
+    let intel = if e.kind == TYPE_RECON {
+        Some(build_scout_intel(state, tile, &snap, target_city.as_ref()).await?)
+    } else {
+        None
+    };
+    let base_payload = live_base_payload(state, e, tile, &snap);
+    let report_id: i64 = sqlx::query_scalar(
+        "INSERT INTO battle_report(city_id, type, seed, payload, created_at) \
+         VALUES($1, $2, $3, $4::jsonb, now()) RETURNING id",
+    )
+    .bind(e.city_id)
+    .bind(e.kind as i16)
+    .bind(seed)
+    .bind(base_payload.to_string())
+    .fetch_one(&state.pool)
+    .await?;
+
+    sqlx::query("UPDATE expedition SET status = 'FIGHTING' WHERE id = $1")
+        .bind(e.id)
+        .execute(&state.pool)
+        .await?;
+
+    let lb = crate::live::LiveBattle {
+        expedition: e.clone(),
+        tile: tile.clone(),
+        kou,
+        snapshot: snap,
+        seed,
+        report_id,
+        city_id: e.city_id,
+        player_id: owner.player_id,
+        base_payload,
+        intel,
+        engine: ag_domain::BattleEngine::new(),
+        pending: HashMap::new(),
+        ready_at: 0,
+        next_round_at: 0,
+        phase: "QUEUED".to_string(),
+        queue_position: 0,
+    };
+    crate::live::enqueue(state, lb).await
+}
+
+/// 实时战斗开局战报基础字段（对齐 Java `liveBasePayload`）：
+/// 回合/存活/live 由 `crate::live::write_report` 持续覆盖。
+fn live_base_payload(state: &Ctx, e: &Exp, tile: &TileInfo, snap: &BattleSnapshot) -> Value {
+    let attacker: Vec<Value> = snap
+        .attacker
+        .units
+        .iter()
+        .map(|u| {
+            let tt = u.troop_type as i64;
+            json!({
+                "type": tt,
+                "name": troop_name(state, tt),
+                "count": u.count,
+                "loss": 0,
+                "survived": u.count,
+            })
+        })
+        .collect();
+    let defender: Vec<Value> = snap
+        .defender
+        .units
+        .iter()
+        .map(|u| {
+            let tt = u.troop_type as i64;
+            json!({
+                "type": tt,
+                "name": troop_name(state, tt),
+                "count": u.count,
+                "loss": 0,
+            })
+        })
+        .collect();
+    json!({
+        "expeditionId": e.id,
+        "actionType": e.kind,
+        "tileId": tile.id,
+        "tileX": tile.x,
+        "tileY": tile.y,
+        "tileLevel": tile.level,
+        "defenderName": &snap.defender.name,
+        "winner": null,
+        "totalRounds": 0,
+        "rounds": [],
+        "loot": {},
+        "drops": {},
+        "attacker": attacker,
+        "defender": defender,
+    })
+}
+
+/// 侦查情报快照（逐字段对齐 Java `buildScoutIntel`）。
+async fn build_scout_intel(
+    state: &Ctx,
+    tile: &TileInfo,
+    snap: &BattleSnapshot,
+    target_city: Option<&db::CityRow>,
+) -> Result<Value, ApiError> {
+    let mut m = serde_json::Map::new();
+    m.insert("tileX".to_string(), json!(tile.x));
+    m.insert("tileY".to_string(), json!(tile.y));
+    m.insert("tileLevel".to_string(), json!(tile.level));
+    m.insert("terrain".to_string(), json!(tile.terrain));
+    m.insert("terrainName".to_string(), json!(terrain_name(tile.terrain)));
+
+    let owner_city: Option<db::CityRow> = match target_city {
+        Some(c) => Some(c.clone()),
+        None => match tile.owner_city_id {
+            Some(id) => db::find_city(&state.pool, id).await?,
+            None => None,
+        },
+    };
+    let player_name: Option<String> = match &owner_city {
+        Some(c) => {
+            // 对齐 Java `findMapCities().playerName`：优先显示昵称，其次玩家名。
+            sqlx::query_scalar(
+                "SELECT CASE WHEN nickname IS NOT NULL AND nickname <> '' THEN nickname ELSE name END \
+                 FROM player WHERE id = $1",
+            )
+            .bind(c.player_id)
+            .fetch_optional(&state.pool)
+            .await?
+        }
+        None => None,
+    };
+
+    let (target_kind, target_kind_label) = if target_city.is_some() {
+        ("city", "玩家城市")
+    } else if tile.status == 4 {
+        ("kou", "寇据点")
+    } else if tile.owner_city_id.is_some() {
+        ("ownedWildland", "有主野地")
+    } else {
+        ("wildland", "无主野地")
+    };
+    m.insert("targetKind".to_string(), json!(target_kind));
+    m.insert("targetKindLabel".to_string(), json!(target_kind_label));
+
+    if let Some(city) = &owner_city {
+        m.insert(
+            "city".to_string(),
+            json!({
+                "cityId": city.id,
+                "cityName": &city.name,
+                "playerId": city.player_id,
+                "playerName": player_name,
+                "townhallLevel": city.townhall_level,
+            }),
+        );
+        if let Some(tc) = target_city {
+            m.insert(
+                "cityResources".to_string(),
+                json!({
+                    "food": tc.food,
+                    "stone": tc.stone,
+                    "oil": tc.oil,
+                    "rare": tc.rare,
+                    "gold": tc.gold,
+                }),
+            );
+            m.insert("population".to_string(), json!(tc.population));
+        }
+    }
+
+    let units: Vec<Value> = snap
+        .defender
+        .units
+        .iter()
+        .filter(|u| troop_known(state, u.troop_type as i64))
+        .map(|u| {
+            let tt = u.troop_type as i64;
+            json!({ "troopType": tt, "name": troop_name(state, tt), "count": u.count })
+        })
+        .collect();
+    m.insert("units".to_string(), Value::Array(units));
+
+    let officer = match &snap.defender.officer {
+        Some(o) => {
+            let mut om = json!(o);
+            if om.get("skills").map(Value::is_null).unwrap_or(true) {
+                om["skills"] = json!([]);
+            }
+            om
+        }
+        None => Value::Null,
+    };
+    m.insert("officer".to_string(), officer);
+
+    // 容错：历史脏数据可能带越界阵法 id，找不到按普通阵处理（与引擎一致）。
+    let formation_name = state
+        .cfg
+        .formations
+        .iter()
+        .find(|f| f["id"].as_i64() == Some(snap.defender.formation_id as i64))
+        .and_then(|f| f["name"].as_str())
+        .unwrap_or("普通");
+    m.insert(
+        "formation".to_string(),
+        json!({
+            "id": snap.defender.formation_id,
+            "name": formation_name,
+            "level": snap.defender.formation_level,
+        }),
+    );
+    m.insert(
+        "techs".to_string(),
+        json!(snap.defender.techs.clone().unwrap_or_default()),
+    );
+
+    if snap.defender.wall_hp > 0 {
+        m.insert(
+            "wall".to_string(),
+            json!({ "hp": snap.defender.wall_hp, "armor": snap.defender.wall_armor }),
+        );
+    }
+    let defense: Vec<Value> = snap
+        .defender
+        .defense
+        .clone()
+        .unwrap_or_default()
+        .iter()
+        .map(|d| {
+            json!({
+                "name": d.name,
+                "count": d.count,
+                "atk": d.atk,
+                "armor": d.armor,
+                "hp": d.hp,
+                "range": d.range,
+            })
+        })
+        .collect();
+    m.insert("defense".to_string(), Value::Array(defense));
+    m.insert(
+        "defenderTechNote".to_string(),
+        json!("城防/城墙在侦查战中不参战；已获取到的字段来自守军快照"),
+    );
+    Ok(Value::Object(m))
+}
+
+/// 实时战斗结束结算（逐项对齐 Java `ExpeditionSettleService.settleLiveBattle`）。
+///
+/// 由 `crate::live::finish` 调用；本函数只读 `lb.engine` 的最终结果，不修改内存态。
+pub async fn settle_live_battle(
+    state: &Ctx,
+    lb: &crate::live::LiveBattle,
+    r: &ag_domain::BattleReport,
+) -> Result<(), ApiError> {
+    let e = &lb.expedition;
+    let tile = &lb.tile;
+    let snap = &lb.snapshot;
+    let kou_at_target = lb.kou.as_ref();
+    let is_raid = e.kind == TYPE_RAID;
+    let is_conquer = e.kind == TYPE_CONQUER;
+    let win = r.winner == "ATTACKER";
+
+    // 幸存编成（按快照编成逐兵种扣损，同兵种合并）
+    let mut survived: BTreeMap<i64, i64> = BTreeMap::new();
+    for u in &snap.attacker.units {
+        let tt = u.troop_type as i64;
+        let loss = r
             .attacker_loss_by_type
-            .get(&(*troop as i32))
+            .get(&u.troop_type)
             .copied()
             .unwrap_or(0);
-        let left = (*count - loss).max(0);
+        let left = (u.count - loss).max(0);
         if left > 0 {
-            survived.insert(*troop, left);
+            *survived.entry(tt).or_insert(0) += left;
         }
     }
 
-    // 战利品与归属
+    // 战利品：掠夺（寇表/野地公式）、征服寇据点（寇表 + 断城）
     let mut loot: BTreeMap<String, i64> = BTreeMap::new();
-    let mut city_conquest = false;
-    if attacker_won {
-        match e.kind {
-            TYPE_RAID => {
-                if let Some(k) = &kou {
-                    loot = kou_raid(state, k, &survived);
-                } else {
-                    loot = wildland_loot(state, tile.level, &survived, 6);
-                }
-            }
-            TYPE_CONQUER => {
-                if let Some(k) = &kou {
-                    loot = kou_conquer(state, k, &survived);
-                    sqlx::query(
-                        "UPDATE kou SET broken = TRUE, broken_since = now(), wall_state = 0.3 WHERE tile_id = $1",
-                    )
-                    .bind(tile.id)
-                    .execute(&state.pool)
-                    .await?;
-                } else if let Some(tc) = &target_city {
-                    city_conquest = true;
-                    loot = city_loot(state, tc, &survived);
-                    punish_city(state, tc, &loot).await?;
-                } else {
-                    loot = wildland_loot(state, tile.level, &survived, 5);
-                }
-            }
-            _ => {}
+    if win && is_raid {
+        loot = match kou_at_target {
+            Some(k) => kou_raid(state, k, &survived),
+            None => wildland_loot(state, tile.terrain, tile.level, &survived),
+        };
+    }
+    if win && is_conquer {
+        if let Some(k) = kou_at_target {
+            loot = kou_conquer(state, k, &survived);
+            sqlx::query(
+                "UPDATE kou SET broken = TRUE, broken_since = now(), wall_state = 0.3 WHERE tile_id = $1",
+            )
+            .bind(tile.id)
+            .execute(&state.pool)
+            .await?;
         }
     }
 
-    // 无主野地征服 → 归为己方已占领野地
-    if attacker_won && is_conquer && kou.is_none() && !city_conquest {
+    // 被攻击城市（PVP / 城战）
+    let target_city: Option<db::CityRow> = if tile.status == 2 {
+        let id: Option<i64> = sqlx::query_scalar("SELECT id FROM city WHERE tile_id = $1")
+            .bind(tile.id)
+            .fetch_optional(&state.pool)
+            .await?;
+        match id {
+            Some(id) => db::find_city(&state.pool, id).await?,
+            None => None,
+        }
+    } else {
+        None
+    };
+    let city_conquest = win && is_conquer && kou_at_target.is_none() && target_city.is_some();
+    if city_conquest {
+        let tc = target_city.as_ref().expect("city_conquest 已保证存在");
+        loot = city_loot(state, tc, &survived);
+        // punish_city = Java 的 updateResources + downgradeHighestBuilding + updatePops(0,0,0)。
+        punish_city(state, tc, &loot).await?;
+    }
+    // 无主野地征服 → 归己方已占领野地（PVP 城市征服不占城）
+    if win && is_conquer && kou_at_target.is_none() && !city_conquest {
         sqlx::query(
             "UPDATE tile SET status = 3, owner_city_id = $2, captured_at = now() WHERE id = $1",
         )
@@ -1514,21 +1801,21 @@ async fn do_combat(state: &Ctx, e: &Exp, tile: &TileInfo) -> Result<(), ApiError
         .execute(&state.pool)
         .await?;
     }
-
-    // PVP：守方城市部队按战损扣除
+    // PVP：守方城市部队按战损扣除，清零行删除
     if let Some(tc) = &target_city {
-        for (troop, lost) in &report.defender_loss_by_type {
-            if *lost > 0 {
-                sqlx::query(
-                    "UPDATE city_unit SET unit_count = GREATEST(0, unit_count - $3) \
-                     WHERE city_id = $1 AND unit_type = $2",
-                )
-                .bind(tc.id)
-                .bind(*troop as i16)
-                .bind(*lost as i32)
-                .execute(&state.pool)
-                .await?;
+        for (troop, lost) in &r.defender_loss_by_type {
+            if *lost <= 0 || !troop_known(state, *troop as i64) {
+                continue;
             }
+            sqlx::query(
+                "UPDATE city_unit SET unit_count = GREATEST(0, unit_count - $3) \
+                 WHERE city_id = $1 AND unit_type = $2",
+            )
+            .bind(tc.id)
+            .bind(*troop as i16)
+            .bind(*lost as i32)
+            .execute(&state.pool)
+            .await?;
         }
         sqlx::query("DELETE FROM city_unit WHERE city_id = $1 AND unit_count <= 0")
             .bind(tc.id)
@@ -1536,32 +1823,169 @@ async fn do_combat(state: &Ctx, e: &Exp, tile: &TileInfo) -> Result<(), ApiError
             .await?;
     }
 
+    // 军官道具掉落（胜方掠夺/征服）：5%/10%，寇等级≥5 再 5% 真传卷
+    let owner = db::find_city(&state.pool, e.city_id).await?;
+    let mut drops: BTreeMap<String, i64> = BTreeMap::new();
+    if win && (is_raid || is_conquer) {
+        if let Some(owner) = &owner {
+            let kou_level = kou_at_target.map(|k| k.level).unwrap_or(0);
+            let mut to_grant: Vec<i64> = Vec::new();
+            for (item, pct) in [
+                (ITEM_JIANGXING, 5u32),
+                (ITEM_BINGSHU, 5),
+                (ITEM_POGE, 5),
+                (ITEM_WUDAO, 5),
+                (ITEM_YANWU, 5),
+                (ITEM_ZHANGONG, 10),
+            ] {
+                if rand::random::<u32>() % 100 < pct {
+                    to_grant.push(item);
+                }
+            }
+            if kou_level >= 5 && rand::random::<u32>() % 100 < 5 {
+                to_grant.push(ITEM_ZHENCHUAN);
+            }
+            for item in to_grant {
+                grant_item(state, owner.player_id, item).await?;
+                *drops.entry(item_name(state, item)).or_insert(0) += 1;
+            }
+        }
+    }
+
+    // 医院战损：进攻方归出发城，防守方归目标城/野地归属城
+    let defender_city: Option<db::CityRow> = if tile.status == 2 {
+        target_city.clone()
+    } else if let Some(oid) = tile.owner_city_id {
+        db::find_city(&state.pool, oid).await?
+    } else {
+        None
+    };
+    let at = Utc::now();
+    let attacker_losses: Vec<(i64, i64)> = r
+        .attacker_loss_by_type
+        .iter()
+        .map(|(t, c)| (*t as i64, *c))
+        .collect();
+    crate::hospital::record_losses(state, e.city_id, &attacker_losses, at).await?;
+    if let Some(dc) = &defender_city {
+        let defender_losses: Vec<(i64, i64)> = r
+            .defender_loss_by_type
+            .iter()
+            .map(|(t, c)| (*t as i64, *c))
+            .collect();
+        crate::hospital::record_losses(state, dc.id, &defender_losses, at).await?;
+    }
+
+    // 带队军官经验：胜 100+目标等级×20，败 20；侦查/运输不发
+    let mut officer_exp_gain = 0i64;
+    if (is_raid || is_conquer) && snap.attacker_officer_id.is_some() {
+        if let Some(owner) = &owner {
+            let oid = snap.attacker_officer_id.expect("已判空");
+            // 对齐 Java awardOfficerExp：军官不存在时不发经验、战报记 0。
+            let exists: Option<i64> = sqlx::query_scalar("SELECT id FROM officer WHERE id = $1")
+                .bind(oid)
+                .fetch_optional(&state.pool)
+                .await?;
+            if exists.is_some() {
+                let target_level = kou_at_target.map(|k| k.level).unwrap_or(tile.level.max(1));
+                let exp = if win {
+                    100 + target_level.max(1) * 20
+                } else {
+                    20
+                };
+                let mut tx = state.pool.begin().await?;
+                crate::phantom::award_officer_exp(&mut tx, owner.player_id, e.city_id, oid, exp)
+                    .await?;
+                tx.commit().await?;
+                officer_exp_gain = exp;
+            }
+        }
+    }
+
+    // 战报 payload（对齐 Java buildPayload + officerExpGain + intel + live + punishment）
+    let attacker_units: Vec<Value> = snap
+        .attacker
+        .units
+        .iter()
+        .map(|u| {
+            let tt = u.troop_type as i64;
+            json!({
+                "type": tt,
+                "name": troop_name(state, tt),
+                "count": u.count,
+                "loss": r.attacker_loss_by_type.get(&u.troop_type).copied().unwrap_or(0),
+                "survived": survived.get(&tt).copied().unwrap_or(0),
+            })
+        })
+        .collect();
+    let defender_units: Vec<Value> = snap
+        .defender
+        .units
+        .iter()
+        .map(|u| {
+            let tt = u.troop_type as i64;
+            json!({
+                "type": tt,
+                "name": troop_name(state, tt),
+                "count": u.count,
+                "loss": r.defender_loss_by_type.get(&u.troop_type).copied().unwrap_or(0),
+            })
+        })
+        .collect();
     let mut payload = json!({
-        "winner": report.winner,
-        "input": serde_json::to_value(&snap).unwrap_or(Value::Null),
-        "report": report,
-        "loot": res_json(&loot),
-        "live": {
-            "status": "FINISHED",
-            "phase": "FINISHED",
-            "prepSeconds": 0,
-            "roundSeconds": 0,
-            "round": total_rounds,
-            "maxRounds": snap.max_rounds,
-            "winner": report.winner,
-            "readyAt": 0,
-            "nextRoundAt": 0,
-            "queuePosition": 0,
-        },
-        "viewerSide": "ATTACKER",
+        "expeditionId": e.id,
+        "actionType": e.kind,
+        "tileId": tile.id,
+        "tileX": tile.x,
+        "tileY": tile.y,
+        "tileLevel": tile.level,
+        "winner": &r.winner,
+        "totalRounds": r.total_rounds,
+        "defenderName": &snap.defender.name,
+        "battlefield": &r.battlefield,
+        "panels": &r.panels,
+        "rounds": &r.rounds,
+        "lossReport": &r.loss_report,
+        "attacker": attacker_units,
+        "defender": defender_units,
+        "loot": &loot,
+        "drops": &drops,
+        "officerExpGain": officer_exp_gain,
+    });
+
+    let live = json!({
+        "status": "FINISHED",
+        "phase": "FINISHED",
+        "prepSeconds": crate::live::PREP_SECONDS,
+        "roundSeconds": crate::live::ROUND_SECONDS,
+        "round": r.total_rounds,
+        "maxRounds": snap.max_rounds,
+        "winner": &r.winner,
+        "readyAt": 0,
+        "nextRoundAt": 0,
+        "queuePosition": 0,
     });
     if e.kind == TYPE_RECON {
-        let available = !survived.is_empty();
-        payload["intel"] = json!({
-            "available": available,
-            "result": if !available { "情报未回传" } else if attacker_won { "侦查成功" } else { "情报已回传" },
-        });
+        let mut intel = lb.intel.clone().unwrap_or_else(|| json!({}));
+        if let Some(obj) = intel.as_object_mut() {
+            let available = !survived.is_empty();
+            obj.insert("available".to_string(), json!(available));
+            if !available {
+                obj.insert(
+                    "reason".to_string(),
+                    json!("进攻方全灭，情报未回传"),
+                );
+            } else {
+                obj.insert(
+                    "result".to_string(),
+                    json!(if win { "侦查成功" } else { "情报已回传" }),
+                );
+            }
+        }
+        payload["intel"] = intel;
     }
+    payload["live"] = live;
+    payload["viewerSide"] = json!("ATTACKER");
     if city_conquest {
         payload["punishment"] = json!({
             "cityKept": true,
@@ -1570,47 +1994,94 @@ async fn do_combat(state: &Ctx, e: &Exp, tile: &TileInfo) -> Result<(), ApiError
         });
     }
 
-    let report_id: i64 = sqlx::query_scalar(
-        "INSERT INTO battle_report(city_id, type, seed, payload, created_at) \
-         VALUES($1, $2, $3, $4::jsonb, now()) RETURNING id",
-    )
-    .bind(e.city_id)
-    .bind(e.kind as i16)
-    .bind(seed)
-    .bind(payload.to_string())
-    .fetch_one(&state.pool)
-    .await?;
-    let _ = state.ws_tx.send(json!({ "id": report_id, "type": e.kind }).to_string());
+    sqlx::query("UPDATE battle_report SET payload = $2::jsonb WHERE id = $1")
+        .bind(lb.report_id)
+        .bind(payload.to_string())
+        .execute(&state.pool)
+        .await?;
 
-    // 防守方战报镜像
-    if let Some(tc) = &target_city {
-        if tc.id != e.city_id {
+    // 防守方镜像战报（仅当被攻击城不是出发城）
+    if let Some(dc) = &defender_city {
+        if dc.id != e.city_id {
             let mut mirror = payload.clone();
             mirror["viewerSide"] = json!("DEFENDER");
-            let mirror_id = sqlx::query_scalar::<_, i64>(
+            mirror["mirrorOf"] = json!(lb.report_id);
+            let inserted: Result<Option<i64>, sqlx::Error> = sqlx::query_scalar(
                 "INSERT INTO battle_report(city_id, type, seed, payload, created_at) \
                  VALUES($1, $2, $3, $4::jsonb, now()) RETURNING id",
             )
-            .bind(tc.id)
+            .bind(dc.id)
             .bind(e.kind as i16)
-            .bind(seed)
+            .bind(e.seed)
             .bind(mirror.to_string())
-            .fetch_one(&state.pool)
+            .fetch_optional(&state.pool)
             .await;
-            if let Ok(mid) = mirror_id {
-                let _ = state.ws_tx.send(json!({ "id": mid, "type": e.kind }).to_string());
+            match inserted {
+                Ok(Some(mid)) => {
+                    let _ = state.ws_tx.send(json!({ "id": mid, "type": e.kind }).to_string());
+                }
+                Ok(None) => {}
+                Err(err) => tracing::error!(
+                    "防守方战报复制失败 reportId={} defenderCityId={}: {err}",
+                    lb.report_id,
+                    dc.id
+                ),
             }
         }
     }
 
-    let carrying = json!({ "survived": units_to_json(&survived), "loot": res_json(&loot) });
+    // 与 Java `writeCarrying` 一致：只写实际掠夺到的资源键，不做五资源补零。
+    let carrying = json!({ "survived": units_to_json(&survived), "loot": &loot });
     write_carrying(&state.pool, e.id, &carrying).await?;
 
-    if attacker_won && is_conquer && kou.is_none() && !city_conquest {
+    if win && is_conquer && kou_at_target.is_none() && !city_conquest {
         mark_arrived(&state.pool, e.id).await
     } else {
         return_home(state, e, &survived).await
     }
+}
+
+fn troop_known(state: &Ctx, troop_type: i64) -> bool {
+    state
+        .cfg
+        .troops
+        .iter()
+        .any(|t| t["id"].as_i64() == Some(troop_type))
+}
+
+fn troop_name(state: &Ctx, troop_type: i64) -> String {
+    state
+        .cfg
+        .troops
+        .iter()
+        .find(|t| t["id"].as_i64() == Some(troop_type))
+        .and_then(|t| t["name"].as_str())
+        .unwrap_or("")
+        .to_string()
+}
+
+fn item_name(state: &Ctx, item_id: i64) -> String {
+    state
+        .cfg
+        .items
+        .iter()
+        .find(|v| v["id"].as_i64() == Some(item_id))
+        .and_then(|v| v["name"].as_str())
+        .unwrap_or("")
+        .to_string()
+}
+
+/// 道具入库（`player_item` upsert，与 `phantom::grant_item_tx` 同语义）。
+async fn grant_item(state: &Ctx, player_id: i64, item_type: i64) -> Result<(), ApiError> {
+    sqlx::query(
+        "INSERT INTO player_item(player_id, item_type, count) VALUES($1, $2, 1) \
+         ON CONFLICT (player_id, item_type) DO UPDATE SET count = player_item.count + 1",
+    )
+    .bind(player_id)
+    .bind(item_type as i16)
+    .execute(&state.pool)
+    .await?;
+    Ok(())
 }
 
 fn kou_idx(level: i64) -> usize {
@@ -1635,11 +2106,14 @@ fn kou_raid(state: &Ctx, kou: &Kou, survived: &BTreeMap<i64, i64>) -> BTreeMap<S
 fn kou_conquer(state: &Ctx, kou: &Kou, survived: &BTreeMap<i64, i64>) -> BTreeMap<String, i64> {
     let idx = kou_idx(kou.level);
     let cap = load_of(state, survived) / 5;
-    let base = KOU_LOOT[idx] * if kou.coastal { 2 } else { 1 };
-    let per = base.min(cap);
+    let mult = if kou.coastal { 2 } else { 1 };
+    let base = KOU_LOOT[idx] * mult;
+    let gold_base = KOU_GOLD[idx] * mult;
     let mut out = BTreeMap::new();
-    if per > 0 {
-        for key in RES_KEYS {
+    for key in RES_KEYS {
+        let b = if key == "gold" { gold_base } else { base };
+        let per = b.min(cap);
+        if per > 0 {
             out.insert(key.to_string(), per);
         }
     }
@@ -1648,19 +2122,42 @@ fn kou_conquer(state: &Ctx, kou: &Kou, survived: &BTreeMap<i64, i64>) -> BTreeMa
 
 fn wildland_loot(
     state: &Ctx,
+    terrain: i64,
     level: i64,
     survived: &BTreeMap<i64, i64>,
-    divisor: i64,
 ) -> BTreeMap<String, i64> {
-    let cap = load_of(state, survived) / divisor.max(1);
-    let base = [
-        2_000i64, 6_000, 15_000, 40_000, 90_000, 180_000, 400_000, 800_000, 1_500_000, 3_000_000,
-    ][kou_idx(level)];
-    let per = base.min(cap);
+    // 对齐 Java `rollLoot(terrain, level, survived)`：按地形选资源种类、难度区间 [lo, hi)
+    // 与 0.7~1.3 随机浮动，总上限 = 幸存部队总负重（返程不再扣油）。
+    let kinds: Vec<&str> = match terrain {
+        1 | 4 => vec!["food"],
+        2 => vec!["stone"],
+        5 => vec!["rare"],
+        6 => vec!["oil"],
+        3 => vec!["food", "stone", "oil", "rare"],
+        7 => vec!["rare", "stone"],
+        8 => vec!["rare", "oil"],
+        _ => Vec::new(),
+    };
+    let hi = (50_000i64).min(
+        ((1000.0 * (level.max(1) as f64).powf(1.7) / 100.0).round() as i64) * 100,
+    );
+    let lo = hi / 10;
+    let cap = load_of(state, survived);
     let mut out = BTreeMap::new();
-    if per > 0 {
-        for key in ["food", "stone", "oil", "rare"] {
-            out.insert(key.to_string(), per);
+    if kinds.is_empty() {
+        return out;
+    }
+    let mut rng = rand::thread_rng();
+    let mut total = 0i64;
+    for k in kinds {
+        let b = lo + ((hi - lo) as f64 * rng.gen::<f64>()) as i64;
+        let mut amount = (b as f64 * (0.7 + rng.gen::<f64>() * 0.6)).floor() as i64;
+        if total + amount > cap {
+            amount = (cap - total).max(0);
+        }
+        if amount > 0 {
+            out.insert(k.to_string(), amount);
+            total += amount;
         }
     }
     out

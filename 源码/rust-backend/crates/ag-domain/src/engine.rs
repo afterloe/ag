@@ -8,6 +8,7 @@ use crate::config::{self, FormationDef};
 use crate::model::*;
 use crate::rng::JavaRandom;
 use crate::util::{fmt_num, java_double_to_string, java_round, round2};
+use serde_json::{Map, Value};
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, HashMap};
 
@@ -519,6 +520,100 @@ impl BattleEngine {
 
     pub fn max_rounds(&self) -> i32 {
         self.snap.max_rounds
+    }
+
+    // -------------------------------------------------------------- live state
+
+    /// Java `state()`: live spectator snapshot.
+    ///
+    /// Keys are inserted in the exact `LinkedHashMap` order used by Java. With
+    /// `serde_json`'s `preserve_order` feature the produced [`Value`] keeps that
+    /// order (`Map` is backed by `IndexMap`).
+    pub fn state(&self) -> Value {
+        let mut m = Map::new();
+        // Java uses `roundNo`, which this port stores in `round_no`
+        // (`current_round` mirrors it after the first `step`, but is 1 before).
+        let round_no = self.round_no;
+        m.insert("round".to_string(), Value::from(round_no));
+        m.insert("maxRounds".to_string(), Value::from(self.snap.max_rounds));
+        m.insert("finished".to_string(), Value::from(self.finished));
+        m.insert(
+            "winner".to_string(),
+            serde_json::to_value(&self.finished_winner).unwrap_or(Value::Null),
+        );
+        m.insert(
+            "battlefield".to_string(),
+            serde_json::to_value(self.battlefield_info()).unwrap_or(Value::Null),
+        );
+        m.insert("units".to_string(), self.live_units());
+
+        let mut w = Map::new();
+        if let Some(idx) = self.wall {
+            if let Some(wall) = self.units.get(idx) {
+                w.insert("name".to_string(), Value::from(wall.label.clone()));
+                w.insert("label".to_string(), Value::from(wall.label.clone()));
+                w.insert(
+                    "hp".to_string(),
+                    Value::from(java_round(wall.hp.max(0.0))),
+                );
+                w.insert("startHp".to_string(), Value::from(java_round(wall.start_hp)));
+                w.insert(
+                    "infinite".to_string(),
+                    Value::from(wall.start_hp >= INFINITE_HP),
+                );
+                w.insert("armor".to_string(), Value::from(round2(wall.armor)));
+                w.insert("count".to_string(), Value::from(wall.count));
+            }
+        }
+        m.insert("wall".to_string(), Value::Object(w));
+
+        m.insert(
+            "rounds".to_string(),
+            serde_json::to_value(&self.round_log).unwrap_or(Value::Null),
+        );
+        m.insert(
+            "panels".to_string(),
+            serde_json::to_value(self.panels()).unwrap_or(Value::Null),
+        );
+        m.insert(
+            "heatStacks".to_string(),
+            Value::from((round_no - (HEAT_FROM_ROUND - 1)).max(0)),
+        );
+        m.insert(
+            "heatActive".to_string(),
+            Value::from(round_no >= HEAT_FROM_ROUND),
+        );
+        Value::Object(m)
+    }
+
+    /// Java `liveUnits()`: one entry per non-wall unit, in unit order.
+    ///
+    /// Field order matches Java's `LinkedHashMap`; numeric stats use the
+    /// engine's Java-compatible `round2` (`Math.round(v * 100) / 100.0`).
+    pub fn live_units(&self) -> Value {
+        let mut out: Vec<Value> = Vec::new();
+        for (idx, u) in self.units.iter().enumerate() {
+            if Some(idx) == self.wall {
+                continue;
+            }
+            let mut m = Map::new();
+            m.insert("side".to_string(), Value::from(u.side_name.clone()));
+            m.insert("name".to_string(), Value::from(u.label.clone()));
+            m.insert("label".to_string(), Value::from(u.label.clone()));
+            m.insert("troopType".to_string(), Value::from(u.troop_type));
+            m.insert("count".to_string(), Value::from(u.count));
+            m.insert("startCount".to_string(), Value::from(u.start_count));
+            m.insert("pos".to_string(), Value::from(round2(u.pos)));
+            m.insert("hp".to_string(), Value::from(round2(u.hp)));
+            m.insert("armor".to_string(), Value::from(round2(u.armor)));
+            m.insert("atk".to_string(), Value::from(round2(u.atk)));
+            m.insert("speed".to_string(), Value::from(round2(u.speed)));
+            m.insert("range".to_string(), Value::from(round2(u.range)));
+            m.insert("defenseWeapon".to_string(), Value::from(u.defense_weapon));
+            m.insert("alive".to_string(), Value::from(u.count > 0));
+            out.push(Value::Object(m));
+        }
+        Value::Array(out)
     }
 
     /// End a still-unfinished fight with a draw, mirroring `fight()`'s tail.

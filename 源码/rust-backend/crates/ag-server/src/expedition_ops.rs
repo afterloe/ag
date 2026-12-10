@@ -3,8 +3,9 @@
 //! 语义对齐 Java：
 //! - `ExpeditionService.retreat`（17-决议2 / US-7-3）：MOVING/ARRIVED 可撤，往返石油全额返还，
 //!   召回在采驻军时先补齐采集尾数（含珠宝判定）再走返程；
-//! - `ReportController.command`：Rust 侧没有 Java 的 `LiveBattleService`（内存战况），
-//!   因此只实现该接口的合法返回/错误路径——归属校验通过后返回战斗已结束的合法响应。
+//! - `ReportController.command`：先按战报归属做权限校验，再把 `commands` 交给
+//!   `LiveBattleService.command` 的 Rust 实现（`crate::live::command`）：战斗不在内存 →
+//!   `{ok:false,reason:"战斗已结束或不存在"}`；非进攻方 → `{ok:false,reason:"不是你的战斗"}`。
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -524,13 +525,12 @@ async fn retreat(
 /// POST /api/reports/{id}/command
 /// body: `{ commands: [{ troopType, action, targetType? }] }`
 ///
-/// Rust 侧不存在 Java `LiveBattleService` 的内存战况，因此归属校验通过后统一走
-/// Java 的「战斗不存在/已结束」合法分支：`{ok:false, reason:"战斗已结束或不存在"}`。
+/// 权限沿 Java `ownedReport`：战报归属城必须属于当前玩家；随后交由 [`crate::live::command`]。
 async fn command(
     State(state): State<Arc<AppState>>,
     player: Player,
     Path(id): Path<i64>,
-    Json(_body): Json<Value>,
+    Json(body): Json<Value>,
 ) -> Result<Json<Value>, ApiError> {
     let row = sqlx::query("SELECT city_id::bigint AS city_id FROM battle_report WHERE id = $1")
         .bind(id)
@@ -545,5 +545,10 @@ async fn command(
         Some(c) if c.player_id == player.id => {}
         _ => return Err(ApiError::forbidden()),
     }
-    Ok(error::ok(json!({ "ok": false, "reason": "战斗已结束或不存在" })))
+    let commands = body["commands"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    let out = crate::live::command(&state, id, player.id, &commands).await;
+    Ok(error::ok(out))
 }

@@ -14,6 +14,7 @@ mod hospital;
 mod item;
 mod jewel;
 mod leaderboard;
+mod live;
 mod officer;
 mod phantom;
 mod power;
@@ -47,6 +48,8 @@ pub struct AppState {
     pub captcha: CaptchaStore,
     /// 战报推送（/ws/report）：结算出军报时广播 {id,type}，前端据此拉列表
     pub ws_tx: tokio::sync::broadcast::Sender<String>,
+    /// 实时战斗（10s 准备 / 30s 回合 / 同地块排队），对齐 Java `LiveBattleService`
+    pub live: crate::live::LiveState,
 }
 
 type Ctx = Arc<AppState>;
@@ -84,7 +87,27 @@ async fn main() {
         cipher: PasswordCipher::generate(),
         captcha: CaptchaStore::new(),
         ws_tx,
+        live: live::LiveState::new(),
     });
+
+    // 启动恢复（对齐 Java LiveBattleService.recoverOnStartup）：崩溃/重启后把 FIGHTING 出征与
+    // 进行中的战报标记为中断，避免永久卡死。
+    if let Err(e) = live::recover_on_startup(&state).await {
+        tracing::warn!("live recover failed: {e:?}");
+    }
+
+    // 实时战斗推进：每 1s 检查一次准备/回合到点（Java 为 5s 调度，粒度更细不影响行为）。
+    {
+        let bg = state.clone();
+        tokio::spawn(async move {
+            let mut tick = tokio::time::interval(std::time::Duration::from_secs(1));
+            tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+            loop {
+                tick.tick().await;
+                live::tick(&bg).await;
+            }
+        });
+    }
 
     // 后台调度：每 5s 结算到点的出征（对齐 Java ExpeditionScheduler），保证离线也能出军报
     {
@@ -105,6 +128,8 @@ async fn main() {
 
     let app = Router::new()
         .route("/api/health", get(health))
+        .route("/api/openapi.json", get(openapi_spec))
+        .route("/docs", get(docs_page))
         .route("/api/auth/captcha", get(captcha))
         .route("/api/auth/public-key", get(public_key))
         .route("/api/auth/login", post(login))
@@ -181,6 +206,22 @@ async fn ws_keepalive(State(state): State<Ctx>, ws: axum::extract::WebSocketUpgr
             }
         }
     })
+}
+
+/// GET /api/openapi.json：OpenAPI 3.0.3 规范（`assets/openapi.json`，由 `tools/gen_openapi.py` 生成）。
+async fn openapi_spec() -> impl axum::response::IntoResponse {
+    (
+        [(axum::http::header::CONTENT_TYPE, "application/json; charset=utf-8")],
+        include_str!("../../../assets/openapi.json"),
+    )
+}
+
+/// GET /docs：零依赖的 Swagger 风格文档页（`assets/docs.html`，同源 Try it）。
+async fn docs_page() -> impl axum::response::IntoResponse {
+    (
+        [(axum::http::header::CONTENT_TYPE, "text/html; charset=utf-8")],
+        include_str!("../../../assets/docs.html"),
+    )
 }
 
 async fn health(State(state): State<Ctx>) -> Json<Value> {

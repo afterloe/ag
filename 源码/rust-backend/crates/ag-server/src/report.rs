@@ -1,4 +1,4 @@
-﻿//! 战报中心：列表 / 观战回放 / PVP 隐私脱敏（对齐 Java `ReportController` + `ReportPrivacyService`）。
+//! 战报中心：列表 / 观战回放 / PVP 隐私脱敏（对齐 Java `ReportController` + `ReportPrivacyService`）。
 
 use std::sync::Arc;
 
@@ -252,7 +252,7 @@ pub async fn list(state: &Arc<AppState>, player_id: i64, city_id: i64, limit: i6
     Ok(Value::Array(out))
 }
 
-/// 观战回放：实时状态不在 Rust 进程内（无进行中的战斗），直接回读 payload.live。
+/// 观战回放：优先读进程内的实时战况（`LiveState`），战斗结束/不存在时回退 payload.live。
 pub async fn live(state: &Arc<AppState>, player_id: i64, id: i64) -> Result<Value, crate::error::ApiError> {
     let row: Option<(i64, i64, String)> =
         sqlx::query_as("SELECT city_id, type::bigint, payload::text FROM battle_report WHERE id = $1")
@@ -268,6 +268,9 @@ pub async fn live(state: &Arc<AppState>, player_id: i64, id: i64) -> Result<Valu
         .await?;
     if owner != Some(player_id) {
         return Err(forbidden());
+    }
+    if let Some(live) = state.live.live(id) {
+        return Ok(live);
     }
     let mut payload: Value = serde_json::from_str(&raw).unwrap_or_else(|_| json!({}));
     decorate(&state.pool, &mut payload, type_).await?;
