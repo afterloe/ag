@@ -185,8 +185,42 @@ fn grant_views(cfg: &crate::config::Config, grants: &[Grant]) -> Value {
     )
 }
 
-fn parse_claimed(raw: &str) -> BTreeSet<i64> {
-    raw.split(',').filter_map(|p| p.trim().parse::<i64>().ok()).collect()
+/// 注册礼包（对齐 Java `SignInService.grantRegistration`）：发 `registrationRewards`，
+/// 并写一条 `REGISTER` 日志（cycle_days=0、milestone_day=NULL）。调用方负责事务。
+pub async fn grant_registration(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    cfg: &crate::config::Config,
+    player_id: i64,
+) -> Result<(), ApiError> {
+    let grants = resolve(cfg, &config()["registrationRewards"]);
+    for g in &grants {
+        sqlx::query(
+            "INSERT INTO player_item(player_id, item_type, count) VALUES($1, $2, $3) \
+             ON CONFLICT (player_id, item_type) DO UPDATE SET count = player_item.count + EXCLUDED.count",
+        )
+        .bind(player_id)
+        .bind(g.item_type as i16)
+        .bind(g.count as i32)
+        .execute(&mut **tx)
+        .await?;
+    }
+    let text = serde_json::to_string(&grants_json(&grants)).unwrap_or_else(|_| "[]".into());
+    sqlx::query(
+        "INSERT INTO player_sign_in_log(player_id, sign_date, cycle_days, reward_type, milestone_day, reward_items) \
+         VALUES($1, $2, $3, $4, $5, $6::jsonb)",
+    )
+    .bind(player_id)
+    .bind(today())
+    .bind(0i32)
+    .bind("REGISTER")
+    .bind(None::<i32>)
+    .bind(&text)
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
+}
+
+fn parse_claimed(raw: &str) -> BTreeSet<i64> {    raw.split(',').filter_map(|p| p.trim().parse::<i64>().ok()).collect()
 }
 
 fn join_claimed(claimed: &BTreeSet<i64>) -> String {

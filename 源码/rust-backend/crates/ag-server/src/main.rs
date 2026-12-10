@@ -195,24 +195,19 @@ async fn health(State(state): State<Ctx>) -> Json<Value> {
 
 async fn captcha(State(state): State<Ctx>) -> Json<Value> {
     let (id, target) = state.captcha.issue();
-    let bg = svg_b64(320, 160, &format!(
-        "<rect width=\"320\" height=\"160\" fill=\"#1b2430\"/><text x=\"16\" y=\"90\" fill=\"#7f8c9b\" font-size=\"16\">Rust 后端 · 拖动滑块使缺口对齐 {target}%</text>"
-    ));
-    let piece = svg_b64(60, 60,
-        "<rect width=\"60\" height=\"60\" rx=\"6\" fill=\"#2e3a48\"/><text x=\"8\" y=\"34\" fill=\"#8899aa\" font-size=\"13\">拼图</text>");
+    let (bg, piece) = auth::captcha_svgs(target);
     Json(json!({ "code": 0, "message": "ok", "data": { "id": id, "bg": bg, "piece": piece, "expiresIn": 120 }, "serverTime": chrono::Utc::now().timestamp_millis(), "configVersion": CONFIG_VERSION }))
-}
-
-fn svg_b64(w: u32, h: u32, inner: &str) -> String {
-    use base64::Engine;
-    let svg = format!("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w}\" height=\"{h}\">{inner}</svg>");
-    format!("data:image/svg+xml;base64,{}", base64::engine::general_purpose::STANDARD.encode(svg))
 }
 
 async fn public_key(State(state): State<Ctx>) -> Json<Value> {
     Json(json!({
         "code": 0, "message": "ok",
-        "data": { "algorithm": "RSA-OAEP-256", "publicKey": state.cipher.public_key_b64() },
+        "data": {
+            "algorithm": "RSA-OAEP-256",
+            "publicKey": state.cipher.public_key_b64(),
+            "modulus": state.cipher.modulus_b64(),
+            "exponent": state.cipher.exponent_b64(),
+        },
         "serverTime": chrono::Utc::now().timestamp_millis(), "configVersion": CONFIG_VERSION
     }))
 }
@@ -231,17 +226,17 @@ fn captcha_offset(v: &Value) -> f64 {
 
 async fn login(State(state): State<Ctx>, Json(body): Json<Value>) -> Result<Json<Value>, ApiError> {
     let username = body_str(&body, "username");
-    let captcha_id = body_str(&body, "captchaId");
-    if !state.captcha.check(&captcha_id, captcha_offset(&body)) {
-        return Err(ApiError::param("未登录: 验证码校验失败"));
+    if !state.captcha.check(&body_str(&body, "captchaId"), captcha_offset(&body)) {
+        return Err(ApiError::param("滑块验证失败，请重新拖动验证"));
     }
+    // 对齐 Java：先解密密码（失败即 1001「登录失败，请重试」），再查账号。
+    let plain = state.cipher.decrypt(&body_str(&body, "passwordCipher"))?;
     let row: Option<(i64, String)> =
         sqlx::query_as("SELECT id, password_hash FROM player WHERE username = $1")
             .bind(&username)
             .fetch_optional(&state.pool)
             .await?;
     let (player_id, hash) = row.ok_or_else(|| ApiError::new(error::UNAUTHORIZED, "未登录: 账号或密码错误"))?;
-    let plain = state.cipher.decrypt(&body_str(&body, "passwordCipher"))?;
     let valid = bcrypt::verify(&plain, &hash).unwrap_or(false);
     if !valid {
         return Err(ApiError::new(error::UNAUTHORIZED, "未登录: 账号或密码错误"));
@@ -251,29 +246,28 @@ async fn login(State(state): State<Ctx>, Json(body): Json<Value>) -> Result<Json
 }
 
 async fn register(State(state): State<Ctx>, Json(body): Json<Value>) -> Result<Json<Value>, ApiError> {
-    let username = body_str(&body, "username");
-    let city_name = body_str(&body, "cityName");
-    let troop_abbr = body_str(&body, "troopAbbr");
-    if username.chars().count() < 3 {
-        return Err(ApiError::param("用户名至少 3 个字符"));
-    }
+    // 对齐 Java `AuthController.register`：先校验滑块，再解密密码，最后才做参数校验。
     if !state.captcha.check(&body_str(&body, "captchaId"), captcha_offset(&body)) {
-        return Err(ApiError::param("验证码校验失败，请重试"));
+        return Err(ApiError::param("滑块验证失败，请重新拖动验证"));
     }
+    let username = body_str(&body, "username");
     let plain = state.cipher.decrypt(&body_str(&body, "passwordCipher"))?;
-    if plain.chars().count() < 6 {
-        return Err(ApiError::param("密码至少 6 位"));
+    // Java `AuthService.register`：长度不合法抛 PARAM_INVALID（无 detail）→ 1001「参数错误」
+    if username.chars().count() < 3 || plain.chars().count() < 6 {
+        return Err(ApiError::new(error::PARAM_ERROR, "参数错误"));
     }
-    let hash = bcrypt::hash(&plain, 10).map_err(|_| ApiError::new(error::SYSTEM_ERROR, "密码加密失败"))?;
+    if sqlx::query_scalar::<_, i64>("SELECT id FROM player WHERE username = $1")
+        .bind(&username)
+        .fetch_optional(&state.pool)
+        .await?
+        .is_some()
+    {
+        return Err(ApiError::new(error::STATE_ERROR, "状态冲突: 账号已存在"));
+    }
+    let hash = bcrypt::hash(&plain, 10)
+        .map_err(|_| ApiError::new(error::SYSTEM_ERROR, "系统错误: 密码加密失败"))?;
 
     let mut tx = state.pool.begin().await?;
-    let exists: Option<i64> = sqlx::query_scalar("SELECT id FROM player WHERE username = $1")
-        .bind(&username)
-        .fetch_optional(&mut *tx)
-        .await?;
-    if exists.is_some() {
-        return Err(ApiError::param("用户名已存在"));
-    }
     let player_id: i64 = sqlx::query_scalar(
         "INSERT INTO player (username, password_hash) VALUES ($1, $2) RETURNING id",
     )
@@ -286,13 +280,15 @@ async fn register(State(state): State<Ctx>, Json(body): Json<Value>) -> Result<J
     )
     .fetch_optional(&mut *tx)
     .await?;
-    let tile_id = tile_id.ok_or_else(|| ApiError::state("暂无可用出生地块"))?;
-    sqlx::query("UPDATE tile SET status = 2 WHERE id = $1").bind(tile_id).execute(&mut *tx).await?;
-    let city_name = if city_name.is_empty() { "首都".to_string() } else { city_name };
-    let troop_abbr = if troop_abbr.is_empty() { "AG".to_string() } else { troop_abbr };
-    let city_id: i64 = sqlx::query_scalar(
-        "INSERT INTO city (player_id, name, troop_abbr, tile_id, townhall_level, population, idle_pop) \
-         VALUES ($1, $2, $3, $4, 1, 100, 100) RETURNING id",
+    let tile_id = tile_id
+        .ok_or_else(|| ApiError::new(error::STATE_ERROR, "状态冲突: 无可用出生平原"))?;
+    let city_name = if body_str(&body, "cityName").is_empty() { "新城".to_string() } else { body_str(&body, "cityName") };
+    let troop_abbr = if body_str(&body, "troopAbbr").is_empty() { "部".to_string() } else { body_str(&body, "troopAbbr") };
+    // 对齐 Java `CityMapper.insert`：五项资源各 5 万、人口 300、税率 5、current_flag=true；不插 building 行（市政厅虚拟）。
+    let _city_id: i64 = sqlx::query_scalar(
+        "INSERT INTO city (player_id, name, troop_abbr, tile_id, townhall_level, tax_rate, \
+         food, stone, oil, rare, gold, population, working_pop, idle_pop, last_calc_time, current_flag) \
+         VALUES ($1, $2, $3, $4, 1, 5, 50000, 50000, 50000, 50000, 50000, 300, 0, 300, now(), true) RETURNING id",
     )
     .bind(player_id)
     .bind(&city_name)
@@ -300,20 +296,16 @@ async fn register(State(state): State<Ctx>, Json(body): Json<Value>) -> Result<J
     .bind(tile_id)
     .fetch_one(&mut *tx)
     .await?;
-    sqlx::query(
-        "INSERT INTO building (city_id, slot_no, slot_kind, building_type, level) VALUES ($1, 1, 1, 1, 1)",
-    )
-    .bind(city_id)
-    .execute(&mut *tx)
-    .await?;
-    sqlx::query("UPDATE tile SET owner_city_id = $1 WHERE id = $2")
-        .bind(city_id)
+    // 对齐 Java `tileMapper.updateStatus(plain.id, 2, null, now)`：owner_city_id 置空，仅记 captured_at。
+    sqlx::query("UPDATE tile SET status = 2, owner_city_id = NULL, captured_at = now() WHERE id = $1")
         .bind(tile_id)
         .execute(&mut *tx)
         .await?;
+    signin::grant_registration(&mut tx, state.cfg.as_ref(), player_id).await?;
     tx.commit().await?;
     let token = state.jwt.issue(player_id);
-    Ok(error::ok(json!({ "token": token, "playerId": player_id, "cityId": city_id })))
+    // 对齐 Java `AuthController.register` 返回结构：只有 playerId / token。
+    Ok(error::ok(json!({ "playerId": player_id, "token": token })))
 }
 
 async fn logout() -> Json<Value> {
@@ -373,6 +365,10 @@ async fn city_detail(State(state): State<Ctx>, player: Player, Path(city_id): Pa
     for b in &buildings {
         let def = cfg.building(b.building_type);
         let kind = def["kind"].as_str().unwrap_or("");
+        // 对齐 Java `BuildingService.detail`：市政中心由 city 行虚拟衍生，跳过 townhall 建筑行。
+        if kind == "townhall" {
+            continue;
+        }
         let mut dto = serde_json::Map::new();
         dto.insert("id".into(), json!(b.id));
         dto.insert("type".into(), json!(b.building_type));

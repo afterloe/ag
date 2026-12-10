@@ -132,15 +132,31 @@ impl PasswordCipher {
         base64::engine::general_purpose::STANDARD.encode(der.as_bytes())
     }
 
+    /// 对齐 Java `modulusBase64()`：BigInteger.toByteArray()，2048 位模数带前导 0x00（257 字节）。
+    pub fn modulus_b64(&self) -> String {
+        use rsa::traits::PublicKeyParts;
+        let n = self.key.n().to_bytes_be();
+        let mut bytes = Vec::with_capacity(n.len() + 1);
+        bytes.push(0u8);
+        bytes.extend_from_slice(&n);
+        base64::engine::general_purpose::STANDARD.encode(bytes)
+    }
+
+    /// 对齐 Java `exponentBase64()`：65537 → 3 字节 01 00 01。
+    pub fn exponent_b64(&self) -> String {
+        use rsa::traits::PublicKeyParts;
+        base64::engine::general_purpose::STANDARD.encode(self.key.e().to_bytes_be())
+    }
+
     pub fn decrypt(&self, cipher_b64: &str) -> Result<String, ApiError> {
-        let bytes = base64::engine::general_purpose::STANDARD
-            .decode(cipher_b64)
-            .map_err(|_| ApiError::param("密码密文格式错误"))?;
-        let plain = self
-            .key
-            .decrypt(Oaep::new::<Sha256>(), &bytes)
-            .map_err(|_| ApiError::param("密码解密失败，请刷新页面重试"))?;
-        String::from_utf8(plain).map_err(|_| ApiError::param("密码解码失败"))
+        // 对齐 Java `decrypt`：空密文 / 解码失败 / 解密失败统一 `参数错误: 登录失败，请重试`
+        let fail = || ApiError::param("登录失败，请重试");
+        if cipher_b64.trim().is_empty() {
+            return Err(fail());
+        }
+        let bytes = base64::engine::general_purpose::STANDARD.decode(cipher_b64).map_err(|_| fail())?;
+        let plain = self.key.decrypt(Oaep::new::<Sha256>(), &bytes).map_err(|_| fail())?;
+        String::from_utf8(plain).map_err(|_| fail())
     }
 }
 
@@ -159,7 +175,8 @@ impl CaptchaStore {
     pub fn issue(&self) -> (String, i32) {
         let mut buf = [0u8; 16];
         rand::thread_rng().fill_bytes(&mut buf);
-        let id = B64.encode(buf);
+        // 对齐 Java：UUID 去横线后的 32 位十六进制
+        let id: String = buf.iter().map(|b| format!("{b:02x}")).collect();
         let target = 15 + (rand::random::<u32>() % 71) as i32; // 15..=85
         let mut map = self.map.lock().unwrap();
         let now = chrono::Utc::now().timestamp_millis();
@@ -178,4 +195,77 @@ impl CaptchaStore {
             _ => false,
         }
     }
+}
+
+/// 滑块验证码图片：逐行复刻 Java `CaptchaService.backgroundSvg/pieceSvg`。
+/// 320×180 渐变底图 + 18 个随机圆环 + 10 条斜线 + 64×64 虚线缺口（y=58），
+/// 滑块为 64×64 渐变碎片。返回值均为 `data:image/svg+xml;base64,...`。
+pub fn captcha_svgs(target: i32) -> (String, String) {
+    use rand::Rng;
+    let mut rng = rand::thread_rng();
+    let (w, h) = (320i32, 180i32);
+    let gap_x = ((target as f64 / 100.0) * (w - 64) as f64).round() as i32;
+    let c1 = random_hex(&mut rng, 40, 90);
+    let c2 = random_hex(&mut rng, 20, 55);
+
+    let mut s = String::new();
+    s.push_str(&format!(
+        "<svg xmlns='http://www.w3.org/2000/svg' width='{w}' height='{h}' viewBox='0 0 {w} {h}'>"
+    ));
+    s.push_str("<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>");
+    s.push_str(&format!("<stop offset='0' stop-color='#{c1}'/><stop offset='1' stop-color='#{c2}'/>"));
+    s.push_str("</linearGradient><radialGradient id='r' cx='.3' cy='.2' r='.9'>");
+    s.push_str("<stop offset='0' stop-color='#67e8f9' stop-opacity='.30'/><stop offset='1' stop-color='#020617' stop-opacity='0'/>");
+    s.push_str("</radialGradient></defs>");
+    s.push_str("<rect width='320' height='180' fill='url(#g)'/>");
+    s.push_str("<rect width='320' height='180' fill='url(#r)'/>");
+    // 等高线式背景：随机圆环与斜线，中心缺口不会被误认为图形
+    for _ in 0..18 {
+        let x = rng.gen_range(0..320);
+        let y = rng.gen_range(0..180);
+        let r = 10 + rng.gen_range(0..42);
+        let opacity = 2.0 + f64::from(rng.gen_range(0..8)) / 100.0;
+        s.push_str(&format!(
+            "<circle cx='{x}' cy='{y}' r='{r}' fill='none' stroke='#a5f3fc' stroke-opacity='{opacity}' stroke-width='1'/>"
+        ));
+    }
+    for _ in 0..10 {
+        let x = rng.gen_range(0..320);
+        let y = rng.gen_range(0..180);
+        let dx = 20 + rng.gen_range(0..50);
+        let dy = rng.gen_range(0..18) - 9;
+        s.push_str(&format!(
+            "<path d='M{x} {y} l{dx} {dy}' stroke='#e0f2fe' stroke-opacity='.10'/>"
+        ));
+    }
+    s.push_str(&format!(
+        "<rect x='{gap_x}' y='58' width='64' height='64' rx='12' fill='#06121c' fill-opacity='.90' stroke='#67e8f9' stroke-width='2' stroke-dasharray='7 5'/>"
+    ));
+    s.push_str(&format!(
+        "<rect x='{}' y='65' width='50' height='50' rx='8' fill='none' stroke='#22d3ee' stroke-opacity='.25'/>",
+        gap_x + 7
+    ));
+    s.push_str("</svg>");
+
+    let piece = "<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'>\
+<defs><linearGradient id='p' x1='0' y1='0' x2='1' y2='1'>\
+<stop offset='0' stop-color='#67e8f9'/><stop offset='.55' stop-color='#0891b2'/><stop offset='1' stop-color='#164e63'/>\
+</linearGradient></defs>\
+<rect x='5' y='5' width='54' height='54' rx='11' fill='url(#p)' stroke='#cffafe' stroke-width='2'/>\
+<rect x='13' y='13' width='38' height='38' rx='7' fill='none' stroke='#ecfeff' stroke-opacity='.55'/>\
+<path d='M32 19l9 13-9 13-9-13z' fill='#ecfeff' fill-opacity='.88'/>\
+<path d='M32 25l4 7-4 7-4-7z' fill='#0e7490'/></svg>";
+    (svg_data_uri(&s), svg_data_uri(piece))
+}
+
+fn svg_data_uri(svg: &str) -> String {
+    format!(
+        "data:image/svg+xml;base64,{}",
+        base64::engine::general_purpose::STANDARD.encode(svg.as_bytes())
+    )
+}
+
+fn random_hex<R: rand::Rng + ?Sized>(rng: &mut R, min: i32, max: i32) -> String {
+    let v = min + rng.gen_range(0..(max - min));
+    format!("{v:02x}")
 }

@@ -323,17 +323,21 @@ async fn start(
     if let Some(obj) = body.get("units").and_then(Value::as_object) {
         for (k, v) in obj {
             if let Ok(t) = k.trim().parse::<i64>() {
-                let cnt = v.as_i64().unwrap_or(0);
+                // Java 取 `v.longValue()`：JSON 里写成整数/浮点都按整型截断
+                let cnt = v
+                    .as_i64()
+                    .or_else(|| v.as_f64().map(|f| f as i64))
+                    .unwrap_or(0);
                 if cnt > 0 {
                     units.insert(t, cnt);
                 }
             }
         }
     }
+    // Controller 层判空（Java `PhantomController.start` 在进服务层前就抛「编队为空」）；服务层步骤从 1) 次数 起。
     if units.is_empty() {
         return Err(ApiError::new(error::PARAM_ERROR, "参数错误: 编队为空"));
     }
-
     let now = Utc::now();
     let day = game_day_at(now, c.reset_hour);
     let _ = settle_returns(&state, 20).await;
@@ -365,7 +369,10 @@ async fn start(
         ));
     }
 
-    // 2) 未知兵种直接过滤（Java: troopOrNull(type) == null 跳过）
+    // 2) 军官（参谋部在编且非市长）—— Java 在编队筛选之前校验，错误优先级保持一致
+    let officer_info = fetch_officer(&state, city.id, officer_id).await?;
+
+    // 3) 未知兵种直接过滤（Java: troopOrNull(type) == null 跳过）
     let mut atk: Vec<(i64, i64)> = Vec::new();
     let mut total: i64 = 0;
     for (t, cnt) in &units {
@@ -377,36 +384,6 @@ async fn start(
     }
     if atk.is_empty() || total <= 0 {
         return Err(ApiError::new(error::PARAM_ERROR, "参数错误: 编队为空"));
-    }
-
-    // 3) 军官（必须在参谋部在编，且不是市长）
-    let mut officer_info: Option<OfficerInfo> = None;
-    if let Some(oid) = officer_id {
-        let rows = sqlx::query(
-            "SELECT id, name, nickname, logi::bigint AS logi, mil::bigint AS mil, \
-             scholar::bigint AS scholar, skills::text AS skills, is_mayor \
-             FROM officer WHERE city_id = $1 AND status = $2",
-        )
-        .bind(city.id)
-        .bind(2i16)
-        .fetch_all(&state.pool)
-        .await?;
-        let Some(r) = rows
-            .iter()
-            .find(|r| r.get::<i64, _>("id") == oid && !r.get::<bool, _>("is_mayor"))
-        else {
-            return Err(ApiError::new(
-                error::PARAM_ERROR,
-                "参数错误: 军官不空闲，无法带队",
-            ));
-        };
-        officer_info = Some(OfficerInfo {
-            name: officer_display_name(r),
-            mil: r.get::<i64, _>("mil") as i32,
-            scholar: r.get::<i64, _>("scholar") as i32,
-            logi: r.get::<i64, _>("logi") as i32,
-            skills: parse_skills(r.get::<Option<String>, _>("skills")),
-        });
     }
 
     // 4) 单支兵力上限
@@ -1103,22 +1080,24 @@ async fn restore_units(state: &Ctx, city_id: i64, report_id: Option<i64>) -> Res
         .and_then(|s| serde_json::from_str(&s).ok())
         .unwrap_or(Value::Null);
 
+    // 对齐 Java `restoreUnits`：优先战报 attacker 快照；否则读实时快照 live.state.units，逐单位按 side 过滤
     let (arr, from_live) = match v.pointer("/attacker").cloned().filter(|x| x.is_array()) {
         Some(a) => (a, false),
-        None => {
-            let side_ok = v.pointer("/live/state/side").and_then(Value::as_str) == Some("进攻方");
-            match v
-                .pointer("/live/state/units")
-                .cloned()
-                .filter(|x| x.is_array())
-            {
-                Some(a) if side_ok => (a, true),
-                _ => (Value::Array(Vec::new()), false),
-            }
-        }
+        None => match v
+            .pointer("/live/state/units")
+            .cloned()
+            .filter(|x| x.is_array())
+        {
+            Some(a) => (a, true),
+            None => (Value::Array(Vec::new()), false),
+        },
     };
 
     for u in arr.as_array().cloned().unwrap_or_default() {
+        // Java: `if (fromLive && !"进攻方".equals(u.path("side").asText())) continue;`
+        if from_live && u["side"].as_str().map(|s| s != "进攻方").unwrap_or(false) {
+            continue;
+        }
         let mut ty = u["type"].as_i64().unwrap_or(0);
         if ty <= 0 {
             ty = u["troopType"].as_i64().unwrap_or(0);
@@ -1139,7 +1118,7 @@ async fn restore_units(state: &Ctx, city_id: i64, report_id: Option<i64>) -> Res
         )
         .bind(city_id)
         .bind(ty as i16)
-        .bind(count)
+        .bind(count.min(i32::MAX as i64) as i32)
         .execute(&state.pool)
         .await?;
     }
@@ -1519,6 +1498,43 @@ struct OfficerInfo {
     scholar: i32,
     logi: i32,
     skills: Vec<Skill>,
+}
+
+/// 带队军官（Java `officerMapper.findByCityAndStatus(cityId, 2)` + `findById`）：
+/// 必须在参谋部在编（status=2）且不是市长，否则「军官不空闲，无法带队」。
+async fn fetch_officer(
+    state: &Ctx,
+    city_id: i64,
+    officer_id: Option<i64>,
+) -> Result<Option<OfficerInfo>, ApiError> {
+    let Some(oid) = officer_id else {
+        return Ok(None);
+    };
+    let rows = sqlx::query(
+        "SELECT id, name, nickname, logi::bigint AS logi, mil::bigint AS mil, \
+         scholar::bigint AS scholar, skills::text AS skills, is_mayor \
+         FROM officer WHERE city_id = $1 AND status = $2",
+    )
+    .bind(city_id)
+    .bind(2i16)
+    .fetch_all(&state.pool)
+    .await?;
+    let Some(r) = rows
+        .iter()
+        .find(|r| r.get::<i64, _>("id") == oid && !r.get::<bool, _>("is_mayor"))
+    else {
+        return Err(ApiError::new(
+            error::PARAM_ERROR,
+            "参数错误: 军官不空闲，无法带队",
+        ));
+    };
+    Ok(Some(OfficerInfo {
+        name: officer_display_name(r),
+        mil: r.get::<i64, _>("mil") as i32,
+        scholar: r.get::<i64, _>("scholar") as i32,
+        logi: r.get::<i64, _>("logi") as i32,
+        skills: parse_skills(r.get::<Option<String>, _>("skills")),
+    }))
 }
 
 fn parse_skills(s: Option<String>) -> Vec<Skill> {
