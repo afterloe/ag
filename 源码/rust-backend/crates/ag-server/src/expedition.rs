@@ -1790,8 +1790,12 @@ pub async fn settle_live_battle(
     if win && is_conquer {
         if let Some(k) = kou_at_target {
             loot = kou_conquer(state, k, &survived);
+            // 与 Java KouMapper.markBroken 一致：清空快照、城墙破损、2 小时后整点重刷。
             sqlx::query(
-                "UPDATE kou SET broken = TRUE, broken_since = now(), wall_state = 0.3 WHERE tile_id = $1",
+                "UPDATE kou SET broken = TRUE, broken_since = now(), wall_state = 0.3, \
+                 troops_snapshot = '{}'::jsonb, officer_snapshot = '{}'::jsonb, \
+                 defense_snapshot = '{}'::jsonb, next_respawn_at = now() + interval '2 hours' \
+                 WHERE tile_id = $1",
             )
             .bind(tile.id)
             .execute(&state.pool)
@@ -2773,6 +2777,95 @@ fn random_kou_officer(level: i64) -> Value {
         "lead": 10 + lv * 8,
         "skills": skills,
     })
+}
+
+/// 寇城防（Java KouRespawnService.randomDefense）：城墙等级 = 寇等级，5 类城防按等级线性。
+pub fn random_kou_defense(level: i64) -> Value {
+    let lv = level.clamp(1, 10);
+    json!({
+        "wallLevel": lv,
+        "weapons": {
+            "碉堡": lv * 150,
+            "反坦克炮": lv * 250,
+            "防空炮": lv * 250,
+            "榴弹炮阵地": lv * 200,
+            "岸防导弹": lv * 50,
+        }
+    })
+}
+
+/// 寇 2h 重刷调度（Java KouRespawnTask 每 5 分钟 `respawnDue(100)`）：
+/// 扫描 next_respawn_at 到期的寇，整体替换兵力/军官/阵法/城防并把城墙复位满血。
+pub async fn respawn_due(state: &Ctx, limit: i64) -> Result<usize, ApiError> {
+    use sqlx::Row;
+    let rows = sqlx::query(
+        "SELECT tile_id::bigint AS tile_id FROM kou WHERE next_respawn_at <= now() \
+         ORDER BY next_respawn_at LIMIT $1",
+    )
+    .bind(limit)
+    .fetch_all(&state.pool)
+    .await?;
+    let mut done = 0usize;
+    for r in rows {
+        let tile_id: i64 = r.get("tile_id");
+        match respawn_one(state, tile_id).await {
+            Ok(true) => done += 1,
+            Ok(false) => {}
+            Err(e) => tracing::warn!("kou respawn failed tile={tile_id}: {e:?}"),
+        }
+    }
+    Ok(done)
+}
+
+/// 单个寇重刷（Java KouRespawnService.respawnOne）：沿海判定 → 重抽兵力/军官/阵法/城防 → 满血。
+pub async fn respawn_one(state: &Ctx, tile_id: i64) -> Result<bool, ApiError> {
+    use sqlx::Row;
+    let row = sqlx::query(
+        "SELECT k.level::bigint AS level, t.x::bigint AS x, t.y::bigint AS y \
+         FROM kou k JOIN tile t ON t.id = k.tile_id WHERE k.tile_id = $1",
+    )
+    .bind(tile_id)
+    .fetch_optional(&state.pool)
+    .await?;
+    let Some(row) = row else { return Ok(false) };
+    let level: i64 = row.get("level");
+    let x: i64 = row.get("x");
+    let y: i64 = row.get("y");
+
+    // 寇所在地块是平原，沿海 = 周边 2 格（切比雪夫，含斜向）内存在海洋类地块。
+    let coastal: bool = sqlx::query_scalar::<_, bool>(
+        "SELECT EXISTS(SELECT 1 FROM tile WHERE terrain IN (3, 7, 8) \
+         AND abs(x - $1) <= 2 AND abs(y - $2) <= 2)",
+    )
+    .bind(x)
+    .bind(y)
+    .fetch_one(&state.pool)
+    .await?;
+
+    let troops: serde_json::Map<String, Value> = random_kou_troops(state, level, coastal)
+        .into_iter()
+        .map(|(t, c)| (t.to_string(), json!(c)))
+        .collect();
+    let officer = random_kou_officer(level);
+    let formation_id = 1 + new_rng().gen_range(0..8i64); // 1~8，避免历史脏数据 9
+    let defense = random_kou_defense(level);
+
+    let affected = sqlx::query(
+        "UPDATE kou SET wall_state = 1.00, broken = false, broken_since = NULL, \
+         troops_snapshot = $2::jsonb, officer_snapshot = $3::jsonb, formation_id = $4, \
+         defense_snapshot = $5::jsonb, coastal = $6, next_respawn_at = now() + interval '2 hours' \
+         WHERE tile_id = $1",
+    )
+    .bind(tile_id)
+    .bind(Value::Object(troops).to_string())
+    .bind(officer.to_string())
+    .bind(formation_id as i16)
+    .bind(defense.to_string())
+    .bind(coastal)
+    .execute(&state.pool)
+    .await?
+    .rows_affected();
+    Ok(affected > 0)
 }
 
 /// 战斗快照军官 JSON（{name,star,str,wis,lead,skills}）→ 引擎军官；缺字段按 Java 默认 10。

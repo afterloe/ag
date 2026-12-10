@@ -127,6 +127,24 @@ async fn main() {
         });
     }
 
+    // 寇重刷：Java KouRespawnTask 每 5 分钟扫描到期寇（首次延迟 30s），整体替换快照并满血。
+    {
+        let bg = state.clone();
+        tokio::spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_secs(30)).await;
+            let mut tick = tokio::time::interval(std::time::Duration::from_secs(300));
+            tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+            loop {
+                match expedition::respawn_due(&bg, 100).await {
+                    Ok(n) if n > 0 => tracing::info!("schedule: respawned {n} kou(s)"),
+                    Ok(_) => {}
+                    Err(e) => tracing::warn!("schedule kou respawn failed: {e:?}"),
+                }
+                tick.tick().await;
+            }
+        });
+    }
+
     let app = Router::new()
         .route("/api/health", get(health))
         .route("/api/openapi.json", get(openapi_spec))
