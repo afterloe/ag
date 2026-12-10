@@ -412,6 +412,11 @@ pub async fn recover_on_startup(state: &Ctx) -> Result<(), ApiError> {
         .execute(&state.pool)
         .await?;
 
+    // 结算中途崩溃的半认领状态：退回 MOVING，由调度器重新到点结算。
+    sqlx::query("UPDATE expedition SET status = 'MOVING' WHERE status = 'ARRIVING'")
+        .execute(&state.pool)
+        .await?;
+
     if n > 0 {
         tracing::warn!("实时战斗恢复：{n} 支 FIGHTING 队伍重新入场");
     }

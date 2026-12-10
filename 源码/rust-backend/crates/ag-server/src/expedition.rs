@@ -1322,7 +1322,10 @@ pub async fn hq_view(state: &Ctx, player_id: i64, city_id: i64) -> Result<Value,
 // ---------------------------------------------------------------- 到点结算
 
 /// MOVING 到点 → 抵达结算；RETURNING/RETREATING 到点 → 返程结算。
+static SETTLE_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 pub async fn settle_due(state: &Ctx, limit: i64) -> Result<usize, ApiError> {
+    let _guard = SETTLE_LOCK.lock().await;
     let rows = sqlx::query(
         "SELECT id FROM expedition WHERE (status = 'MOVING' AND arrive_at <= now()) \
          OR (status IN ('RETURNING','RETREATING') AND return_at <= now()) ORDER BY id LIMIT $1",
@@ -1347,7 +1350,33 @@ async fn settle_one(state: &Ctx, expedition_id: i64) -> Result<(), ApiError> {
         return Ok(());
     };
     match e.status.as_str() {
-        "MOVING" => do_arrival(state, &e).await,
+        "MOVING" => {
+            // 原子认领：并发结算下只有一次能进入（对齐 Java settleArrival 的 lockById + 状态复检），
+            // 否则同一次出征会重复生成战报、重复入实时战斗队列（用户会看到多条战报）。
+            let claimed: Option<i64> = sqlx::query_scalar(
+                "UPDATE expedition SET status = 'ARRIVING' WHERE id = $1 AND status = 'MOVING' \
+                 RETURNING id",
+            )
+            .bind(expedition_id)
+            .fetch_optional(&state.pool)
+            .await?;
+            if claimed.is_none() {
+                return Ok(());
+            }
+            match do_arrival(state, &e).await {
+                Ok(()) => Ok(()),
+                Err(err) => {
+                    // 未完成结算时退回 MOVING，下一轮重试（下次会因为到点再次被选中）。
+                    let _ = sqlx::query(
+                        "UPDATE expedition SET status = 'MOVING' WHERE id = $1 AND status = 'ARRIVING'",
+                    )
+                    .bind(expedition_id)
+                    .execute(&state.pool)
+                    .await;
+                    Err(err)
+                }
+            }
+        }
         "RETURNING" | "RETREATING" => do_return(state, &e).await,
         _ => Ok(()),
     }
