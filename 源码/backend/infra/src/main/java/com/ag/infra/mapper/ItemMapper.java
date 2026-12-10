@@ -17,7 +17,10 @@ public interface ItemMapper {
             "ON CONFLICT (player_id, item_type) DO UPDATE SET count = player_item.count + EXCLUDED.count")
     void grant(@Param("playerId") long playerId, @Param("itemType") int itemType, @Param("count") int count);
 
-    @Select("SELECT COALESCE(count,0) FROM player_item WHERE player_id = #{playerId} AND item_type = #{itemType}")
+    /** 道具数量：没有该道具行时返回 0。
+     *  原写法 `SELECT COALESCE(count,0) ... WHERE ...` 在无行时返回空结果集，MyBatis 给 null，
+     *  int 基本类型抛 BindingException → 阵法接口（FormationService.view 读残卷/秘典）直接 500。 */
+    @Select("SELECT COALESCE((SELECT count FROM player_item WHERE player_id = #{playerId} AND item_type = #{itemType}), 0)")
     int countOf(@Param("playerId") long playerId, @Param("itemType") int itemType);
 
     /** 消耗道具：count>0 才扣 1，返回是否成功（07 §5.2 使用口径） */
