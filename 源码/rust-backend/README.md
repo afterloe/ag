@@ -87,6 +87,10 @@ nginx（`E:\agprod\nginx-5173.conf`，`源码/release/config/nginx.native.conf`�
 6. **阵法接口**：Java 在玩家没有残卷/秘典时 `ItemMapper.countOf` 返回 null → 500；Rust 返回 0 正常展示（Java 侧已单独修，见 main 分支）。
 7. `serde_json` 开启 `preserve_order`，响应字段顺序与 Java 一致（阵法/科技前提按配置出现序）。
 8. 未匹配路由返回 HTTP 404 + `{code:1004,message:"接口不存在：path（请确认后端已部署最新版本）"}`，与 Java 一致。
+9. **寇刷新**：已与 Java 同构——`KouRespawnTask` 每 5 分钟扫描 `next_respawn_at` 到期的寇（≤100/轮），
+   按等级/沿海重抽兵力、军官、阵法、城防并满血（`next_respawn_at +2h`）；击破寇时清空快照并把重刷时间设为 2h 后。
+   `KouWeeklyTask`（周三 08:00 UTC）删光全部寇、`status=4` 地块复位，再按「距城 ≤5 格 80% / 其余 10%」重建据点，
+   与 Java 唯一偏差是阵法取 1~8（Java 每周任务 `nextInt(9)` 会写入越界 9）。运维手动重建：启动时带 `AG_KOU_WEEKLY_NOW=1`。
 
 ## 差分审计（已收敛）
 

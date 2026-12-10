@@ -2868,6 +2868,100 @@ pub async fn respawn_one(state: &Ctx, tile_id: i64) -> Result<bool, ApiError> {
     Ok(affected > 0)
 }
 
+/// 周三寇刷新（Java KouSpawnService.refreshWeekly，13.1）：删光全部寇 → status=4 地块复位 →
+/// 所有无主平原按「距城 5 格内 80%、否则 10%」重新生成寇并标记 status=4。
+/// 与 Java 的唯一偏差：阵法取 1~8（Java 用 nextInt(9) 会生成越界 9，导致侦察/出征卡 MOVING）。
+pub async fn refresh_weekly(state: &Ctx) -> Result<usize, ApiError> {
+    use sqlx::Row;
+    let mut tx = state.pool.begin().await?;
+    sqlx::query("DELETE FROM kou").execute(&mut *tx).await?;
+    // status=4 的寇地块恢复为无主平原后重新参与判定。
+    sqlx::query("UPDATE tile SET status = 1 WHERE status = 4")
+        .execute(&mut *tx)
+        .await?;
+
+    let cities: Vec<(i64, i64)> = sqlx::query(
+        "SELECT t.x::bigint AS x, t.y::bigint AS y FROM city c JOIN tile t ON t.id = c.tile_id",
+    )
+    .fetch_all(&mut *tx)
+    .await?
+    .iter()
+    .map(|r| (r.get::<i64, _>("x"), r.get::<i64, _>("y")))
+    .collect();
+
+    let plains: Vec<(i64, i64, i64, i64)> = sqlx::query(
+        "SELECT id::bigint AS id, x::bigint AS x, y::bigint AS y, level::bigint AS level \
+         FROM tile WHERE status = 1 AND terrain = 1 ORDER BY id",
+    )
+    .fetch_all(&mut *tx)
+    .await?
+    .iter()
+    .map(|r| {
+        (
+            r.get::<i64, _>("id"),
+            r.get::<i64, _>("x"),
+            r.get::<i64, _>("y"),
+            r.get::<i64, _>("level"),
+        )
+    })
+    .collect();
+
+    let plain_count = plains.len();
+    let mut rng = new_rng();
+    let mut spawned = 0usize;
+    for (tile_id, x, y, level) in plains {
+        let near = cities
+            .iter()
+            .any(|(cx, cy)| (x - cx).abs().max((y - cy).abs()) <= 5);
+        let chance = if near { 0.8 } else { 0.1 };
+        if rng.gen::<f64>() >= chance {
+            continue;
+        }
+        let coastal: bool = sqlx::query_scalar::<_, bool>(
+            "SELECT EXISTS(SELECT 1 FROM tile WHERE terrain IN (3, 7, 8) \
+             AND abs(x - $1) <= 2 AND abs(y - $2) <= 2)",
+        )
+        .bind(x)
+        .bind(y)
+        .fetch_one(&mut *tx)
+        .await?;
+        let troops: serde_json::Map<String, Value> = random_kou_troops(state, level, coastal)
+            .into_iter()
+            .map(|(t, c)| (t.to_string(), json!(c)))
+            .collect();
+        let officer = random_kou_officer(level);
+        let formation_id = 1 + rng.gen_range(0..8i64);
+        let defense = random_kou_defense(level);
+        sqlx::query(
+            "INSERT INTO kou(tile_id, level, next_respawn_at, troops_snapshot, officer_snapshot, \
+             formation_id, defense_snapshot, source, coastal) \
+             VALUES($1, $2, now() + interval '2 hours', $3::jsonb, $4::jsonb, $5, $6::jsonb, 1, $7)",
+        )
+        .bind(tile_id)
+        .bind(level as i16)
+        .bind(Value::Object(troops).to_string())
+        .bind(officer.to_string())
+        .bind(formation_id as i16)
+        .bind(defense.to_string())
+        .bind(coastal)
+        .execute(&mut *tx)
+        .await?;
+        let marked = sqlx::query("UPDATE tile SET status = 4 WHERE id = $1 AND status = 1")
+            .bind(tile_id)
+            .execute(&mut *tx)
+            .await?
+            .rows_affected();
+        if marked > 0 {
+            spawned += 1;
+        }
+    }
+    tx.commit().await?;
+    tracing::info!(
+        "schedule: weekly kou refresh done, {plain_count} plain(s) considered, {spawned} kou spawned"
+    );
+    Ok(spawned)
+}
+
 /// 战斗快照军官 JSON（{name,star,str,wis,lead,skills}）→ 引擎军官；缺字段按 Java 默认 10。
 fn officer_from_snapshot(v: &Value) -> Option<ag_domain::Officer> {
     let name = v.get("name").and_then(|n| n.as_str())?;

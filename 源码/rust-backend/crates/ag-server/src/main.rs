@@ -145,6 +145,44 @@ async fn main() {
         });
     }
 
+    // 周三寇刷新（Java KouWeeklyTask：cron `0 0 8 * * WED` UTC）：每 60s 检查窗口，窗口内只跑一次。
+    {
+        let bg = state.clone();
+        tokio::spawn(async move {
+            let mut last_day: Option<chrono::NaiveDate> = None;
+            let mut tick = tokio::time::interval(std::time::Duration::from_secs(60));
+            tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+            loop {
+                tick.tick().await;
+                use chrono::{Datelike, Timelike, Utc};
+                let now = Utc::now();
+                if now.weekday() != chrono::Weekday::Wed || now.hour() != 8 || now.minute() >= 10 {
+                    continue;
+                }
+                if last_day == Some(now.date_naive()) {
+                    continue;
+                }
+                last_day = Some(now.date_naive());
+                match expedition::refresh_weekly(&bg).await {
+                    Ok(n) => tracing::info!("schedule: weekly kou refresh spawned {n} kou"),
+                    Err(e) => tracing::warn!("schedule weekly kou refresh failed: {e:?}"),
+                }
+            }
+        });
+    }
+
+    // 手动触发一次「周三寇刷新」（运维/测试用，等价 GM 立即重建寇）：启动时带 AG_KOU_WEEKLY_NOW=1。
+    if std::env::var("AG_KOU_WEEKLY_NOW").is_ok() {
+        let bg = state.clone();
+        tokio::spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_secs(10)).await;
+            match expedition::refresh_weekly(&bg).await {
+                Ok(n) => tracing::info!("manual: weekly kou refresh spawned {n} kou"),
+                Err(e) => tracing::warn!("manual weekly kou refresh failed: {e:?}"),
+            }
+        });
+    }
+
     let app = Router::new()
         .route("/api/health", get(health))
         .route("/api/openapi.json", get(openapi_spec))
