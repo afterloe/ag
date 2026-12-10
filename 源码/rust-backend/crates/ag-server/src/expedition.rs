@@ -1581,32 +1581,36 @@ async fn do_combat(state: &Ctx, e: &Exp, tile: &TileInfo) -> Result<(), ApiError
         });
     }
 
-    sqlx::query(
+    let report_id: i64 = sqlx::query_scalar(
         "INSERT INTO battle_report(city_id, type, seed, payload, created_at) \
-         VALUES($1, $2, $3, $4::jsonb, now())",
+         VALUES($1, $2, $3, $4::jsonb, now()) RETURNING id",
     )
     .bind(e.city_id)
     .bind(e.kind as i16)
     .bind(seed)
     .bind(payload.to_string())
-    .execute(&state.pool)
+    .fetch_one(&state.pool)
     .await?;
+    let _ = state.ws_tx.send(json!({ "id": report_id, "type": e.kind }).to_string());
 
     // 防守方战报镜像
     if let Some(tc) = &target_city {
         if tc.id != e.city_id {
             let mut mirror = payload.clone();
             mirror["viewerSide"] = json!("DEFENDER");
-            let _ = sqlx::query(
+            let mirror_id = sqlx::query_scalar::<_, i64>(
                 "INSERT INTO battle_report(city_id, type, seed, payload, created_at) \
-                 VALUES($1, $2, $3, $4::jsonb, now())",
+                 VALUES($1, $2, $3, $4::jsonb, now()) RETURNING id",
             )
             .bind(tc.id)
             .bind(e.kind as i16)
             .bind(seed)
             .bind(mirror.to_string())
-            .execute(&state.pool)
+            .fetch_one(&state.pool)
             .await;
+            if let Ok(mid) = mirror_id {
+                let _ = state.ws_tx.send(json!({ "id": mid, "type": e.kind }).to_string());
+            }
         }
     }
 

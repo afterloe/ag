@@ -38,6 +38,9 @@ fn sign(secret: &str, msg: &str) -> String {
     B64.encode(mac.finalize().into_bytes())
 }
 
+/// 历史遗留密钥：Java 侧曾以源码默认值运行，用其签发的登录态在切换后仍需有效。
+const LEGACY_SECRET: &str = "change-me-in-prod-32bytes-minimum!!";
+
 impl Jwt {
     pub fn issue(&self, player_id: i64) -> String {
         let now = chrono::Utc::now().timestamp();
@@ -64,13 +67,21 @@ impl Jwt {
         if parts.next().is_some() {
             return None;
         }
-        let expect = sign(&self.secret, &format!("{header}.{payload}"));
-        // 常量时间比较
-        if expect.len() != sig.len() {
-            return None;
+        let signing_input = format!("{header}.{payload}");
+        // 先按当前密钥校验，失败再回退到历史默认密钥（保留切换前签发的登录态）
+        let mut ok = false;
+        for secret in [self.secret.as_str(), LEGACY_SECRET] {
+            let expect = sign(secret, &signing_input);
+            if expect.len() != sig.len() {
+                continue;
+            }
+            let diff = expect.bytes().zip(sig.bytes()).fold(0u8, |acc, (a, b)| acc | (a ^ b));
+            if diff == 0 {
+                ok = true;
+                break;
+            }
         }
-        let diff = expect.bytes().zip(sig.bytes()).fold(0u8, |acc, (a, b)| acc | (a ^ b));
-        if diff != 0 {
+        if !ok {
             return None;
         }
         let bytes = B64.decode(payload).ok()?;

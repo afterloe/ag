@@ -23,6 +23,7 @@ pub fn iso_offset(t: chrono::DateTime<chrono::Utc>) -> String {
     t.format("%Y-%m-%dT%H:%M:%S%.6fZ").to_string()
 }
 
+#[derive(Debug)]
 pub struct ApiError {
     pub code: i32,
     pub message: String,

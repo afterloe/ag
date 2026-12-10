@@ -45,6 +45,8 @@ pub struct AppState {
     pub jwt: Jwt,
     pub cipher: PasswordCipher,
     pub captcha: CaptchaStore,
+    /// 战报推送（/ws/report）：结算出军报时广播 {id,type}，前端据此拉列表
+    pub ws_tx: tokio::sync::broadcast::Sender<String>,
 }
 
 type Ctx = Arc<AppState>;
@@ -69,6 +71,8 @@ async fn main() {
     });
     let cfg = Arc::new(Config::load(&std::path::PathBuf::from(&config_dir)).expect("加载配置失败"));
 
+    let (ws_tx, _) = tokio::sync::broadcast::channel::<String>(256);
+
     let state = Arc::new(AppState {
         pool,
         cfg,
@@ -79,7 +83,25 @@ async fn main() {
         },
         cipher: PasswordCipher::generate(),
         captcha: CaptchaStore::new(),
+        ws_tx,
     });
+
+    // 后台调度：每 5s 结算到点的出征（对齐 Java ExpeditionScheduler），保证离线也能出军报
+    {
+        let bg = state.clone();
+        tokio::spawn(async move {
+            let mut tick = tokio::time::interval(std::time::Duration::from_secs(5));
+            tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+            loop {
+                tick.tick().await;
+                match expedition::settle_due(&bg, 50).await {
+                    Ok(n) if n > 0 => tracing::info!("schedule: settled {n} expedition(s)"),
+                    Ok(_) => {}
+                    Err(e) => tracing::warn!("schedule settle failed: {e:?}"),
+                }
+            }
+        });
+    }
 
     let app = Router::new()
         .route("/api/health", get(health))
@@ -125,12 +147,39 @@ async fn main() {
         .merge(tech::routes())
         .merge(trade::routes())
         .merge(wildland_ops::routes())
+        .route("/ws/report", get(ws_keepalive))
+        .route("/ws/notice", get(ws_keepalive))
         .with_state(state.clone());
 
     let addr = std::env::var("AG_BIND").unwrap_or_else(|_| "127.0.0.1:8081".to_string());
     let listener = tokio::net::TcpListener::bind(&addr).await.expect("端口绑定失败");
     tracing::info!("ag-server (rust) listening on http://{addr}, configVersion={CONFIG_VERSION}");
     axum::serve(listener, app).await.expect("服务退出");
+}
+
+/// 前端 WebSocket（/ws/report、/ws/notice）：握手后转发战报推送（{id,type}），
+/// 无实时战斗时保持长连接（前端 5s 重连机制因此不会频繁触发）。
+async fn ws_keepalive(State(state): State<Ctx>, ws: axum::extract::WebSocketUpgrade) -> impl axum::response::IntoResponse {
+    ws.on_upgrade(move |mut socket| async move {
+        let mut rx = state.ws_tx.subscribe();
+        loop {
+            tokio::select! {
+                incoming = socket.recv() => match incoming {
+                    Some(Ok(_)) => {}
+                    _ => break,
+                },
+                pushed = rx.recv() => match pushed {
+                    Ok(frame) => {
+                        if socket.send(axum::extract::ws::Message::Text(frame.into())).await.is_err() {
+                            break;
+                        }
+                    }
+                    Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {}
+                    Err(_) => break,
+                },
+            }
+        }
+    })
 }
 
 async fn health(State(state): State<Ctx>) -> Json<Value> {

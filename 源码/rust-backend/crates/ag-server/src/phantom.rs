@@ -356,7 +356,13 @@ async fn start(
     .await?
     .unwrap_or(0);
     if used >= c.daily_attempts {
-        return Err(ApiError::new(error::STATE_ERROR, "今日次数已用完"));
+        return Err(ApiError::new(
+            error::STATE_ERROR,
+            format!(
+                "状态冲突: 今日域外黑洞次数已用完（每日 {} 次，10:00 重置）",
+                c.daily_attempts
+            ),
+        ));
     }
 
     // 2) 未知兵种直接过滤（Java: troopOrNull(type) == null 跳过）
@@ -587,7 +593,7 @@ async fn start(
     let report_id: i64 = report_row.get("id");
 
     // 快照/种子落库（对齐 Java V34，便于日后排查与跨重启重放）
-    let snap_json = serde_json::to_string(&snap).map_err(ApiError::internal)?;
+    let snap_json = serde_json::to_string(&snap).map_err(|e| ApiError::internal(e))?;
     let battle_row = sqlx::query(
         "INSERT INTO phantom_battle(player_id, city_id, report_id, game_day, attempts_seq, \
          total_units, limb_total, attacks, damage, result, battle_end_at, return_at, \
@@ -660,16 +666,11 @@ async fn start(
                 "status": "FINISHED",
                 "phase": "FINISHED",
                 "round": report.total_rounds,
-                "winner": winner,
+                // Java: live.winner 是引擎原始胜方（ATTACKER/DEFENDER/DRAW）
+                "winner": report.winner.as_str(),
             }),
         );
     }
-
-    sqlx::query("UPDATE battle_report SET payload = $2::jsonb WHERE id = $1")
-        .bind(report_id)
-        .bind(payload.to_string())
-        .execute(&mut *tx)
-        .await?;
 
     let end = Utc::now();
     let end_day = game_day_at(end, c.reset_hour);
@@ -687,6 +688,13 @@ async fn start(
     .bind(end + Duration::seconds(back_sec2))
     .execute(&mut *tx)
     .await?;
+
+    // 对齐 Java finishHook：先 finishBattle 写流水，再 updateReport 回填战报 payload
+    sqlx::query("UPDATE battle_report SET payload = $2::jsonb WHERE id = $1")
+        .bind(report_id)
+        .bind(payload.to_string())
+        .execute(&mut *tx)
+        .await?;
 
     tx.commit().await?;
 
@@ -737,8 +745,8 @@ async fn rank(
 
     let _ = settle_returns(&state, 20).await;
 
-    // 当日：实时聚合（Java liveRank）
-    if day >= today {
+    // 当日：实时聚合（Java liveRank）；未来日期按历史日处理（结果为空的快照）
+    if day == today {
         return live_rank(&state, player.id, day, page, size).await;
     }
 
@@ -1131,7 +1139,7 @@ async fn restore_units(state: &Ctx, city_id: i64, report_id: Option<i64>) -> Res
         )
         .bind(city_id)
         .bind(ty as i16)
-        .bind(count as i32)
+        .bind(count)
         .execute(&state.pool)
         .await?;
     }

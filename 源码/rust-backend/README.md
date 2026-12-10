@@ -55,9 +55,9 @@ $env:AG_CONFIG_DIR = "源码/backend/config/src/main/resources/config"   # 可�
 
 ## 与 Java 的已知差异
 
-1. **实时战斗**：Java 抵达后进 `FIGHTING`、按 10s 准备 + 30s/回合在内存推进；Rust 到点即算即结，
-   `reports/{id}/live` 直接返回 `FINISHED`，`reports/{id}/command` 固定 `{ok:false,reason:"战斗已结束或不存在"}`。
-2. **WebSocket**：`/ws/report`、`/ws/notice` 未实现，前端会每 5s 重连（不影响页面数据；战报靠刷新/轮询获取）。
+1. **实时战斗**：Java 抵达后进 `FIGHTING`、按 10s 准备 + 30s/回合在内存推进；Rust 由后台任务每 5s 结算到点出征，
+   一次算完，`reports/{id}/live` 直接返回 `FINISHED`，`reports/{id}/command` 固定 `{ok:false,reason:"战斗已结束或不存在"}`。
+2. **WebSocket**：`/ws/report`、`/ws/notice` 已实现（长连接 + 战报 `{id,type}` 推送），但无观战回合推送；`/ws/notice` 目前只保活。
 3. 采集资源仍留在驻军 `carrying.loot`（与 Java 同口径，返程才入城）；`found-city` 只插 `city` 行（Java 同）。
 4. 道具 `use` 非单事务（效果先写、道具后扣），Java 为 `@Transactional`。
 5. `/api/health` 是 Rust 自加（Java 无）；`/api/troops` 同为自加便利接口。
