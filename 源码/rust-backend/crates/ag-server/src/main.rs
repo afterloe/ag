@@ -5,11 +5,27 @@ mod auth;
 mod calc;
 mod config;
 mod db;
+mod defense;
 mod error;
 mod expedition;
+mod expedition_ops;
+mod formation;
+mod hospital;
+mod item;
+mod jewel;
+mod leaderboard;
+mod officer;
+mod phantom;
 mod power;
+mod production;
+mod race;
+mod rank;
 mod report;
+mod signin;
+mod tech;
+mod trade;
 mod wildland;
+mod wildland_ops;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -75,7 +91,6 @@ async fn main() {
         .route("/api/cities", get(cities))
         .route("/api/cities/{id}/detail", get(city_detail))
         .route("/api/cities/{id}/tax", post(set_tax))
-        .route("/api/cities/{id}/production", get(production_view).post(production_create))
         .route("/api/cities/{id}/buildings", post(building_build))
         .route("/api/cities/{id}/buildings/{bid}/upgrade", post(building_upgrade))
         .route("/api/cities/{id}/buildings/{bid}/downgrade", post(building_downgrade))
@@ -93,6 +108,23 @@ async fn main() {
         .route("/api/announcements", get(announcements))
         .route("/api/announcements/unread", get(announcements_unread))
         .route("/api/announcements/{id}/read", post(announcement_read))
+        .route("/api/announcements/{id}/claim", post(announcement_claim))
+        .merge(production::routes())
+        .merge(signin::routes())
+        .merge(rank::routes())
+        .merge(race::routes())
+        .merge(jewel::routes())
+        .merge(leaderboard::routes())
+        .merge(defense::routes())
+        .merge(expedition_ops::routes())
+        .merge(formation::routes())
+        .merge(hospital::routes())
+        .merge(item::routes())
+        .merge(officer::routes())
+        .merge(phantom::routes())
+        .merge(tech::routes())
+        .merge(trade::routes())
+        .merge(wildland_ops::routes())
         .with_state(state.clone());
 
     let addr = std::env::var("AG_BIND").unwrap_or_else(|_| "127.0.0.1:8081".to_string());
@@ -869,7 +901,7 @@ async fn building_downgrade(
     }
     if b.level == 1 {
         let active: i64 = sqlx::query_scalar(
-            "SELECT COUNT(*)::bigint FROM troop_order WHERE factory_id = $1 AND status = 1")
+            "SELECT COUNT(*)::bigint FROM unit_order WHERE factory_id = $1 AND status = 1")
             .bind(b.id).fetch_one(&state.pool).await?;
         if active > 0 {
             return Err(biz_slot("该兵工厂还有训练队列，请等完成或取消后再拆除"));
@@ -1237,97 +1269,110 @@ async fn announcement_read(State(state): State<Ctx>, player: Player, Path(id): P
     Ok(error::ok(json!({ "ok": true })))
 }
 
-async fn production_view(State(state): State<Ctx>, player: Player, Path(city_id): Path<i64>) -> Result<Json<Value>, ApiError> {
-    let city = load_owned(&state, player.id, city_id).await?;
-    let cfg = &state.cfg;
-    let factory: i64 = sqlx::query_scalar(
-        "SELECT COALESCE(MAX(level),0)::bigint FROM building WHERE city_id = $1 AND building_type = 11")
-        .bind(city.id).fetch_one(&state.pool).await?;
-    let hq: i64 = sqlx::query_scalar(
-        "SELECT COALESCE(MAX(level),0)::bigint FROM building WHERE city_id = $1 AND building_type = 21")
-        .bind(city.id).fetch_one(&state.pool).await?;
-    let units = db::city_units(&state.pool, city.id).await.unwrap_or_default();
-    let orders = db::active_orders(&state.pool, city.id).await.unwrap_or_default();
-    let factories: Vec<Value> = orders.iter().map(|(ut, count, factory_id, finish_at)| json!({
-        "factoryId": factory_id, "unitType": ut, "name": troop_name(cfg, *ut), "count": count,
-        "finishAt": finish_at.map(|t| t.timestamp_millis()),
-    })).collect();
-    let troops: Vec<Value> = cfg.troops.iter().filter(|t| t["retired"].as_bool() != Some(true)).map(|t| {
-        json!({
-            "id": t["id"], "name": t["name"], "category": t["category"],
-            "hp": t["hp"], "armor": t["armor"], "speed": t["speed"], "range": t["range"], "atk": t["atk"],
-            "vsAir": t["vsAir"], "vsGround": t["vsGround"], "vsSea": t["vsSea"], "vsFort": t["vsFort"],
-            "load": t["load"], "oilPerKm": t["oilPerKm"], "foodPerUnit": t["foodPerUnit"],
-            "buildSec": t["buildSec"], "cost": t["cost"], "desc": t["desc"], "unlocked": factory > 0,
-            "reason": if factory > 0 { Value::Null } else { json!("需要兵工厂 1 级") },
-        })
-    }).collect();
+/// 领取公告附件：资源入城，道具/珠宝入背包（对齐 Java `AnnouncementService.claim`）。
+async fn announcement_claim(
+    State(state): State<Ctx>,
+    player: Player,
+    Path(id): Path<i64>,
+) -> Result<Json<Value>, ApiError> {
+    ensure_announcements(&state, player.id).await?;
+    let row: Option<(String, Option<chrono::DateTime<chrono::Utc>>, chrono::DateTime<chrono::Utc>)> =
+        sqlx::query_as(
+            "SELECT pa.attachments::text, pa.claimed_at, a.expire_at \
+             FROM player_announcement pa JOIN announcement a ON a.id = pa.announcement_id \
+             WHERE pa.player_id = $1 AND pa.id = $2 AND a.status = 1",
+        )
+        .bind(player.id)
+        .bind(id)
+        .fetch_optional(&state.pool)
+        .await?;
+    let (att_text, claimed_at, expire_at) =
+        row.ok_or_else(|| ApiError::new(error::PARAM_ERROR, "参数错误: 公告不存在"))?;
+    if claimed_at.is_some() {
+        return Err(ApiError::new(error::STATE_ERROR, "状态冲突: 该公告奖励已领取"));
+    }
+    if expire_at <= chrono::Utc::now() {
+        return Err(ApiError::new(error::STATE_ERROR, "状态冲突: 该公告奖励已过期"));
+    }
+    let rewards = attachment_views(&state.cfg, &att_text);
+    if rewards.is_empty() {
+        return Err(ApiError::new(error::PARAM_ERROR, "参数错误: 该公告没有可领取奖励"));
+    }
+    let city: Option<(i64, i64, i64, i64, i64, i64)> = sqlx::query_as(
+        "SELECT id, food, stone, oil, rare, gold FROM city WHERE player_id = $1 ORDER BY id LIMIT 1",
+    )
+    .bind(player.id)
+    .fetch_optional(&state.pool)
+    .await?;
+    let (city_id, mut food, mut stone, mut oil, mut rare, mut gold) =
+        city.ok_or_else(|| ApiError::new(error::STATE_ERROR, "状态冲突: 请先建立城市后再领取"))?;
+    let parsed: Value = serde_json::from_str(&att_text).unwrap_or(json!([]));
+    let nodes = parsed.as_array().cloned().unwrap_or_default();
+    for node in &nodes {
+        let kind = node.get("type").and_then(|v| v.as_str()).unwrap_or("");
+        let count = node
+            .get("amount")
+            .and_then(|v| v.as_i64())
+            .or_else(|| node.get("count").and_then(|v| v.as_i64()))
+            .unwrap_or(0);
+        if count <= 0 {
+            continue;
+        }
+        match kind {
+            "resource" => {
+                let key = node.get("key").and_then(|v| v.as_str()).unwrap_or("");
+                match key {
+                    "food" => food += count,
+                    "stone" => stone += count,
+                    "oil" => oil += count,
+                    "rare" => rare += count,
+                    "gold" => gold += count,
+                    other => {
+                        return Err(ApiError::new(error::PARAM_ERROR, format!("参数错误: 未知资源类型: {other}")))
+                    }
+                }
+            }
+            "item" => {
+                let t = node.get("itemType").and_then(|v| v.as_i64()).unwrap_or(0);
+                sqlx::query(
+                    "INSERT INTO player_item(player_id, item_type, count) VALUES($1,$2,$3) \
+                     ON CONFLICT (player_id, item_type) DO UPDATE SET count = player_item.count + EXCLUDED.count",
+                )
+                .bind(player.id).bind(t).bind(count.min(i32::MAX as i64)).execute(&state.pool).await?;
+            }
+            "jewel" => {
+                let t = node.get("jewelType").and_then(|v| v.as_i64()).unwrap_or(0);
+                sqlx::query(
+                    "INSERT INTO player_jewel(player_id, jewel_type, count) VALUES($1,$2,$3) \
+                     ON CONFLICT (player_id, jewel_type) DO UPDATE SET count = player_jewel.count + EXCLUDED.count",
+                )
+                .bind(player.id).bind(t).bind(count.min(i32::MAX as i64)).execute(&state.pool).await?;
+            }
+            other => {
+                return Err(ApiError::new(error::PARAM_ERROR, format!("参数错误: 未知附件类型: {other}")))
+            }
+        }
+    }
+    sqlx::query("UPDATE city SET food=$2, stone=$3, oil=$4, rare=$5, gold=$6 WHERE id=$1")
+        .bind(city_id).bind(food).bind(stone).bind(oil).bind(rare).bind(gold)
+        .execute(&state.pool).await?;
+    let affected = sqlx::query(
+        "UPDATE player_announcement SET claimed_at = now(), read_at = COALESCE(read_at, now()) \
+         WHERE player_id = $1 AND id = $2 AND claimed_at IS NULL",
+    )
+    .bind(player.id).bind(id).execute(&state.pool).await?.rows_affected();
+    if affected == 0 {
+        return Err(ApiError::new(error::STATE_ERROR, "状态冲突: 该公告奖励已领取"));
+    }
     Ok(error::ok(json!({
-        "factoryLevel": factory, "hqLevel": hq, "unitCap": 999999,
-        "factories": factories,
-        "troops": troops,
-        "units": units.iter().map(|(ut, c)| json!({ "unittype": ut, "unitcount": c })).collect::<Vec<_>>(),
-        "idlePop": city.idle_pop,
-        "resources": { "food": city.food, "stone": city.stone, "oil": city.oil, "rare": city.rare, "gold": city.gold },
+        "id": id, "cityId": city_id, "rewards": rewards,
+        "food": food, "stone": stone, "oil": oil, "rare": rare, "gold": gold,
+        "claimedAt": chrono::Utc::now().timestamp_millis(),
     })))
 }
 
-async fn production_create(State(state): State<Ctx>, player: Player, Path(city_id): Path<i64>, Json(body): Json<Value>) -> Result<Json<Value>, ApiError> {
-    let city = load_owned(&state, player.id, city_id).await?;
-    let unit_type = body["unitType"].as_i64().ok_or_else(|| ApiError::new(error::SYSTEM_ERROR, "系统错误"))?;
-    let count = body["count"].as_i64().ok_or_else(|| ApiError::new(error::SYSTEM_ERROR, "系统错误"))?;
-    let factory_id_body = body["factoryId"].as_i64();
-    if count <= 0 {
-        return Err(ApiError::new(error::PARAM_AMOUNT_INVALID, "数量必须为正整数"));
-    }
-    let def = state.cfg.troop(unit_type);
-    if def["retired"].as_bool() == Some(true) {
-        return Err(ApiError::state("该兵种已退役"));
-    }
-    let factory: i64 = sqlx::query_scalar(
-        "SELECT COALESCE(MAX(level),0)::bigint FROM building WHERE city_id = $1 AND building_type = 11")
-        .bind(city.id).fetch_one(&state.pool).await?;
-    if factory < 1 {
-        return Err(ApiError::state("需要先建造兵工厂"));
-    }
-    let cost = &def["cost"];
-    let stone = cost["stone"].as_i64().unwrap_or(0) * count;
-    let oil = cost["oil"].as_i64().unwrap_or(0) * count;
-    let rare = cost["rare"].as_i64().unwrap_or(0) * count;
-    if city.stone < stone || city.oil < oil || city.rare < rare {
-        return Err(ApiError::new(error::RESOURCE_SHORTAGE, "资源不足"));
-    }
-    let build_sec = def["buildSec"].as_i64().unwrap_or(1);
-    let total_sec = build_sec * count;
-    let factory_row: i64 = match factory_id_body {
-        Some(f) => f,
-        None => sqlx::query_scalar(
-            "SELECT id FROM building WHERE city_id = $1 AND building_type = 11 ORDER BY level DESC LIMIT 1")
-            .bind(city.id).fetch_one(&state.pool).await?,
-    };
-    let mut tx = state.pool.begin().await?;
-    sqlx::query("UPDATE city SET stone = stone - $2, oil = oil - $3, rare = rare - $4 WHERE id = $1")
-        .bind(city.id).bind(stone).bind(oil).bind(rare).execute(&mut *tx).await?;
-    let finish = chrono::Utc::now() + chrono::Duration::seconds(total_sec);
-    sqlx::query(
-        "INSERT INTO unit_order (city_id, factory_id, unit_type, unit_count, cost_snapshot, finish_at, status) \
-         VALUES ($1, $2, $3, $4, '{}'::jsonb, $5, 1)",
-    )
-    .bind(city.id).bind(factory_row).bind(unit_type as i16).bind(count).bind(finish)
-    .execute(&mut *tx).await?;
-    tx.commit().await?;
-    Ok(error::ok(json!({ "finishAt": finish.timestamp_millis() })))
-}
-
-
 async fn expedition_preview(State(state): State<Ctx>, player: Player, Json(body): Json<Value>) -> Result<Json<Value>, ApiError> {
-    let city_id = body["cityId"].as_i64().unwrap_or(0);
-    let city = load_owned(&state, player.id, city_id).await?;
-    let to_tile_id = body["toTileId"].as_i64().ok_or_else(|| ApiError::new(error::SYSTEM_ERROR, "系统错误"))?;
-    let units = expedition::parse_units(&body)?;
-    let march = expedition::march_calc(&state, &city, to_tile_id, &units).await?;
-    let mut out = expedition::march_json(&march);
-    out["canMarch"] = json!(march.carry >= 0 && march.city_oil >= march.oil_cost);
+    let out = expedition::preview(&state, player.id, &body).await?;
     Ok(error::ok(out))
 }
 
@@ -1339,6 +1384,6 @@ async fn expedition_create(State(state): State<Ctx>, player: Player, Json(body):
 async fn expedition_active(State(state): State<Ctx>, player: Player, Query(q): Query<HashMap<String, String>>) -> Result<Json<Value>, ApiError> {
     let city_id: i64 = q.get("cityId").and_then(|s| s.parse().ok()).unwrap_or(0);
     expedition::settle_due(&state, 20).await?;
-    let list = expedition::list_active(&state, player.id, city_id).await?;
-    Ok(error::ok(json!({ "expeditions": list })))
+    let out = expedition::hq_view(&state, player.id, city_id).await?;
+    Ok(error::ok(out))
 }
