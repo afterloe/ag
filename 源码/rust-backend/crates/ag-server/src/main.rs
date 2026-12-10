@@ -1206,9 +1206,13 @@ async fn map_tiles(State(state): State<Ctx>, Query(q): Query<HashMap<String, Str
             (Value::Null, Value::Null)
         };
         let (dtech, dtypes, dmin, dmax) = if status == 1 {
-            let (lo, hi) = wildland_troop_range(level);
-            (json!(wildland_tech(level)), json!(if level >= 6 { 4 } else { 2 }),
-             json!(lo), json!(hi))
+            let (lo, hi) = crate::expedition::wildland_troop_range(level);
+            (
+                json!(crate::expedition::wildland_tech_level(level)),
+                json!(if level >= 6 { 4 } else { 2 }),
+                json!(lo),
+                json!(hi),
+            )
         } else {
             (Value::Null, Value::Null, Value::Null, Value::Null)
         };
@@ -1228,26 +1232,6 @@ async fn map_tiles(State(state): State<Ctx>, Query(q): Query<HashMap<String, Str
         }));
     }
     Ok(error::ok(Value::Array(out)))
-}
-
-fn wildland_tech(level: i64) -> i64 {
-    let lv = level.clamp(1, 10);
-    if lv <= 5 { 0 } else { lv - 5 }
-}
-
-/// 野地守军总兵力区间（KouRespawnService.wildlandTroopRange）。
-fn wildland_troop_range(level: i64) -> (i64, i64) {
-    const BASE: [(i64, i64); 10] = [
-        (19, 31), (34, 56), (63, 106), (119, 200), (219, 375),
-        (406, 688), (750, 1_250), (1_375, 2_313), (2_500, 4_375), (9_375, 12_500),
-    ];
-    let lv = (level.clamp(1, 10) - 1) as usize;
-    let mult = if level <= 2 { 1.0 } else if level <= 6 { 1.5 } else if level <= 9 { 1.8 } else { 2.0 };
-    if mult == 1.0 {
-        BASE[lv]
-    } else {
-        ((BASE[lv].0 as f64 * mult).round() as i64, (BASE[lv].1 as f64 * mult).round() as i64)
-    }
 }
 
 async fn map_cities(State(state): State<Ctx>) -> Result<Json<Value>, ApiError> {

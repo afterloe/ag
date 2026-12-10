@@ -7,6 +7,7 @@
 use std::collections::{BTreeMap, HashMap};
 
 use chrono::{Duration, Utc};
+use rand::seq::SliceRandom;
 use rand::Rng;
 use serde_json::{json, Value};
 
@@ -2307,10 +2308,37 @@ async fn build_defender(
         side.name = Some("寇".into());
         side.formation_id = k.formation_id as i32;
         side.formation_level = 1;
-        for (t, c) in units_map(&k.troops) {
-            side.units.push(unit(t, c));
+        // 寇快照同样要过 PVE 参战兵种 + 地形开放校验（Java buildDefender 397-415）。
+        if !k.broken {
+            for (t, c) in units_map(&k.troops) {
+                if c > 0
+                    && is_pve_combat_unit(state, t)
+                    && (k.coastal || is_wildland_troop_allowed(t, k.level, tile.terrain))
+                {
+                    side.units.push(unit(t, c));
+                }
+            }
         }
-        side.officer = serde_json::from_value(k.officer.clone()).ok();
+        if side.units.is_empty() && !k.broken {
+            // 兜底：寇用寇的兵力区间（Java kouRespawnService.randomTroops）。
+            for (t, c) in random_kou_troops(state, k.level, k.coastal) {
+                if c > 0 && is_pve_combat_unit(state, t) {
+                    side.units.push(unit(t, c));
+                }
+            }
+        }
+        side.officer = if k.broken {
+            None
+        } else if let Some(o) = officer_from_snapshot(&k.officer) {
+            Some(o)
+        } else {
+            let generated = random_kou_officer(k.level);
+            officer_from_snapshot(&generated)
+        };
+        if let Some(o) = &side.officer {
+            let nm = o.name.clone().unwrap_or_default();
+            side.name = Some(format!("寇·Lv{}·{}", k.level, nm));
+        }
         let tech = k.level.min(10) as i32;
         let mut techs = BTreeMap::new();
         for key in ["武器", "装甲", "火控", "推进", "生命"] {
@@ -2429,18 +2457,356 @@ async fn build_defender(
         return Ok(side);
     }
 
-    // 普通野地守军（按等级生成，排除卡车/侦察机）
+    // 普通野地守军：按等级 + 地形生成（Java KouRespawnService.randomWildlandTroops）。
+    // 海洋类地形（海洋 3 / 海底森林 7 / 海底油田 8）只刷海军 + 空军；陆地刷陆军 + 空军。
     let level = tile.level.clamp(1, 10);
     side.name = Some("野地守军".into());
-    side.formation_id = 1;
+    side.formation_id = 0;
     side.formation_level = 1;
-    let types: Vec<i64> = if tile.terrain == 7 || tile.terrain == 8 {
-        vec![13, 14, 15]
-    } else {
-        vec![1, 4, 5, 7]
-    };
-    for t in types {
-        side.units.push(unit(t, 40 + level * 30));
+    for (t, c) in random_wildland_troops(state, level, tile.terrain) {
+        if c > 0 {
+            side.units.push(unit(t, c));
+        }
     }
+    if let Some(o) = officer_from_snapshot(&crate::officer::random_field_officer(level)) {
+        let nm = o.name.clone().unwrap_or_default();
+        side.name = Some(format!("野地守军·{nm}"));
+        side.officer = Some(o);
+    }
+    let tech = wildland_tech_level(level) as i32;
+    let mut techs = BTreeMap::new();
+    for key in ["武器", "装甲", "火控", "推进", "生命"] {
+        techs.insert(key.to_string(), tech);
+    }
+    side.techs = Some(techs);
     Ok(side)
+}
+
+// ---------------------------------------------------------------- 守军生成（口径对齐 KouRespawnService）
+
+/// 野地守军基础兵数区间（第一章守军生成表），3 级起再乘强度系数。
+const WILDLAND_COUNTS: [(i64, i64); 10] = [
+    (19, 31),
+    (34, 56),
+    (63, 106),
+    (119, 200),
+    (219, 375),
+    (406, 688),
+    (750, 1_250),
+    (1_375, 2_313),
+    (2_500, 4_375),
+    (9_375, 12_500),
+];
+
+/// 寇守军兵力区间（13.6）。
+const KOU_COUNTS: [(i64, i64); 10] = [
+    (2_000, 2_500),
+    (3_500, 4_500),
+    (6_000, 7_500),
+    (9_000, 11_000),
+    (12_000, 15_000),
+    (14_000, 17_000),
+    (15_000, 19_000),
+    (15_000, 20_000),
+    (27_800, 37_000),
+    (51_300, 68_500),
+];
+
+/// 野地守军按等级逐级开放兵种（陆地）。
+const WILDLAND_POOLS: [&[i64]; 10] = [
+    &[1, 19],
+    &[1, 19, 4],
+    &[19, 4],
+    &[19, 4, 6],
+    &[4, 6, 7, 10],
+    &[6, 7, 8, 10, 11],
+    &[6, 7, 8, 10, 11],
+    &[6, 7, 8, 10, 11],
+    &[6, 7, 8, 10, 11],
+    &[7, 8, 10, 11],
+];
+
+/// 海洋野地守军池：只刷海军 + 空军。
+const OCEAN_WILDLAND_POOLS: [&[i64]; 10] = [
+    &[13, 14],
+    &[13, 14, 10],
+    &[13, 14, 15, 10],
+    &[15, 16, 10, 11],
+    &[15, 16, 11],
+    &[15, 16, 11],
+    &[16, 17, 11],
+    &[16, 17, 11],
+    &[16, 17, 11],
+    &[16, 17, 11],
+];
+
+/// 沿海寇海军池。
+const COASTAL_SEA_POOLS: [&[i64]; 10] = [
+    &[13, 14],
+    &[13, 14],
+    &[14, 15],
+    &[15, 16],
+    &[16, 17],
+    &[16, 17],
+    &[17],
+    &[17],
+    &[17],
+    &[17],
+];
+
+/// 海洋类地形：海洋 3 / 海底森林 7 / 海底油田 8。
+pub fn is_ocean_terrain(terrain: i64) -> bool {
+    matches!(terrain, 3 | 7 | 8)
+}
+
+/// 野地守军科技：1~5 级无科技，6~10 级为 Lv1~Lv5。
+pub fn wildland_tech_level(level: i64) -> i64 {
+    let lv = level.clamp(1, 10);
+    if lv <= 5 {
+        0
+    } else {
+        lv - 5
+    }
+}
+
+/// 野地守军兵种上限：6 级以上最多 4 个，1~5 级最多 2 个。
+fn wildland_max_types(level: i64) -> i64 {
+    if level.clamp(1, 10) >= 6 {
+        4
+    } else {
+        2
+    }
+}
+
+/// 野地守军总兵力区间（已含 3 级起的新政加成）。
+pub fn wildland_troop_range(level: i64) -> (i64, i64) {
+    let lv = level.clamp(1, 10);
+    let base = WILDLAND_COUNTS[(lv - 1) as usize];
+    let mult = if lv <= 2 {
+        1.0
+    } else if lv <= 6 {
+        1.5
+    } else if lv <= 9 {
+        1.8
+    } else {
+        2.0
+    };
+    if mult == 1.0 {
+        base
+    } else {
+        (
+            (base.0 as f64 * mult).round() as i64,
+            (base.1 as f64 * mult).round() as i64,
+        )
+    }
+}
+
+/// PVE 参战兵种：陆军/空军/海军，排除侦察机与卡车。
+fn is_pve_combat_unit(state: &Ctx, troop_type: i64) -> bool {
+    let Some(def) = state
+        .cfg
+        .troops
+        .iter()
+        .find(|t| t["id"].as_i64() == Some(troop_type))
+    else {
+        return false;
+    };
+    let cat = def["category"].as_str().unwrap_or("");
+    let recon = def["recon"].as_bool().unwrap_or(false);
+    let name = def["name"].as_str().unwrap_or("");
+    (cat == "land" || cat == "air" || cat == "sea") && !recon && name != "卡车"
+}
+
+/// 按地形校验守军快照：海洋只允许海军/空军池，陆地只允许陆军/空军池。
+pub fn is_wildland_troop_allowed(troop_type: i64, level: i64, terrain: i64) -> bool {
+    let lv = level.clamp(1, 10);
+    let ocean = is_ocean_terrain(terrain);
+    if !ocean && lv >= 3 && troop_type == 1 {
+        return false;
+    }
+    (if ocean {
+        OCEAN_WILDLAND_POOLS
+    } else {
+        WILDLAND_POOLS
+    })[(lv - 1) as usize]
+        .contains(&troop_type)
+}
+
+/// 随机分母：把 total 拆成 n 份正整数，并打乱顺序。
+fn random_shares(rng: &mut rand::rngs::StdRng, total: i64, n: usize) -> Vec<i64> {
+    let mut shares = vec![0i64; n];
+    let mut remaining = total;
+    for i in 0..n {
+        let left = (n - i - 1) as i64;
+        if left == 0 {
+            shares[i] = remaining;
+            break;
+        }
+        let max = (remaining - left).max(1);
+        let share = 1 + rng.gen_range(0..max);
+        shares[i] = share;
+        remaining -= share;
+    }
+    shares.shuffle(rng);
+    shares
+}
+
+fn new_rng() -> rand::rngs::StdRng {
+    use rand::SeedableRng;
+    rand::rngs::StdRng::from_entropy()
+}
+
+/// 野地守军生成（Java randomWildlandTroops）：总兵力取区间随机，先按等级/地形选 N 个不同兵种，
+/// 再随机切分总兵力；海洋地形只刷海军 + 空军。
+pub fn random_wildland_troops(state: &Ctx, level: i64, terrain: i64) -> Vec<(i64, i64)> {
+    let lv = level.clamp(1, 10);
+    let ocean = is_ocean_terrain(terrain);
+    let (lo, hi) = wildland_troop_range(lv);
+    let mut rng = new_rng();
+    let total = lo + rng.gen_range(0..=(hi - lo));
+    let mut candidates: Vec<i64> = (if ocean {
+        OCEAN_WILDLAND_POOLS
+    } else {
+        WILDLAND_POOLS
+    })[(lv - 1) as usize]
+        .to_vec();
+    if !ocean && lv >= 3 {
+        candidates.retain(|id| *id != 1); // 步兵只允许陆地 1~2 级野地
+    }
+    if candidates.is_empty() {
+        candidates.push(if ocean {
+            13
+        } else if lv >= 3 {
+            19
+        } else {
+            1
+        });
+    }
+    candidates.shuffle(&mut rng);
+    let type_count = (wildland_max_types(lv) as usize).min(candidates.len());
+    let mut out: Vec<(i64, i64)> = Vec::new();
+    if total < type_count as i64 {
+        for t in candidates.iter().take(total as usize) {
+            out.push((*t, 1));
+        }
+    } else {
+        let shares = random_shares(&mut rng, total, type_count);
+        for (i, t) in candidates.iter().take(type_count).enumerate() {
+            out.push((*t, shares[i]));
+        }
+    }
+    out.retain(|(t, c)| *c > 0 && is_pve_combat_unit(state, *t));
+    out
+}
+/// 寇守军生成（Java randomTroops）：陆地池 + 沿海寇 25%~40% 海军。
+pub fn random_kou_troops(state: &Ctx, level: i64, coastal: bool) -> Vec<(i64, i64)> {
+    let lv = level.clamp(1, 10);
+    let (lo, hi) = KOU_COUNTS[(lv - 1) as usize];
+    let mut rng = new_rng();
+    let mut total = lo + rng.gen_range(0..=(hi - lo));
+    let mut out: Vec<(i64, i64)> = Vec::new();
+    if coastal {
+        let sea_pool = COASTAL_SEA_POOLS[(lv - 1) as usize];
+        let sea_type = sea_pool[rng.gen_range(0..sea_pool.len())];
+        let sea_count = ((total as f64) * (0.25 + rng.gen::<f64>() * 0.15))
+            .round()
+            .max(1.0) as i64;
+        let sea_count = sea_count.min(total);
+        out.push((sea_type, sea_count));
+        total -= sea_count;
+    }
+    let pool = WILDLAND_POOLS[(lv - 1) as usize];
+    while total > 0 {
+        let t = pool[rng.gen_range(0..pool.len())];
+        let cap = total.min(100);
+        let n = 1 + rng.gen_range(0..cap);
+        match out.iter_mut().find(|(x, _)| *x == t) {
+            Some((_, c)) => *c += n,
+            None => out.push((t, n)),
+        }
+        total -= n;
+    }
+    out
+}
+
+/// 寇将兜底生成（Java KouRespawnService.randomOfficer，13.12）。
+fn random_kou_officer(level: i64) -> Value {
+    let mut rng = new_rng();
+    let lv = level.max(1);
+    let star = (1 + lv / 2).min(5);
+    let count = if star <= 3 {
+        let pct = [5, 10, 20][(star.clamp(1, 3) - 1) as usize];
+        if rng.gen_range(0..100) < pct {
+            1
+        } else {
+            0
+        }
+    } else {
+        let mut c = 1;
+        if star == 4 && rng.gen_range(0..100) < 20 {
+            c += 1;
+        }
+        if star == 5 {
+            if rng.gen_range(0..100) < 40 {
+                c += 1;
+            }
+            if rng.gen_range(0..100) < 15 {
+                c += 1;
+            }
+        }
+        c
+    };
+    let mut pool: Vec<i64> = (1..=12).collect();
+    pool.shuffle(&mut rng);
+    let skills: Vec<Value> = pool
+        .iter()
+        .take(count.min(3))
+        .map(|id| json!({ "id": id, "level": 1 }))
+        .collect();
+    // Java: (char)('甲' + nextInt(10)) —— 码点连续，不是汉字甲子顺序。
+    let mark = char::from_u32(0x7532 + rng.gen_range(0..10u32)).unwrap_or('甲');
+    json!({
+        "name": format!("寇将·{}{}", mark, lv),
+        "star": star,
+        "str": 10 + lv * 8,
+        "wis": 10 + lv * 5,
+        "lead": 10 + lv * 8,
+        "skills": skills,
+    })
+}
+
+/// 战斗快照军官 JSON（{name,star,str,wis,lead,skills}）→ 引擎军官；缺字段按 Java 默认 10。
+fn officer_from_snapshot(v: &Value) -> Option<ag_domain::Officer> {
+    let name = v.get("name").and_then(|n| n.as_str())?;
+    let skills: Vec<ag_domain::Skill> = v
+        .get("skills")
+        .and_then(|s| s.as_array())
+        .map(|arr| {
+            arr.iter()
+                .map(|s| ag_domain::Skill {
+                    id: s.get("id").and_then(|x| x.as_i64()).unwrap_or(0) as i32,
+                    level: s.get("level").and_then(|x| x.as_i64()).unwrap_or(1) as i32,
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    Some(ag_domain::Officer {
+        name: Some(name.to_string()),
+        mil: v
+            .get("str")
+            .or_else(|| v.get("mil"))
+            .and_then(|x| x.as_i64())
+            .unwrap_or(10) as i32,
+        scholar: v
+            .get("wis")
+            .or_else(|| v.get("scholar"))
+            .and_then(|x| x.as_i64())
+            .unwrap_or(10) as i32,
+        logi: v
+            .get("lead")
+            .or_else(|| v.get("logi"))
+            .and_then(|x| x.as_i64())
+            .unwrap_or(10) as i32,
+        skills: Some(skills),
+    })
 }

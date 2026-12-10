@@ -384,6 +384,21 @@ fn generate(city_id: i64, status: i64, academy_level: i64) -> NewOfficer {
     }
 }
 
+/// 野地守军临时军官（Java `OfficerService.randomFieldOfficer`）：与军校同口径生成，
+/// 不落库、不进参谋部，只写进战斗快照。等级 = 野地等级（1~10）。
+pub(crate) fn random_field_officer(level: i64) -> Value {
+    let o = generate(0, 0, level.clamp(1, 10));
+    let skills: Value = serde_json::from_str(&o.skills).unwrap_or_else(|_| json!([]));
+    json!({
+        "name": o.name,
+        "star": o.star,
+        "str": o.mil,
+        "wis": o.scholar,
+        "lead": o.logi,
+        "skills": skills,
+    })
+}
+
 fn roll_star(rng: &mut rand::rngs::StdRng, academy_level: i64) -> i64 {
     let pct = STAR_PCT[(academy_level.clamp(1, 10) - 1) as usize];
     let mut roll: i64 = rng.gen_range(0..100);
