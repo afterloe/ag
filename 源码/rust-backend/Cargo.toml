@@ -1,0 +1,9 @@
+﻿[workspace]
+resolver = "2"
+members = ["crates/ag-server", "crates/ag-domain"]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+

@@ -1,0 +1,3382 @@
+{
+  "input" : {
+    "attacker" : {
+      "name" : "进攻方",
+      "raceId" : 1,
+      "units" : [ {
+        "troopType" : 7,
+        "count" : 400,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      }, {
+        "troopType" : 6,
+        "count" : 200,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      }, {
+        "troopType" : 19,
+        "count" : 500,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      } ],
+      "formationId" : 6,
+      "formationLevel" : 3,
+      "officer" : {
+        "name" : "破阵将军",
+        "mil" : 70,
+        "scholar" : 40,
+        "logi" : 35,
+        "skills" : [ {
+          "id" : 6,
+          "level" : 2
+        }, {
+          "id" : 9,
+          "level" : 2
+        } ]
+      },
+      "techs" : {
+        "武器" : 5,
+        "装甲" : 5,
+        "火控" : 5,
+        "推进" : 5,
+        "生命" : 5
+      },
+      "wallHp" : 0,
+      "wallArmor" : 0,
+      "wallLabel" : null,
+      "defense" : null
+    },
+    "defender" : {
+      "name" : "寇·Lv5",
+      "raceId" : null,
+      "units" : [ {
+        "troopType" : 1,
+        "count" : 5000,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      }, {
+        "troopType" : 4,
+        "count" : 300,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      }, {
+        "troopType" : 7,
+        "count" : 300,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      }, {
+        "troopType" : 19,
+        "count" : 400,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      } ],
+      "formationId" : 7,
+      "formationLevel" : 3,
+      "officer" : {
+        "name" : "寇帅",
+        "mil" : 55,
+        "scholar" : 45,
+        "logi" : 25,
+        "skills" : [ {
+          "id" : 1,
+          "level" : 2
+        }, {
+          "id" : 10,
+          "level" : 3
+        } ]
+      },
+      "techs" : {
+        "武器" : 5,
+        "装甲" : 5,
+        "火控" : 5,
+        "推进" : 5,
+        "生命" : 5
+      },
+      "wallHp" : 8937500,
+      "wallArmor" : 0,
+      "wallLabel" : null,
+      "defense" : [ {
+        "name" : "碉堡",
+        "count" : 30,
+        "hp" : 1200.0,
+        "armor" : 30.0,
+        "atk" : 90.0,
+        "range" : 3,
+        "vsAir" : 0.5,
+        "vsGround" : 1.0,
+        "vsSea" : 0.3
+      }, {
+        "name" : "榴弹炮阵地",
+        "count" : 20,
+        "hp" : 1500.0,
+        "armor" : 30.0,
+        "atk" : 180.0,
+        "range" : 8,
+        "vsAir" : 0.2,
+        "vsGround" : 1.2,
+        "vsSea" : 0.4
+      }, {
+        "name" : "岸防导弹",
+        "count" : 10,
+        "hp" : 1200.0,
+        "armor" : 20.0,
+        "atk" : 220.0,
+        "range" : 10,
+        "vsAir" : 0.1,
+        "vsGround" : 0.9,
+        "vsSea" : 1.6
+      } ]
+    },
+    "attackerOfficerId" : 1001,
+    "conquest" : true,
+    "maxRounds" : 30
+  },
+  "output" : {
+    "winner" : "DRAW",
+    "totalRounds" : 30,
+    "attackerLossByType" : {
+      "6" : 66,
+      "7" : 102,
+      "19" : 500
+    },
+    "defenderLossByType" : {
+      "1" : 5000,
+      "4" : 300,
+      "7" : 300,
+      "19" : 400
+    },
+    "battlefield" : {
+      "length" : 47.08,
+      "maxRange" : 15.0,
+      "attackerFastest" : 10.44,
+      "defenderFastest" : 20.64,
+      "note" : "战场初始化完毕：一维战场长度 47.08（加成后最远射程 15 + 进攻方最快速度 10.44 + 防守方最快速度 20.64 + 1）。进攻方起点 47.08，防守方与城防武器起点 0。首回合进攻方不攻击。 进攻方阵法【虎翼阵】Lv3：攻击+14%、出手+14%。 防守方阵法【鸟翔阵】Lv3：速度+28%。 第28回合起进入白热化：每回合双方攻击 +10%、防御 -10%。 本场为征服战：需清空守军与城防武器并打穿城墙。"
+    },
+    "panels" : [ {
+      "side" : "进攻方",
+      "name" : "进攻方",
+      "officer" : "破阵将军（军事70/学识40/后勤35）",
+      "officerName" : "破阵将军",
+      "officerStats" : {
+        "mil" : 70,
+        "scholar" : 40,
+        "logi" : 35
+      },
+      "officerSkills" : [ {
+        "id" : 6,
+        "level" : 2
+      }, {
+        "id" : 9,
+        "level" : 2
+      } ],
+      "formation" : "虎翼阵 3级",
+      "formationId" : 6,
+      "formationLevel" : 3,
+      "formationName" : "虎翼阵",
+      "formationBonus" : {
+        "initiative" : 0.14,
+        "def" : 1.0,
+        "hp" : 1.0,
+        "atk" : 1.1400000000000001,
+        "range" : 0.0,
+        "speed" : 1.0
+      },
+      "formationCounter" : {
+        "mult" : 1.0,
+        "kind" : "无",
+        "target" : "鸟翔阵"
+      },
+      "raceId" : 1,
+      "raceName" : "朝蟒",
+      "raceBonus" : {
+        "counters" : "夜兔",
+        "critRateAdd" : 0.05,
+        "branchAttrMult" : 1.05,
+        "branch" : "陆军",
+        "rangeMult" : 1.0,
+        "finalDamageBonus" : 0.08,
+        "name" : "朝蟒",
+        "dodgeRateAdd" : 0.0
+      },
+      "techs" : {
+        "武器" : 5,
+        "装甲" : 5,
+        "火控" : 5,
+        "推进" : 5,
+        "生命" : 5
+      },
+      "units" : [ {
+        "troopType" : 7,
+        "name" : "主战坦克",
+        "label" : "主战坦克",
+        "phantom" : false,
+        "count" : 400,
+        "atk" : 336.49,
+        "armor" : 106.55,
+        "speed" : 8.7,
+        "hp" : 1755.6,
+        "range" : 6.0,
+        "raceBonus" : {
+          "rangeMult" : 1.0,
+          "branchAttrMult" : 1.05
+        },
+        "atkParts" : {
+          "base" : 110.0,
+          "race" : 5.5,
+          "officer" : 32.34,
+          "tech" : 73.92,
+          "formation" : 114.73,
+          "final" : 336.49
+        },
+        "atkFormula" : "攻击 110（基础） + 5.5（种族） + 32.34（军官） + 73.92（科技） + 114.73（阵法） = 336.49",
+        "armorParts" : {
+          "base" : 80.0,
+          "race" : 4.0,
+          "officer" : 13.44,
+          "tech" : 48.72,
+          "formation" : -39.61,
+          "final" : 106.55
+        },
+        "hpParts" : {
+          "base" : 1100.0,
+          "race" : 55.0,
+          "officer" : 0.0,
+          "tech" : 600.6,
+          "formation" : 0.0,
+          "final" : 1755.6
+        },
+        "speedParts" : {
+          "base" : 5.0,
+          "race" : 0.25,
+          "officer" : 0.55,
+          "tech" : 2.9,
+          "formation" : 0.0,
+          "final" : 8.7
+        },
+        "rangeParts" : {
+          "base" : 4.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 2.0,
+          "formation" : 0.0,
+          "final" : 6.0
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 80（基础） + 4（种族） + 13.44（军官） + 48.72（科技） + -39.61（阵法） = 106.55",
+          "rangeFormula" : "射程 4（基础） + 0（种族） + 2（火控科技） + 0（阵法） = 6",
+          "base" : {
+            "armor" : 80,
+            "atk" : 110,
+            "speed" : 5,
+            "range" : 4,
+            "hp" : 1100
+          },
+          "atkParts" : {
+            "base" : 110.0,
+            "race" : 5.5,
+            "officer" : 32.34,
+            "tech" : 73.92,
+            "formation" : 114.73,
+            "final" : 336.49
+          },
+          "speedFormula" : "速度 5（基础） + 0.25（种族） + 0.55（军官） + 2.9（科技） + 0（阵法） = 8.7",
+          "atk" : "攻击 110（基础） + 5.5（种族） + 32.34（军官） + 73.92（科技） + 114.73（阵法） = 336.49",
+          "hpFormula" : "生命 1100（基础） + 55（种族） + 0（军官） + 600.6（科技） + 0（阵法） = 1755.6"
+        }
+      }, {
+        "troopType" : 6,
+        "name" : "突击炮",
+        "label" : "突击炮",
+        "phantom" : false,
+        "count" : 200,
+        "atk" : 183.54,
+        "armor" : 10.66,
+        "speed" : 10.44,
+        "hp" : 255.36,
+        "range" : 15.0,
+        "raceBonus" : {
+          "rangeMult" : 1.0,
+          "branchAttrMult" : 1.05
+        },
+        "atkParts" : {
+          "base" : 60.0,
+          "race" : 3.0,
+          "officer" : 17.64,
+          "tech" : 40.32,
+          "formation" : 62.58,
+          "final" : 183.54
+        },
+        "atkFormula" : "攻击 60（基础） + 3（种族） + 17.64（军官） + 40.32（科技） + 62.58（阵法） = 183.54",
+        "armorParts" : {
+          "base" : 8.0,
+          "race" : 0.4,
+          "officer" : 1.34,
+          "tech" : 4.87,
+          "formation" : -3.96,
+          "final" : 10.66
+        },
+        "hpParts" : {
+          "base" : 160.0,
+          "race" : 8.0,
+          "officer" : 0.0,
+          "tech" : 87.36,
+          "formation" : 0.0,
+          "final" : 255.36
+        },
+        "speedParts" : {
+          "base" : 6.0,
+          "race" : 0.3,
+          "officer" : 0.66,
+          "tech" : 3.48,
+          "formation" : 0.0,
+          "final" : 10.44
+        },
+        "rangeParts" : {
+          "base" : 10.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 5.0,
+          "formation" : 0.0,
+          "final" : 15.0
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 8（基础） + 0.4（种族） + 1.34（军官） + 4.87（科技） + -3.96（阵法） = 10.66",
+          "rangeFormula" : "射程 10（基础） + 0（种族） + 5（火控科技） + 0（阵法） = 15",
+          "base" : {
+            "armor" : 8,
+            "atk" : 60,
+            "speed" : 6,
+            "range" : 10,
+            "hp" : 160
+          },
+          "atkParts" : {
+            "base" : 60.0,
+            "race" : 3.0,
+            "officer" : 17.64,
+            "tech" : 40.32,
+            "formation" : 62.58,
+            "final" : 183.54
+          },
+          "speedFormula" : "速度 6（基础） + 0.3（种族） + 0.66（军官） + 3.48（科技） + 0（阵法） = 10.44",
+          "atk" : "攻击 60（基础） + 3（种族） + 17.64（军官） + 40.32（科技） + 62.58（阵法） = 183.54",
+          "hpFormula" : "生命 160（基础） + 8（种族） + 0（军官） + 87.36（科技） + 0（阵法） = 255.36"
+        }
+      }, {
+        "troopType" : 19,
+        "name" : "机器狗",
+        "label" : "机器狗",
+        "phantom" : false,
+        "count" : 500,
+        "atk" : 78.14,
+        "armor" : 5.48,
+        "speed" : 6.96,
+        "hp" : 143.64,
+        "range" : 6.0,
+        "raceBonus" : {
+          "rangeMult" : 1.0,
+          "branchAttrMult" : 1.05
+        },
+        "atkParts" : {
+          "base" : 34.0,
+          "race" : 1.7,
+          "officer" : 10.0,
+          "tech" : 22.85,
+          "formation" : 9.6,
+          "final" : 78.14
+        },
+        "atkFormula" : "攻击 34（基础） + 1.7（种族） + 10（军官） + 22.85（科技） + 9.6（阵法） = 78.14",
+        "armorParts" : {
+          "base" : 3.0,
+          "race" : 0.15,
+          "officer" : 0.5,
+          "tech" : 1.83,
+          "formation" : 0.0,
+          "final" : 5.48
+        },
+        "hpParts" : {
+          "base" : 90.0,
+          "race" : 4.5,
+          "officer" : 0.0,
+          "tech" : 49.14,
+          "formation" : 0.0,
+          "final" : 143.64
+        },
+        "speedParts" : {
+          "base" : 4.0,
+          "race" : 0.2,
+          "officer" : 0.44,
+          "tech" : 2.32,
+          "formation" : 0.0,
+          "final" : 6.96
+        },
+        "rangeParts" : {
+          "base" : 4.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 2.0,
+          "formation" : 0.0,
+          "final" : 6.0
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 3（基础） + 0.15（种族） + 0.5（军官） + 1.83（科技） + 0（阵法） = 5.48",
+          "rangeFormula" : "射程 4（基础） + 0（种族） + 2（火控科技） + 0（阵法） = 6",
+          "base" : {
+            "armor" : 3,
+            "atk" : 34,
+            "speed" : 4,
+            "range" : 4,
+            "hp" : 90
+          },
+          "atkParts" : {
+            "base" : 34.0,
+            "race" : 1.7,
+            "officer" : 10.0,
+            "tech" : 22.85,
+            "formation" : 9.6,
+            "final" : 78.14
+          },
+          "speedFormula" : "速度 4（基础） + 0.2（种族） + 0.44（军官） + 2.32（科技） + 0（阵法） = 6.96",
+          "atk" : "攻击 34（基础） + 1.7（种族） + 10（军官） + 22.85（科技） + 9.6（阵法） = 78.14",
+          "hpFormula" : "生命 90（基础） + 4.5（种族） + 0（军官） + 49.14（科技） + 0（阵法） = 143.64"
+        }
+      } ]
+    }, {
+      "side" : "防守方",
+      "name" : "寇·Lv5",
+      "officer" : "寇帅（军事55/学识45/后勤25）",
+      "officerName" : "寇帅",
+      "officerStats" : {
+        "mil" : 55,
+        "scholar" : 45,
+        "logi" : 25
+      },
+      "officerSkills" : [ {
+        "id" : 1,
+        "level" : 2
+      }, {
+        "id" : 10,
+        "level" : 3
+      } ],
+      "formation" : "鸟翔阵 3级",
+      "formationId" : 7,
+      "formationLevel" : 3,
+      "formationName" : "鸟翔阵",
+      "formationBonus" : {
+        "initiative" : 0.0,
+        "def" : 1.0,
+        "hp" : 1.0,
+        "atk" : 1.0,
+        "range" : 0.0,
+        "speed" : 1.28
+      },
+      "formationCounter" : {
+        "mult" : 1.1,
+        "kind" : "大克",
+        "target" : "虎翼阵"
+      },
+      "raceId" : null,
+      "raceName" : null,
+      "raceBonus" : { },
+      "techs" : {
+        "武器" : 5,
+        "装甲" : 5,
+        "火控" : 5,
+        "推进" : 5,
+        "生命" : 5
+      },
+      "units" : [ {
+        "troopType" : 1,
+        "name" : "步兵",
+        "label" : "步兵",
+        "phantom" : false,
+        "count" : 5000,
+        "atk" : 18.3,
+        "armor" : 8.85,
+        "speed" : 6.19,
+        "hp" : 152.0,
+        "range" : 1.5,
+        "atkParts" : {
+          "base" : 10.0,
+          "race" : 0.0,
+          "officer" : 2.2,
+          "tech" : 6.1,
+          "formation" : 0.0,
+          "final" : 18.3
+        },
+        "atkFormula" : "攻击 10（基础） + 0（种族） + 2.2（军官） + 6.1（科技） + 0（阵法） = 18.3",
+        "armorParts" : {
+          "base" : 5.0,
+          "race" : 0.0,
+          "officer" : 0.9,
+          "tech" : 2.95,
+          "formation" : 0.0,
+          "final" : 8.85
+        },
+        "hpParts" : {
+          "base" : 100.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 52.0,
+          "formation" : 0.0,
+          "final" : 152.0
+        },
+        "speedParts" : {
+          "base" : 3.0,
+          "race" : 0.0,
+          "officer" : 0.22,
+          "tech" : 1.61,
+          "formation" : 1.35,
+          "final" : 6.19
+        },
+        "rangeParts" : {
+          "base" : 1.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 0.5,
+          "formation" : 0.0,
+          "final" : 1.5
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 5（基础） + 0（种族） + 0.9（军官） + 2.95（科技） + 0（阵法） = 8.85",
+          "rangeFormula" : "射程 1（基础） + 0（种族） + 0.5（火控科技） + 0（阵法） = 1.5",
+          "base" : {
+            "armor" : 5,
+            "atk" : 10,
+            "speed" : 3,
+            "range" : 1,
+            "hp" : 100
+          },
+          "atkParts" : {
+            "base" : 10.0,
+            "race" : 0.0,
+            "officer" : 2.2,
+            "tech" : 6.1,
+            "formation" : 0.0,
+            "final" : 18.3
+          },
+          "speedFormula" : "速度 3（基础） + 0（种族） + 0.22（军官） + 1.61（科技） + 1.35（阵法） = 6.19",
+          "atk" : "攻击 10（基础） + 0（种族） + 2.2（军官） + 6.1（科技） + 0（阵法） = 18.3",
+          "hpFormula" : "生命 100（基础） + 0（种族） + 0（军官） + 52（科技） + 0（阵法） = 152"
+        }
+      }, {
+        "troopType" : 4,
+        "name" : "装甲车",
+        "label" : "装甲车",
+        "phantom" : false,
+        "count" : 300,
+        "atk" : 54.9,
+        "armor" : 70.8,
+        "speed" : 20.64,
+        "hp" : 425.6,
+        "range" : 7.5,
+        "atkParts" : {
+          "base" : 30.0,
+          "race" : 0.0,
+          "officer" : 6.6,
+          "tech" : 18.3,
+          "formation" : 0.0,
+          "final" : 54.9
+        },
+        "atkFormula" : "攻击 30（基础） + 0（种族） + 6.6（军官） + 18.3（科技） + 0（阵法） = 54.9",
+        "armorParts" : {
+          "base" : 40.0,
+          "race" : 0.0,
+          "officer" : 7.2,
+          "tech" : 23.6,
+          "formation" : 0.0,
+          "final" : 70.8
+        },
+        "hpParts" : {
+          "base" : 280.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 145.6,
+          "formation" : 0.0,
+          "final" : 425.6
+        },
+        "speedParts" : {
+          "base" : 10.0,
+          "race" : 0.0,
+          "officer" : 0.75,
+          "tech" : 5.38,
+          "formation" : 4.52,
+          "final" : 20.64
+        },
+        "rangeParts" : {
+          "base" : 5.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 2.5,
+          "formation" : 0.0,
+          "final" : 7.5
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 40（基础） + 0（种族） + 7.2（军官） + 23.6（科技） + 0（阵法） = 70.8",
+          "rangeFormula" : "射程 5（基础） + 0（种族） + 2.5（火控科技） + 0（阵法） = 7.5",
+          "base" : {
+            "armor" : 40,
+            "atk" : 30,
+            "speed" : 10,
+            "range" : 5,
+            "hp" : 280
+          },
+          "atkParts" : {
+            "base" : 30.0,
+            "race" : 0.0,
+            "officer" : 6.6,
+            "tech" : 18.3,
+            "formation" : 0.0,
+            "final" : 54.9
+          },
+          "speedFormula" : "速度 10（基础） + 0（种族） + 0.75（军官） + 5.38（科技） + 4.52（阵法） = 20.64",
+          "atk" : "攻击 30（基础） + 0（种族） + 6.6（军官） + 18.3（科技） + 0（阵法） = 54.9",
+          "hpFormula" : "生命 280（基础） + 0（种族） + 0（军官） + 145.6（科技） + 0（阵法） = 425.6"
+        }
+      }, {
+        "troopType" : 7,
+        "name" : "主战坦克",
+        "label" : "主战坦克",
+        "phantom" : false,
+        "count" : 300,
+        "atk" : 201.3,
+        "armor" : 141.6,
+        "speed" : 10.32,
+        "hp" : 1672.0,
+        "range" : 6.0,
+        "atkParts" : {
+          "base" : 110.0,
+          "race" : 0.0,
+          "officer" : 24.2,
+          "tech" : 67.1,
+          "formation" : 0.0,
+          "final" : 201.3
+        },
+        "atkFormula" : "攻击 110（基础） + 0（种族） + 24.2（军官） + 67.1（科技） + 0（阵法） = 201.3",
+        "armorParts" : {
+          "base" : 80.0,
+          "race" : 0.0,
+          "officer" : 14.4,
+          "tech" : 47.2,
+          "formation" : 0.0,
+          "final" : 141.6
+        },
+        "hpParts" : {
+          "base" : 1100.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 572.0,
+          "formation" : 0.0,
+          "final" : 1672.0
+        },
+        "speedParts" : {
+          "base" : 5.0,
+          "race" : 0.0,
+          "officer" : 0.37,
+          "tech" : 2.69,
+          "formation" : 2.26,
+          "final" : 10.32
+        },
+        "rangeParts" : {
+          "base" : 4.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 2.0,
+          "formation" : 0.0,
+          "final" : 6.0
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 80（基础） + 0（种族） + 14.4（军官） + 47.2（科技） + 0（阵法） = 141.6",
+          "rangeFormula" : "射程 4（基础） + 0（种族） + 2（火控科技） + 0（阵法） = 6",
+          "base" : {
+            "armor" : 80,
+            "atk" : 110,
+            "speed" : 5,
+            "range" : 4,
+            "hp" : 1100
+          },
+          "atkParts" : {
+            "base" : 110.0,
+            "race" : 0.0,
+            "officer" : 24.2,
+            "tech" : 67.1,
+            "formation" : 0.0,
+            "final" : 201.3
+          },
+          "speedFormula" : "速度 5（基础） + 0（种族） + 0.37（军官） + 2.69（科技） + 2.26（阵法） = 10.32",
+          "atk" : "攻击 110（基础） + 0（种族） + 24.2（军官） + 67.1（科技） + 0（阵法） = 201.3",
+          "hpFormula" : "生命 1100（基础） + 0（种族） + 0（军官） + 572（科技） + 0（阵法） = 1672"
+        }
+      }, {
+        "troopType" : 19,
+        "name" : "机器狗",
+        "label" : "机器狗",
+        "phantom" : false,
+        "count" : 400,
+        "atk" : 62.22,
+        "armor" : 5.31,
+        "speed" : 8.26,
+        "hp" : 136.8,
+        "range" : 6.0,
+        "atkParts" : {
+          "base" : 34.0,
+          "race" : 0.0,
+          "officer" : 7.48,
+          "tech" : 20.74,
+          "formation" : 0.0,
+          "final" : 62.22
+        },
+        "atkFormula" : "攻击 34（基础） + 0（种族） + 7.48（军官） + 20.74（科技） + 0（阵法） = 62.22",
+        "armorParts" : {
+          "base" : 3.0,
+          "race" : 0.0,
+          "officer" : 0.54,
+          "tech" : 1.77,
+          "formation" : 0.0,
+          "final" : 5.31
+        },
+        "hpParts" : {
+          "base" : 90.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 46.8,
+          "formation" : 0.0,
+          "final" : 136.8
+        },
+        "speedParts" : {
+          "base" : 4.0,
+          "race" : 0.0,
+          "officer" : 0.3,
+          "tech" : 2.15,
+          "formation" : 1.81,
+          "final" : 8.26
+        },
+        "rangeParts" : {
+          "base" : 4.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 2.0,
+          "formation" : 0.0,
+          "final" : 6.0
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 3（基础） + 0（种族） + 0.54（军官） + 1.77（科技） + 0（阵法） = 5.31",
+          "rangeFormula" : "射程 4（基础） + 0（种族） + 2（火控科技） + 0（阵法） = 6",
+          "base" : {
+            "armor" : 3,
+            "atk" : 34,
+            "speed" : 4,
+            "range" : 4,
+            "hp" : 90
+          },
+          "atkParts" : {
+            "base" : 34.0,
+            "race" : 0.0,
+            "officer" : 7.48,
+            "tech" : 20.74,
+            "formation" : 0.0,
+            "final" : 62.22
+          },
+          "speedFormula" : "速度 4（基础） + 0（种族） + 0.3（军官） + 2.15（科技） + 1.81（阵法） = 8.26",
+          "atk" : "攻击 34（基础） + 0（种族） + 7.48（军官） + 20.74（科技） + 0（阵法） = 62.22",
+          "hpFormula" : "生命 90（基础） + 0（种族） + 0（军官） + 46.8（科技） + 0（阵法） = 136.8"
+        }
+      } ],
+      "defense" : [ {
+        "name" : "碉堡",
+        "hp" : 1200.0,
+        "armor" : 30.0,
+        "range" : 3,
+        "atk" : 90.0,
+        "count" : 30
+      }, {
+        "name" : "榴弹炮阵地",
+        "hp" : 1500.0,
+        "armor" : 30.0,
+        "range" : 8,
+        "atk" : 180.0,
+        "count" : 20
+      }, {
+        "name" : "岸防导弹",
+        "hp" : 1200.0,
+        "armor" : 20.0,
+        "range" : 10,
+        "atk" : 220.0,
+        "count" : 10
+      } ],
+      "wall" : {
+        "hp" : 8937500,
+        "armor" : 0,
+        "label" : "城墙",
+        "infinite" : false
+      }
+    } ],
+    "rounds" : [ {
+      "round" : 1,
+      "declarations" : [ "第1回合 进攻方军官破阵将军发动技能【锋线突击】II：前 3 回合生效（速度 +20%、附加属性 +5%）", "第1回合 进攻方军官破阵将军的【连战】II进入第 1/2 回合窗口，按 20% 判定本回合是否触发", "第1回合 防守方军官寇帅发动技能【势如破竹】II：防守方全军攻击 +10%（本回合生效，每3回合爆发1次）", "第1回合 防守方军官寇帅的【闪转腾挪】III进入第 1/3 回合窗口，按 30% 判定本回合是否触发" ],
+      "actions" : [ {
+        "actor" : "防守方·装甲车",
+        "pos" : 20.64,
+        "move" : {
+          "from" : 0.0,
+          "to" : 20.64,
+          "dist" : 20.64
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "进攻方·突击炮",
+        "pos" : 34.55,
+        "move" : {
+          "from" : 47.08,
+          "to" : 34.55,
+          "dist" : 12.53
+        },
+        "action" : "推进（首回合不攻击）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 10.32,
+        "move" : {
+          "from" : 0.0,
+          "to" : 10.32,
+          "dist" : 10.32
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 36.64,
+        "move" : {
+          "from" : 47.08,
+          "to" : 36.64,
+          "dist" : 10.44
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "防守方·机器狗",
+        "pos" : 8.26,
+        "move" : {
+          "from" : 0.0,
+          "to" : 8.26,
+          "dist" : 8.26
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "进攻方·机器狗",
+        "pos" : 38.73,
+        "move" : {
+          "from" : 47.08,
+          "to" : 38.73,
+          "dist" : 8.35
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "防守方·步兵",
+        "pos" : 6.19,
+        "move" : {
+          "from" : 0.0,
+          "to" : 6.19,
+          "dist" : 6.19
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "防守方·碉堡（30 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·榴弹炮阵地（20 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·岸防导弹（10 座）",
+        "action" : "待机（射程外无目标）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 400,
+          "突击炮" : 200,
+          "机器狗" : 500
+        },
+        "防守方" : {
+          "步兵" : 5000,
+          "装甲车" : 300,
+          "主战坦克" : 300,
+          "机器狗" : 400,
+          "碉堡" : "30 座",
+          "榴弹炮阵地" : "20 座",
+          "岸防导弹" : "10 座",
+          "城墙耐久" : 8937500
+        }
+      }
+    }, {
+      "round" : 2,
+      "declarations" : [ "第2回合 进攻方军官破阵将军的【连战】II进入第 2/2 回合窗口，按 20% 判定本回合是否触发", "第2回合 防守方军官寇帅的【闪转腾挪】III进入第 2/3 回合窗口，按 30% 判定本回合是否触发" ],
+      "actions" : [ {
+        "actor" : "防守方·装甲车",
+        "pos" : 28.93,
+        "move" : {
+          "from" : 20.64,
+          "to" : 28.93,
+          "dist" : 8.29
+        },
+        "action" : "攻击",
+        "target" : "进攻方·突击炮",
+        "dist" : 5.63,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 16470,
+          "typeBonus" : 1.1,
+          "armor" : 14.62,
+          "perUnit" : 39.74,
+          "total" : 13113,
+          "armorAbsorbed" : 4385,
+          "real" : 13113,
+          "losses" : 51,
+          "targetLeft" : 149
+        },
+        "result" : "突击炮 损失 51（剩余 149）"
+      }, {
+        "actor" : "进攻方·突击炮",
+        "pos" : 34.55,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·装甲车",
+        "dist" : 5.63,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.06,
+          "base" : 20546,
+          "typeBonus" : 1.4,
+          "skillBonus" : 1520,
+          "armor" : 70.8,
+          "perUnit" : 143.49,
+          "total" : 21380,
+          "armorAbsorbed" : 10549,
+          "real" : 21380,
+          "losses" : 50,
+          "targetLeft" : 250
+        },
+        "result" : "装甲车 损失 50（剩余 250）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 20.64,
+        "move" : {
+          "from" : 10.32,
+          "to" : 20.64,
+          "dist" : 10.32
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 33.65,
+        "move" : {
+          "from" : 36.64,
+          "to" : 33.65,
+          "dist" : 2.99
+        },
+        "action" : "攻击",
+        "target" : "防守方·装甲车",
+        "dist" : 4.73,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 101123,
+          "typeBonus" : 1.55,
+          "skillBonus" : 7053,
+          "crit" : 1.5,
+          "armor" : 70.8,
+          "perUnit" : 484.65,
+          "total" : 193859,
+          "armorAbsorbed" : 28320,
+          "real" : 193859,
+          "losses" : 455,
+          "targetLeft" : 0
+        },
+        "result" : "装甲车 全灭",
+        "splash" : {
+          "actor" : "进攻方·主战坦克",
+          "action" : "溅射（溢出 87459 ×50%）",
+          "target" : "防守方·主战坦克",
+          "result" : "主战坦克 损失 26（剩余 274）"
+        }
+      }, {
+        "actor" : "防守方·机器狗",
+        "pos" : 16.51,
+        "move" : {
+          "from" : 8.26,
+          "to" : 16.51,
+          "dist" : 8.26
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "进攻方·机器狗",
+        "pos" : 30.37,
+        "move" : {
+          "from" : 38.73,
+          "to" : 30.37,
+          "dist" : 8.35
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "防守方·步兵",
+        "pos" : 12.38,
+        "move" : {
+          "from" : 6.19,
+          "to" : 12.38,
+          "dist" : 6.19
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "防守方·碉堡（30 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·榴弹炮阵地（20 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·岸防导弹（10 座）",
+        "action" : "待机（射程外无目标）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 400,
+          "突击炮" : 149,
+          "机器狗" : 500
+        },
+        "防守方" : {
+          "步兵" : 5000,
+          "装甲车" : 0,
+          "主战坦克" : 274,
+          "机器狗" : 400,
+          "碉堡" : "30 座",
+          "榴弹炮阵地" : "20 座",
+          "岸防导弹" : "10 座",
+          "城墙耐久" : 8937500
+        }
+      }
+    }, {
+      "round" : 3,
+      "declarations" : [ "第3回合 防守方军官寇帅的【闪转腾挪】III进入第 3/3 回合窗口，按 30% 判定本回合是否触发" ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 32.45,
+        "move" : {
+          "from" : 34.55,
+          "to" : 32.45,
+          "dist" : 2.1
+        },
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 11.81,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 20546,
+          "typeBonus" : 1.4,
+          "skillBonus" : 1294,
+          "crit" : 1.5,
+          "armor" : 141.6,
+          "perUnit" : 132.05,
+          "total" : 19676,
+          "armorAbsorbed" : 21098,
+          "real" : 19676,
+          "losses" : 11,
+          "targetLeft" : 263
+        },
+        "result" : "主战坦克 损失 11（剩余 263）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 25.87,
+        "move" : {
+          "from" : 20.64,
+          "to" : 25.87,
+          "dist" : 5.23
+        },
+        "action" : "攻击",
+        "target" : "进攻方·机器狗",
+        "dist" : 4.5,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 52942,
+          "typeBonus" : 1.55,
+          "armor" : 5.48,
+          "perUnit" : 275.33,
+          "total" : 79654,
+          "armorAbsorbed" : 1442,
+          "real" : 79654,
+          "losses" : 554,
+          "targetLeft" : 0
+        },
+        "result" : "机器狗 全灭",
+        "splash" : {
+          "actor" : "防守方·主战坦克",
+          "action" : "溅射（溢出 7834 ×50%）",
+          "target" : "进攻方·突击炮",
+          "result" : "突击炮 损失 15（剩余 134）"
+        }
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 30.6,
+        "move" : {
+          "from" : 33.65,
+          "to" : 30.6,
+          "dist" : 3.05
+        },
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 4.73,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 101123,
+          "typeBonus" : 1.55,
+          "skillBonus" : 7053,
+          "armor" : 141.6,
+          "perUnit" : 228.7,
+          "total" : 91479,
+          "armorAbsorbed" : 56640,
+          "real" : 91479,
+          "losses" : 54,
+          "targetLeft" : 209
+        },
+        "result" : "主战坦克 损失 54（剩余 209）"
+      }, {
+        "actor" : "防守方·机器狗",
+        "pos" : 24.77,
+        "move" : {
+          "from" : 16.51,
+          "to" : 24.77,
+          "dist" : 8.26
+        },
+        "action" : "攻击",
+        "target" : "进攻方·主战坦克",
+        "dist" : 5.83,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.81,
+          "base" : 24888,
+          "typeBonus" : 1.1,
+          "armor" : 146.16,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 22209,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "防守方·步兵",
+        "pos" : 18.58,
+        "move" : {
+          "from" : 12.38,
+          "to" : 18.58,
+          "dist" : 6.19
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "防守方·碉堡（30 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·榴弹炮阵地（20 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·岸防导弹（10 座）",
+        "action" : "待机（射程外无目标）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 400,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 5000,
+          "装甲车" : 0,
+          "主战坦克" : 209,
+          "机器狗" : 400,
+          "碉堡" : "30 座",
+          "榴弹炮阵地" : "20 座",
+          "岸防导弹" : "10 座",
+          "城墙耐久" : 8937500
+        }
+      }
+    }, {
+      "round" : 4,
+      "declarations" : [ "第4回合 防守方军官寇帅发动技能【势如破竹】II：防守方全军攻击 +10%（本回合生效，每3回合爆发1次）" ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 32.45,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 6.58,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.02,
+          "base" : 18478,
+          "typeBonus" : 1.4,
+          "armor" : 141.6,
+          "perUnit" : 56.2,
+          "total" : 7531,
+          "armorAbsorbed" : 18974,
+          "real" : 7531,
+          "losses" : 4,
+          "targetLeft" : 205
+        },
+        "result" : "主战坦克 损失 4（剩余 205）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 26.1,
+        "move" : {
+          "from" : 25.87,
+          "to" : 26.1,
+          "dist" : 0.23
+        },
+        "action" : "攻击",
+        "target" : "进攻方·主战坦克",
+        "dist" : 4.5,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 41267,
+          "typeBonus" : 1.55,
+          "skillBonus" : 6332,
+          "armor" : 146.16,
+          "perUnit" : 162.73,
+          "total" : 36697,
+          "armorAbsorbed" : 29963,
+          "real" : 36697,
+          "losses" : 20,
+          "targetLeft" : 380
+        },
+        "result" : "主战坦克 损失 20（剩余 380）"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 30.6,
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 4.5,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 96066,
+          "typeBonus" : 1.55,
+          "armor" : 141.6,
+          "perUnit" : 211.06,
+          "total" : 80205,
+          "armorAbsorbed" : 53808,
+          "real" : 80205,
+          "losses" : 47,
+          "targetLeft" : 158
+        },
+        "result" : "主战坦克 损失 47（剩余 158）"
+      }, {
+        "actor" : "防守方·机器狗",
+        "pos" : 26.1,
+        "move" : {
+          "from" : 24.77,
+          "to" : 26.1,
+          "dist" : 1.33
+        },
+        "action" : "攻击",
+        "target" : "进攻方·主战坦克",
+        "dist" : 4.5,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 24888,
+          "typeBonus" : 1.1,
+          "skillBonus" : 2710,
+          "armor" : 146.16,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 27103,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "防守方·步兵",
+        "pos" : 24.77,
+        "move" : {
+          "from" : 18.58,
+          "to" : 24.77,
+          "dist" : 6.19
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "防守方·碉堡（30 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·榴弹炮阵地（20 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·岸防导弹（10 座）",
+        "action" : "待机（射程外无目标）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 380,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 5000,
+          "装甲车" : 0,
+          "主战坦克" : 158,
+          "机器狗" : 400,
+          "碉堡" : "30 座",
+          "榴弹炮阵地" : "20 座",
+          "岸防导弹" : "10 座",
+          "城墙耐久" : 8937500
+        }
+      }
+    }, {
+      "round" : 5,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 32.45,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·机器狗",
+        "dist" : 6.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.03,
+          "base" : 18478,
+          "typeBonus" : 1.4,
+          "armor" : 5.31,
+          "perUnit" : 193.65,
+          "total" : 25949,
+          "armorAbsorbed" : 712,
+          "real" : 25949,
+          "losses" : 189,
+          "targetLeft" : 211
+        },
+        "result" : "机器狗 损失 189（剩余 211）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 26.1,
+        "action" : "攻击",
+        "target" : "进攻方·主战坦克",
+        "dist" : 4.5,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 31805,
+          "typeBonus" : 1.55,
+          "armor" : 146.16,
+          "perUnit" : 134.65,
+          "total" : 23403,
+          "armorAbsorbed" : 23093,
+          "real" : 23403,
+          "losses" : 13,
+          "targetLeft" : 367
+        },
+        "result" : "主战坦克 损失 13（剩余 367）"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 30.6,
+        "action" : "攻击",
+        "target" : "防守方·机器狗",
+        "dist" : 4.5,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 92780,
+          "typeBonus" : 1.55,
+          "armor" : 5.31,
+          "perUnit" : 347.35,
+          "total" : 127479,
+          "armorAbsorbed" : 1949,
+          "real" : 127479,
+          "losses" : 931,
+          "targetLeft" : 0
+        },
+        "result" : "机器狗 全灭",
+        "splash" : {
+          "actor" : "进攻方·主战坦克",
+          "action" : "溅射（溢出 98614 ×50%）",
+          "target" : "防守方·主战坦克",
+          "result" : "主战坦克 损失 29（剩余 129）"
+        }
+      }, {
+        "actor" : "防守方·步兵",
+        "pos" : 29.47,
+        "move" : {
+          "from" : 24.77,
+          "to" : 29.47,
+          "dist" : 4.71
+        },
+        "action" : "攻击",
+        "target" : "进攻方·主战坦克",
+        "dist" : 1.13,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 91500,
+          "typeBonus" : 1.0,
+          "armor" : 146.16,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 82350,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "防守方·碉堡（30 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·榴弹炮阵地（20 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·岸防导弹（10 座）",
+        "action" : "待机（射程外无目标）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 367,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 5000,
+          "装甲车" : 0,
+          "主战坦克" : 129,
+          "机器狗" : 0,
+          "碉堡" : "30 座",
+          "榴弹炮阵地" : "20 座",
+          "岸防导弹" : "10 座",
+          "城墙耐久" : 8937500
+        }
+      }
+    }, {
+      "round" : 6,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 32.45,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 2.98,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.12,
+          "base" : 18478,
+          "typeBonus" : 1.4,
+          "armor" : 8.85,
+          "perUnit" : 207.48,
+          "total" : 27803,
+          "armorAbsorbed" : 1186,
+          "real" : 27803,
+          "losses" : 182,
+          "targetLeft" : 4818
+        },
+        "result" : "步兵 损失 182（剩余 4818）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 26.1,
+        "action" : "攻击",
+        "target" : "进攻方·主战坦克",
+        "dist" : 4.5,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 25968,
+          "typeBonus" : 1.55,
+          "armor" : 146.16,
+          "perUnit" : 134.65,
+          "total" : 19107,
+          "armorAbsorbed" : 18855,
+          "real" : 19107,
+          "losses" : 10,
+          "targetLeft" : 357
+        },
+        "result" : "主战坦克 损失 10（剩余 357）"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 30.6,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 1.13,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.13,
+          "base" : 90252,
+          "typeBonus" : 1.55,
+          "armor" : 8.85,
+          "perUnit" : 431.98,
+          "total" : 154217,
+          "armorAbsorbed" : 3159,
+          "real" : 154217,
+          "losses" : 1014,
+          "targetLeft" : 3804
+        },
+        "result" : "步兵 损失 1014（剩余 3804）"
+      }, {
+        "actor" : "防守方·步兵",
+        "pos" : 29.47,
+        "action" : "攻击",
+        "target" : "进攻方·主战坦克",
+        "dist" : 1.13,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 69613,
+          "typeBonus" : 1.0,
+          "armor" : 146.16,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 62652,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "防守方·碉堡（30 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·榴弹炮阵地（20 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·岸防导弹（10 座）",
+        "action" : "待机（射程外无目标）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 357,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 3804,
+          "装甲车" : 0,
+          "主战坦克" : 129,
+          "机器狗" : 0,
+          "碉堡" : "30 座",
+          "榴弹炮阵地" : "20 座",
+          "岸防导弹" : "10 座",
+          "城墙耐久" : 8937500
+        }
+      }
+    }, {
+      "round" : 7,
+      "declarations" : [ "第7回合 防守方军官寇帅发动技能【势如破竹】II：防守方全军攻击 +10%（本回合生效，每3回合爆发1次）" ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 32.45,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 2.98,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.12,
+          "base" : 18478,
+          "typeBonus" : 1.4,
+          "armor" : 8.85,
+          "perUnit" : 207.48,
+          "total" : 27803,
+          "armorAbsorbed" : 1186,
+          "real" : 27803,
+          "losses" : 182,
+          "targetLeft" : 3622
+        },
+        "result" : "步兵 损失 182（剩余 3622）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 26.1,
+        "action" : "攻击",
+        "target" : "进攻方·主战坦克",
+        "dist" : 4.5,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 25968,
+          "typeBonus" : 1.55,
+          "skillBonus" : 3985,
+          "armor" : 146.16,
+          "perUnit" : 162.73,
+          "total" : 23092,
+          "armorAbsorbed" : 18855,
+          "real" : 23092,
+          "losses" : 13,
+          "targetLeft" : 344
+        },
+        "result" : "主战坦克 损失 13（剩余 344）"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 30.6,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 1.13,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.13,
+          "base" : 86965,
+          "typeBonus" : 1.55,
+          "armor" : 8.85,
+          "perUnit" : 431.98,
+          "total" : 148602,
+          "armorAbsorbed" : 3044,
+          "real" : 148602,
+          "losses" : 977,
+          "targetLeft" : 2645
+        },
+        "result" : "步兵 损失 977（剩余 2645）"
+      }, {
+        "actor" : "防守方·步兵",
+        "pos" : 29.47,
+        "action" : "攻击",
+        "target" : "进攻方·主战坦克",
+        "dist" : 1.13,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 48403,
+          "typeBonus" : 1.0,
+          "skillBonus" : 4792,
+          "armor" : 146.16,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 47919,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "防守方·碉堡（30 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·榴弹炮阵地（20 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·岸防导弹（10 座）",
+        "action" : "待机（射程外无目标）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 344,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 2645,
+          "装甲车" : 0,
+          "主战坦克" : 129,
+          "机器狗" : 0,
+          "碉堡" : "30 座",
+          "榴弹炮阵地" : "20 座",
+          "岸防导弹" : "10 座",
+          "城墙耐久" : 8937500
+        }
+      }
+    }, {
+      "round" : 8,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 32.45,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 2.98,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.12,
+          "base" : 18478,
+          "typeBonus" : 1.4,
+          "armor" : 8.85,
+          "perUnit" : 207.48,
+          "total" : 27803,
+          "armorAbsorbed" : 1186,
+          "real" : 27803,
+          "losses" : 182,
+          "targetLeft" : 2463
+        },
+        "result" : "步兵 损失 182（剩余 2463）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 26.1,
+        "action" : "攻击",
+        "target" : "进攻方·主战坦克",
+        "dist" : 4.5,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 25968,
+          "typeBonus" : 1.55,
+          "armor" : 146.16,
+          "perUnit" : 134.65,
+          "total" : 19107,
+          "armorAbsorbed" : 18855,
+          "real" : 19107,
+          "losses" : 10,
+          "targetLeft" : 334
+        },
+        "result" : "主战坦克 损失 10（剩余 334）"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 30.6,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 1.13,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.13,
+          "base" : 84437,
+          "typeBonus" : 1.55,
+          "armor" : 8.85,
+          "perUnit" : 431.98,
+          "total" : 144282,
+          "armorAbsorbed" : 2956,
+          "real" : 144282,
+          "losses" : 949,
+          "targetLeft" : 1514
+        },
+        "result" : "步兵 损失 949（剩余 1514）"
+      }, {
+        "actor" : "防守方·步兵",
+        "pos" : 29.47,
+        "action" : "攻击",
+        "target" : "进攻方·主战坦克",
+        "dist" : 1.13,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 27706,
+          "typeBonus" : 1.0,
+          "armor" : 146.16,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 24936,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "防守方·碉堡（30 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·榴弹炮阵地（20 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·岸防导弹（10 座）",
+        "action" : "待机（射程外无目标）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 334,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 1514,
+          "装甲车" : 0,
+          "主战坦克" : 129,
+          "机器狗" : 0,
+          "碉堡" : "30 座",
+          "榴弹炮阵地" : "20 座",
+          "岸防导弹" : "10 座",
+          "城墙耐久" : 8937500
+        }
+      }
+    }, {
+      "round" : 9,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 32.45,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 2.98,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.12,
+          "base" : 18478,
+          "typeBonus" : 1.4,
+          "armor" : 8.85,
+          "perUnit" : 207.48,
+          "total" : 27803,
+          "armorAbsorbed" : 1186,
+          "real" : 27803,
+          "losses" : 182,
+          "targetLeft" : 1332
+        },
+        "result" : "步兵 损失 182（剩余 1332）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 26.1,
+        "action" : "攻击",
+        "target" : "进攻方·主战坦克",
+        "dist" : 4.5,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 25968,
+          "typeBonus" : 1.55,
+          "armor" : 146.16,
+          "perUnit" : 134.65,
+          "total" : 19107,
+          "armorAbsorbed" : 18855,
+          "real" : 19107,
+          "losses" : 10,
+          "targetLeft" : 324
+        },
+        "result" : "主战坦克 损失 10（剩余 324）"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 30.6,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 1.13,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.13,
+          "base" : 81909,
+          "typeBonus" : 1.55,
+          "armor" : 8.85,
+          "perUnit" : 431.98,
+          "total" : 139962,
+          "armorAbsorbed" : 2867,
+          "real" : 139962,
+          "losses" : 920,
+          "targetLeft" : 412
+        },
+        "result" : "步兵 损失 920（剩余 412）"
+      }, {
+        "actor" : "防守方·步兵",
+        "pos" : 29.47,
+        "action" : "攻击",
+        "target" : "进攻方·主战坦克",
+        "dist" : 1.13,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 7540,
+          "typeBonus" : 1.0,
+          "armor" : 146.16,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 6786,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "防守方·碉堡（30 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·榴弹炮阵地（20 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·岸防导弹（10 座）",
+        "action" : "待机（射程外无目标）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 324,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 412,
+          "装甲车" : 0,
+          "主战坦克" : 129,
+          "机器狗" : 0,
+          "碉堡" : "30 座",
+          "榴弹炮阵地" : "20 座",
+          "岸防导弹" : "10 座",
+          "城墙耐久" : 8937500
+        }
+      }
+    }, {
+      "round" : 10,
+      "declarations" : [ "第10回合 防守方军官寇帅发动技能【势如破竹】II：防守方全军攻击 +10%（本回合生效，每3回合爆发1次）" ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 32.45,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 2.98,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.12,
+          "base" : 18478,
+          "typeBonus" : 1.4,
+          "armor" : 8.85,
+          "perUnit" : 207.48,
+          "total" : 27803,
+          "armorAbsorbed" : 1186,
+          "real" : 27803,
+          "losses" : 182,
+          "targetLeft" : 230
+        },
+        "result" : "步兵 损失 182（剩余 230）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 26.1,
+        "action" : "攻击",
+        "target" : "进攻方·主战坦克",
+        "dist" : 4.5,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 25968,
+          "typeBonus" : 1.55,
+          "skillBonus" : 3985,
+          "armor" : 146.16,
+          "perUnit" : 162.73,
+          "total" : 23092,
+          "armorAbsorbed" : 18855,
+          "real" : 23092,
+          "losses" : 13,
+          "targetLeft" : 311
+        },
+        "result" : "主战坦克 损失 13（剩余 311）"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 30.6,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 1.13,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.13,
+          "base" : 78623,
+          "typeBonus" : 1.55,
+          "armor" : 8.85,
+          "perUnit" : 431.98,
+          "total" : 134346,
+          "armorAbsorbed" : 2752,
+          "real" : 134346,
+          "losses" : 883,
+          "targetLeft" : 0
+        },
+        "result" : "步兵 全灭",
+        "splash" : {
+          "actor" : "进攻方·主战坦克",
+          "action" : "溅射（溢出 99386 ×50%）",
+          "target" : "防守方·主战坦克",
+          "result" : "主战坦克 损失 29（剩余 100）"
+        }
+      }, {
+        "actor" : "防守方·碉堡（30 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·榴弹炮阵地（20 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·岸防导弹（10 座）",
+        "action" : "待机（射程外无目标）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 311,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 100,
+          "机器狗" : 0,
+          "碉堡" : "30 座",
+          "榴弹炮阵地" : "20 座",
+          "岸防导弹" : "10 座",
+          "城墙耐久" : 8937500
+        }
+      }
+    }, {
+      "round" : 11,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 32.45,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 6.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.03,
+          "base" : 18478,
+          "typeBonus" : 1.4,
+          "armor" : 141.6,
+          "perUnit" : 57.36,
+          "total" : 7686,
+          "armorAbsorbed" : 18974,
+          "real" : 7686,
+          "losses" : 4,
+          "targetLeft" : 96
+        },
+        "result" : "主战坦克 损失 4（剩余 96）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 26.1,
+        "action" : "攻击",
+        "target" : "进攻方·主战坦克",
+        "dist" : 4.5,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 19325,
+          "typeBonus" : 1.55,
+          "armor" : 146.16,
+          "perUnit" : 134.65,
+          "total" : 14219,
+          "armorAbsorbed" : 14031,
+          "real" : 14219,
+          "losses" : 8,
+          "targetLeft" : 303
+        },
+        "result" : "主战坦克 损失 8（剩余 303）"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 30.6,
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 4.5,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 76600,
+          "typeBonus" : 1.55,
+          "armor" : 141.6,
+          "perUnit" : 211.06,
+          "total" : 63953,
+          "armorAbsorbed" : 42905,
+          "real" : 63953,
+          "losses" : 38,
+          "targetLeft" : 58
+        },
+        "result" : "主战坦克 损失 38（剩余 58）"
+      }, {
+        "actor" : "防守方·碉堡（30 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·榴弹炮阵地（20 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·岸防导弹（10 座）",
+        "action" : "待机（射程外无目标）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 303,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 58,
+          "机器狗" : 0,
+          "碉堡" : "30 座",
+          "榴弹炮阵地" : "20 座",
+          "岸防导弹" : "10 座",
+          "城墙耐久" : 8937500
+        }
+      }
+    }, {
+      "round" : 12,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 32.45,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 6.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.03,
+          "base" : 18478,
+          "typeBonus" : 1.4,
+          "armor" : 141.6,
+          "perUnit" : 57.36,
+          "total" : 7686,
+          "armorAbsorbed" : 18974,
+          "real" : 7686,
+          "losses" : 4,
+          "targetLeft" : 54
+        },
+        "result" : "主战坦克 损失 4（剩余 54）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 26.1,
+        "action" : "攻击",
+        "target" : "进攻方·主战坦克",
+        "dist" : 4.5,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 10870,
+          "typeBonus" : 1.55,
+          "armor" : 146.16,
+          "perUnit" : 134.65,
+          "total" : 7998,
+          "armorAbsorbed" : 7893,
+          "real" : 7998,
+          "losses" : 4,
+          "targetLeft" : 299
+        },
+        "result" : "主战坦克 损失 4（剩余 299）"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 30.6,
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 4.5,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 75589,
+          "typeBonus" : 1.55,
+          "armor" : 141.6,
+          "perUnit" : 211.06,
+          "total" : 63108,
+          "armorAbsorbed" : 42338,
+          "real" : 63108,
+          "losses" : 37,
+          "targetLeft" : 17
+        },
+        "result" : "主战坦克 损失 37（剩余 17）"
+      }, {
+        "actor" : "防守方·碉堡（30 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·榴弹炮阵地（20 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·岸防导弹（10 座）",
+        "action" : "待机（射程外无目标）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 299,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 17,
+          "机器狗" : 0,
+          "碉堡" : "30 座",
+          "榴弹炮阵地" : "20 座",
+          "岸防导弹" : "10 座",
+          "城墙耐久" : 8937500
+        }
+      }
+    }, {
+      "round" : 13,
+      "declarations" : [ "第13回合 防守方军官寇帅发动技能【势如破竹】II：防守方全军攻击 +10%（本回合生效，每3回合爆发1次）" ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 32.45,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 6.35,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.03,
+          "base" : 18478,
+          "typeBonus" : 1.4,
+          "armor" : 141.6,
+          "perUnit" : 57.36,
+          "total" : 7686,
+          "armorAbsorbed" : 18974,
+          "real" : 7686,
+          "losses" : 4,
+          "targetLeft" : 13
+        },
+        "result" : "主战坦克 损失 4（剩余 13）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 26.1,
+        "action" : "攻击",
+        "target" : "进攻方·主战坦克",
+        "dist" : 4.5,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 2617,
+          "typeBonus" : 1.55,
+          "skillBonus" : 402,
+          "armor" : 146.16,
+          "perUnit" : 162.73,
+          "total" : 2327,
+          "armorAbsorbed" : 1900,
+          "real" : 2327,
+          "losses" : 1,
+          "targetLeft" : 298
+        },
+        "result" : "主战坦克 损失 1（剩余 298）"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 30.6,
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 4.5,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 75336,
+          "typeBonus" : 1.55,
+          "armor" : 141.6,
+          "perUnit" : 211.06,
+          "total" : 62897,
+          "armorAbsorbed" : 42197,
+          "real" : 62897,
+          "losses" : 37,
+          "targetLeft" : 0
+        },
+        "result" : "主战坦克 全灭",
+        "splash" : {
+          "actor" : "进攻方·主战坦克",
+          "action" : "溅射（溢出 41161 ×50%）",
+          "target" : "防守方·碉堡",
+          "result" : "碉堡 损失 17（剩余 13）"
+        }
+      }, {
+        "actor" : "防守方·碉堡（13 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·榴弹炮阵地（20 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·岸防导弹（10 座）",
+        "action" : "待机（射程外无目标）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 298,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 0,
+          "机器狗" : 0,
+          "碉堡" : "13 座",
+          "榴弹炮阵地" : "20 座",
+          "岸防导弹" : "10 座",
+          "城墙耐久" : 8937500
+        }
+      }
+    }, {
+      "round" : 14,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 22.01,
+        "move" : {
+          "from" : 32.45,
+          "to" : 22.01,
+          "dist" : 10.44
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 21.9,
+        "move" : {
+          "from" : 30.6,
+          "to" : 21.9,
+          "dist" : 8.7
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "防守方·碉堡（13 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·榴弹炮阵地（20 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·岸防导弹（10 座）",
+        "action" : "待机（射程外无目标）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 298,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 0,
+          "机器狗" : 0,
+          "碉堡" : "13 座",
+          "榴弹炮阵地" : "20 座",
+          "岸防导弹" : "10 座",
+          "城墙耐久" : 8937500
+        }
+      }
+    }, {
+      "round" : 15,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 11.57,
+        "move" : {
+          "from" : 22.01,
+          "to" : 11.57,
+          "dist" : 10.44
+        },
+        "action" : "攻击",
+        "target" : "防守方·岸防导弹",
+        "dist" : 11.57,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.89,
+          "base" : 18478,
+          "typeBonus" : 1.5,
+          "armor" : 20.0,
+          "perUnit" : 164.4,
+          "total" : 22030,
+          "armorAbsorbed" : 2680,
+          "real" : 22030,
+          "losses" : 18,
+          "targetLeft" : 0
+        },
+        "result" : "岸防导弹 全灭",
+        "splash" : {
+          "actor" : "进攻方·突击炮",
+          "action" : "溅射（溢出 10030 ×50%）",
+          "target" : "防守方·榴弹炮阵地",
+          "result" : "榴弹炮阵地 损失 3（剩余 17）"
+        }
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 13.2,
+        "move" : {
+          "from" : 21.9,
+          "to" : 13.2,
+          "dist" : 8.7
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "防守方·碉堡（13 座）",
+        "action" : "待机（射程外无目标）"
+      }, {
+        "actor" : "防守方·榴弹炮阵地（17 座）",
+        "action" : "待机（射程外无目标）"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 298,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 0,
+          "机器狗" : 0,
+          "碉堡" : "13 座",
+          "榴弹炮阵地" : "17 座",
+          "城墙耐久" : 8937500
+        }
+      }
+    }, {
+      "round" : 16,
+      "declarations" : [ "第16回合 防守方军官寇帅发动技能【势如破竹】II：防守方全军攻击 +10%（本回合生效，每3回合爆发1次）" ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 1.13,
+        "move" : {
+          "from" : 11.57,
+          "to" : 1.13,
+          "dist" : 10.44
+        },
+        "action" : "攻击",
+        "target" : "防守方·碉堡",
+        "dist" : 1.13,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.17,
+          "base" : 18478,
+          "typeBonus" : 1.5,
+          "armor" : 30.0,
+          "perUnit" : 212.0,
+          "total" : 28408,
+          "armorAbsorbed" : 4020,
+          "real" : 28408,
+          "losses" : 23,
+          "targetLeft" : 0
+        },
+        "result" : "碉堡 全灭",
+        "splash" : {
+          "actor" : "进攻方·突击炮",
+          "action" : "溅射（溢出 12808 ×50%）",
+          "target" : "防守方·榴弹炮阵地",
+          "result" : "榴弹炮阵地 损失 4（剩余 13）"
+        }
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 4.49,
+        "move" : {
+          "from" : 13.2,
+          "to" : 4.49,
+          "dist" : 8.7
+        },
+        "action" : "攻击",
+        "target" : "防守方·榴弹炮阵地",
+        "dist" : 4.49,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 75336,
+          "typeBonus" : 1.15,
+          "armor" : 30.0,
+          "perUnit" : 231.77,
+          "total" : 69068,
+          "armorAbsorbed" : 8940,
+          "real" : 69068,
+          "losses" : 46,
+          "targetLeft" : 0
+        },
+        "result" : "榴弹炮阵地 全灭"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 298,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 0,
+          "机器狗" : 0,
+          "城墙耐久" : 8937500
+        }
+      }
+    }, {
+      "round" : 17,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 0.0,
+        "move" : {
+          "from" : 1.13,
+          "to" : 0.0,
+          "dist" : 1.13
+        },
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 18478,
+          "typeBonus" : 1.5,
+          "armor" : 0.0,
+          "perUnit" : 248.21,
+          "total" : 33260,
+          "armorAbsorbed" : 0,
+          "real" : 33260
+        },
+        "result" : "对城墙造成伤害 33260.13"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 0.0,
+        "move" : {
+          "from" : 4.49,
+          "to" : 0.0,
+          "dist" : 4.49
+        },
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 75336,
+          "typeBonus" : 1.15,
+          "armor" : 0.0,
+          "perUnit" : 348.87,
+          "total" : 103964,
+          "armorAbsorbed" : 0,
+          "real" : 103964
+        },
+        "result" : "对城墙造成伤害 103964.1"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 298,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 0,
+          "机器狗" : 0,
+          "城墙耐久" : 8800276
+        }
+      }
+    }, {
+      "round" : 18,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 18478,
+          "typeBonus" : 1.5,
+          "armor" : 0.0,
+          "perUnit" : 248.21,
+          "total" : 33260,
+          "armorAbsorbed" : 0,
+          "real" : 33260
+        },
+        "result" : "对城墙造成伤害 33260.13"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 75336,
+          "typeBonus" : 1.15,
+          "armor" : 0.0,
+          "perUnit" : 348.87,
+          "total" : 103964,
+          "armorAbsorbed" : 0,
+          "real" : 103964
+        },
+        "result" : "对城墙造成伤害 103964.1"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 298,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 0,
+          "机器狗" : 0,
+          "城墙耐久" : 8663052
+        }
+      }
+    }, {
+      "round" : 19,
+      "declarations" : [ "第19回合 防守方军官寇帅发动技能【势如破竹】II：防守方全军攻击 +10%（本回合生效，每3回合爆发1次）" ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 18478,
+          "typeBonus" : 1.5,
+          "armor" : 0.0,
+          "perUnit" : 248.21,
+          "total" : 33260,
+          "armorAbsorbed" : 0,
+          "real" : 33260
+        },
+        "result" : "对城墙造成伤害 33260.13"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 75336,
+          "typeBonus" : 1.15,
+          "armor" : 0.0,
+          "perUnit" : 348.87,
+          "total" : 103964,
+          "armorAbsorbed" : 0,
+          "real" : 103964
+        },
+        "result" : "对城墙造成伤害 103964.1"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 298,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 0,
+          "机器狗" : 0,
+          "城墙耐久" : 8525827
+        }
+      }
+    }, {
+      "round" : 20,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 18478,
+          "typeBonus" : 1.5,
+          "armor" : 0.0,
+          "perUnit" : 248.21,
+          "total" : 33260,
+          "armorAbsorbed" : 0,
+          "real" : 33260
+        },
+        "result" : "对城墙造成伤害 33260.13"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 75336,
+          "typeBonus" : 1.15,
+          "armor" : 0.0,
+          "perUnit" : 348.87,
+          "total" : 103964,
+          "armorAbsorbed" : 0,
+          "real" : 103964
+        },
+        "result" : "对城墙造成伤害 103964.1"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 298,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 0,
+          "机器狗" : 0,
+          "城墙耐久" : 8388603
+        }
+      }
+    }, {
+      "round" : 21,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 18478,
+          "typeBonus" : 1.5,
+          "armor" : 0.0,
+          "perUnit" : 248.21,
+          "total" : 33260,
+          "armorAbsorbed" : 0,
+          "real" : 33260
+        },
+        "result" : "对城墙造成伤害 33260.13"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 75336,
+          "typeBonus" : 1.15,
+          "armor" : 0.0,
+          "perUnit" : 348.87,
+          "total" : 103964,
+          "armorAbsorbed" : 0,
+          "real" : 103964
+        },
+        "result" : "对城墙造成伤害 103964.1"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 298,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 0,
+          "机器狗" : 0,
+          "城墙耐久" : 8251379
+        }
+      }
+    }, {
+      "round" : 22,
+      "declarations" : [ "第22回合 防守方军官寇帅发动技能【势如破竹】II：防守方全军攻击 +10%（本回合生效，每3回合爆发1次）" ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 18478,
+          "typeBonus" : 1.5,
+          "armor" : 0.0,
+          "perUnit" : 248.21,
+          "total" : 33260,
+          "armorAbsorbed" : 0,
+          "real" : 33260
+        },
+        "result" : "对城墙造成伤害 33260.13"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 75336,
+          "typeBonus" : 1.15,
+          "armor" : 0.0,
+          "perUnit" : 348.87,
+          "total" : 103964,
+          "armorAbsorbed" : 0,
+          "real" : 103964
+        },
+        "result" : "对城墙造成伤害 103964.1"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 298,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 0,
+          "机器狗" : 0,
+          "城墙耐久" : 8114155
+        }
+      }
+    }, {
+      "round" : 23,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 18478,
+          "typeBonus" : 1.5,
+          "armor" : 0.0,
+          "perUnit" : 248.21,
+          "total" : 33260,
+          "armorAbsorbed" : 0,
+          "real" : 33260
+        },
+        "result" : "对城墙造成伤害 33260.13"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 75336,
+          "typeBonus" : 1.15,
+          "armor" : 0.0,
+          "perUnit" : 348.87,
+          "total" : 103964,
+          "armorAbsorbed" : 0,
+          "real" : 103964
+        },
+        "result" : "对城墙造成伤害 103964.1"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 298,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 0,
+          "机器狗" : 0,
+          "城墙耐久" : 7976930
+        }
+      }
+    }, {
+      "round" : 24,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 18478,
+          "typeBonus" : 1.5,
+          "armor" : 0.0,
+          "perUnit" : 248.21,
+          "total" : 33260,
+          "armorAbsorbed" : 0,
+          "real" : 33260
+        },
+        "result" : "对城墙造成伤害 33260.13"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 75336,
+          "typeBonus" : 1.15,
+          "armor" : 0.0,
+          "perUnit" : 348.87,
+          "total" : 103964,
+          "armorAbsorbed" : 0,
+          "real" : 103964
+        },
+        "result" : "对城墙造成伤害 103964.1"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 298,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 0,
+          "机器狗" : 0,
+          "城墙耐久" : 7839706
+        }
+      }
+    }, {
+      "round" : 25,
+      "declarations" : [ "第25回合 防守方军官寇帅发动技能【势如破竹】II：防守方全军攻击 +10%（本回合生效，每3回合爆发1次）" ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 18478,
+          "typeBonus" : 1.5,
+          "armor" : 0.0,
+          "perUnit" : 248.21,
+          "total" : 33260,
+          "armorAbsorbed" : 0,
+          "real" : 33260
+        },
+        "result" : "对城墙造成伤害 33260.13"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 75336,
+          "typeBonus" : 1.15,
+          "armor" : 0.0,
+          "perUnit" : 348.87,
+          "total" : 103964,
+          "armorAbsorbed" : 0,
+          "real" : 103964
+        },
+        "result" : "对城墙造成伤害 103964.1"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 298,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 0,
+          "机器狗" : 0,
+          "城墙耐久" : 7702482
+        }
+      }
+    }, {
+      "round" : 26,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 18478,
+          "typeBonus" : 1.5,
+          "armor" : 0.0,
+          "perUnit" : 248.21,
+          "total" : 33260,
+          "armorAbsorbed" : 0,
+          "real" : 33260
+        },
+        "result" : "对城墙造成伤害 33260.13"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 75336,
+          "typeBonus" : 1.15,
+          "armor" : 0.0,
+          "perUnit" : 348.87,
+          "total" : 103964,
+          "armorAbsorbed" : 0,
+          "real" : 103964
+        },
+        "result" : "对城墙造成伤害 103964.1"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 298,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 0,
+          "机器狗" : 0,
+          "城墙耐久" : 7565258
+        }
+      }
+    }, {
+      "round" : 27,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 18478,
+          "typeBonus" : 1.5,
+          "armor" : 0.0,
+          "perUnit" : 248.21,
+          "total" : 33260,
+          "armorAbsorbed" : 0,
+          "real" : 33260
+        },
+        "result" : "对城墙造成伤害 33260.13"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 75336,
+          "typeBonus" : 1.15,
+          "armor" : 0.0,
+          "perUnit" : 348.87,
+          "total" : 103964,
+          "armorAbsorbed" : 0,
+          "real" : 103964
+        },
+        "result" : "对城墙造成伤害 103964.1"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 298,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 0,
+          "机器狗" : 0,
+          "城墙耐久" : 7428033
+        }
+      }
+    }, {
+      "round" : 28,
+      "declarations" : [ "第28回合 防守方军官寇帅发动技能【势如破竹】II：防守方全军攻击 +10%（本回合生效，每3回合爆发1次）", "第28回合起进入白热化：每回合双方攻击 +10%、防御 -10%，回合越久差距越大。" ],
+      "heat" : {
+        "stacks" : 1,
+        "atkMult" : 1.1,
+        "armorMult" : 0.9,
+        "round" : 28
+      },
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 20326,
+          "typeBonus" : 1.5,
+          "armor" : 0.0,
+          "perUnit" : 273.03,
+          "total" : 36586,
+          "armorAbsorbed" : 0,
+          "real" : 36586
+        },
+        "result" : "对城墙造成伤害 36586.14"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 82870,
+          "typeBonus" : 1.15,
+          "armor" : 0.0,
+          "perUnit" : 383.76,
+          "total" : 114361,
+          "armorAbsorbed" : 0,
+          "real" : 114361
+        },
+        "result" : "对城墙造成伤害 114360.51"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 298,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 0,
+          "机器狗" : 0,
+          "城墙耐久" : 7277087
+        }
+      }
+    }, {
+      "round" : 29,
+      "declarations" : [ ],
+      "heat" : {
+        "stacks" : 2,
+        "atkMult" : 1.21,
+        "armorMult" : 0.81,
+        "round" : 29
+      },
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 22358,
+          "typeBonus" : 1.5,
+          "crit" : 1.5,
+          "armor" : 0.0,
+          "perUnit" : 450.5,
+          "total" : 60367,
+          "armorAbsorbed" : 0,
+          "real" : 60367
+        },
+        "result" : "对城墙造成伤害 60367.13"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 91157,
+          "typeBonus" : 1.15,
+          "armor" : 0.0,
+          "perUnit" : 422.14,
+          "total" : 125797,
+          "armorAbsorbed" : 0,
+          "real" : 125797
+        },
+        "result" : "对城墙造成伤害 125796.57"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 298,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 0,
+          "机器狗" : 0,
+          "城墙耐久" : 7090923
+        }
+      }
+    }, {
+      "round" : 30,
+      "declarations" : [ ],
+      "heat" : {
+        "stacks" : 3,
+        "atkMult" : 1.331,
+        "armorMult" : 0.729,
+        "round" : 30
+      },
+      "actions" : [ {
+        "actor" : "进攻方·突击炮",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 24594,
+          "typeBonus" : 1.5,
+          "armor" : 0.0,
+          "perUnit" : 330.37,
+          "total" : 44269,
+          "armorAbsorbed" : 0,
+          "real" : 44269
+        },
+        "result" : "对城墙造成伤害 44269.23"
+      }, {
+        "actor" : "进攻方·主战坦克",
+        "pos" : 0.0,
+        "action" : "攻击",
+        "target" : "防守方·城墙",
+        "dist" : 0.0,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.2,
+          "base" : 100273,
+          "typeBonus" : 1.15,
+          "armor" : 0.0,
+          "perUnit" : 464.35,
+          "total" : 138376,
+          "armorAbsorbed" : 0,
+          "real" : 138376
+        },
+        "result" : "对城墙造成伤害 138376.22"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "主战坦克" : 298,
+          "突击炮" : 134,
+          "机器狗" : 0
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "装甲车" : 0,
+          "主战坦克" : 0,
+          "机器狗" : 0,
+          "城墙耐久" : 6908278
+        }
+      }
+    } ],
+    "lossReport" : [ {
+      "lines" : [ {
+        "kind" : "troop",
+        "troopType" : 7,
+        "name" : "主战坦克",
+        "label" : "主战坦克",
+        "start" : 400,
+        "end" : 298
+      }, {
+        "kind" : "troop",
+        "troopType" : 6,
+        "name" : "突击炮",
+        "label" : "突击炮",
+        "start" : 200,
+        "end" : 134
+      }, {
+        "kind" : "troop",
+        "troopType" : 19,
+        "name" : "机器狗",
+        "label" : "机器狗",
+        "start" : 500,
+        "end" : 0
+      } ],
+      "side" : "进攻方"
+    }, {
+      "lines" : [ {
+        "kind" : "troop",
+        "troopType" : 1,
+        "name" : "步兵",
+        "label" : "步兵",
+        "start" : 5000,
+        "end" : 0
+      }, {
+        "kind" : "troop",
+        "troopType" : 4,
+        "name" : "装甲车",
+        "label" : "装甲车",
+        "start" : 300,
+        "end" : 0
+      }, {
+        "kind" : "troop",
+        "troopType" : 7,
+        "name" : "主战坦克",
+        "label" : "主战坦克",
+        "start" : 300,
+        "end" : 0
+      }, {
+        "kind" : "troop",
+        "troopType" : 19,
+        "name" : "机器狗",
+        "label" : "机器狗",
+        "start" : 400,
+        "end" : 0
+      }, {
+        "kind" : "defense",
+        "name" : "碉堡",
+        "start" : 30,
+        "end" : 0,
+        "armor" : 30.0
+      }, {
+        "kind" : "defense",
+        "name" : "榴弹炮阵地",
+        "start" : 20,
+        "end" : 0,
+        "armor" : 30.0
+      }, {
+        "kind" : "defense",
+        "name" : "岸防导弹",
+        "start" : 10,
+        "end" : 0,
+        "armor" : 20.0
+      }, {
+        "kind" : "wall",
+        "name" : "城墙",
+        "label" : "城墙",
+        "startHp" : 8937500,
+        "endHp" : 6908278,
+        "infinite" : false,
+        "armor" : 0.0
+      } ],
+      "side" : "防守方"
+    } ]
+  }
+}

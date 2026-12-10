@@ -1,0 +1,2053 @@
+{
+  "input" : {
+    "attacker" : {
+      "name" : "进攻方",
+      "raceId" : 1,
+      "units" : [ {
+        "troopType" : 1,
+        "count" : 2000,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      }, {
+        "troopType" : 6,
+        "count" : 300,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      }, {
+        "troopType" : 4,
+        "count" : 200,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      } ],
+      "formationId" : 1,
+      "formationLevel" : 3,
+      "officer" : {
+        "name" : "李明",
+        "mil" : 60,
+        "scholar" : 40,
+        "logi" : 30,
+        "skills" : [ {
+          "id" : 1,
+          "level" : 2
+        }, {
+          "id" : 11,
+          "level" : 1
+        } ]
+      },
+      "techs" : {
+        "武器" : 3,
+        "装甲" : 2,
+        "火控" : 1,
+        "推进" : 2,
+        "生命" : 2
+      },
+      "wallHp" : 0,
+      "wallArmor" : 0,
+      "wallLabel" : null,
+      "defense" : null
+    },
+    "defender" : {
+      "name" : "野地守军",
+      "raceId" : null,
+      "units" : [ {
+        "troopType" : 1,
+        "count" : 1500,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      }, {
+        "troopType" : 7,
+        "count" : 120,
+        "label" : null,
+        "atkOverride" : null,
+        "armorOverride" : null,
+        "speedOverride" : null,
+        "hpOverride" : null,
+        "rangeOverride" : null,
+        "vsGroundOverride" : null,
+        "vsAirOverride" : null,
+        "vsSeaOverride" : null,
+        "vsFortOverride" : null
+      } ],
+      "formationId" : 2,
+      "formationLevel" : 2,
+      "officer" : {
+        "name" : "野地队长",
+        "mil" : 30,
+        "scholar" : 20,
+        "logi" : 10,
+        "skills" : [ {
+          "id" : 2,
+          "level" : 1
+        } ]
+      },
+      "techs" : {
+        "武器" : 1,
+        "装甲" : 1,
+        "火控" : 1,
+        "推进" : 1,
+        "生命" : 1
+      },
+      "wallHp" : 0,
+      "wallArmor" : 0,
+      "wallLabel" : null,
+      "defense" : null
+    },
+    "attackerOfficerId" : 1001,
+    "conquest" : false,
+    "maxRounds" : 30
+  },
+  "output" : {
+    "winner" : "ATTACKER",
+    "totalRounds" : 13,
+    "attackerLossByType" : {
+      "1" : 409,
+      "4" : 194
+    },
+    "defenderLossByType" : {
+      "1" : 1500,
+      "7" : 120
+    },
+    "battlefield" : {
+      "length" : 29.34,
+      "maxRange" : 11.0,
+      "attackerFastest" : 11.67,
+      "defenderFastest" : 5.67,
+      "note" : "战场初始化完毕：一维战场长度 29.34（加成后最远射程 11 + 进攻方最快速度 11.67 + 防守方最快速度 5.67 + 1）。进攻方起点 29.34，防守方与城防武器起点 0。首回合进攻方不攻击。 阵法克制：进攻方【天覆阵】大克防守方【地载阵】→ 进攻方全程伤害 ×1.10。 进攻方阵法【天覆阵】Lv3：攻击+28%。 防守方阵法【地载阵】Lv2：防御+24%。 第28回合起进入白热化：每回合双方攻击 +10%、防御 -10%。"
+    },
+    "panels" : [ {
+      "side" : "进攻方",
+      "name" : "进攻方",
+      "officer" : "李明（军事60/学识40/后勤30）",
+      "officerName" : "李明",
+      "officerStats" : {
+        "mil" : 60,
+        "scholar" : 40,
+        "logi" : 30
+      },
+      "officerSkills" : [ {
+        "id" : 1,
+        "level" : 2
+      }, {
+        "id" : 11,
+        "level" : 1
+      } ],
+      "formation" : "天覆阵 3级",
+      "formationId" : 1,
+      "formationLevel" : 3,
+      "formationName" : "天覆阵",
+      "formationBonus" : {
+        "initiative" : 0.0,
+        "def" : 1.0,
+        "hp" : 1.0,
+        "atk" : 1.28,
+        "range" : 0.0,
+        "speed" : 1.0
+      },
+      "formationCounter" : {
+        "mult" : 1.1,
+        "kind" : "大克",
+        "target" : "地载阵"
+      },
+      "raceId" : 1,
+      "raceName" : "朝蟒",
+      "raceBonus" : {
+        "counters" : "夜兔",
+        "critRateAdd" : 0.05,
+        "branchAttrMult" : 1.05,
+        "branch" : "陆军",
+        "rangeMult" : 1.0,
+        "finalDamageBonus" : 0.08,
+        "name" : "朝蟒",
+        "dodgeRateAdd" : 0.0
+      },
+      "techs" : {
+        "武器" : 3,
+        "装甲" : 2,
+        "火控" : 1,
+        "推进" : 2,
+        "生命" : 2
+      },
+      "units" : [ {
+        "troopType" : 1,
+        "name" : "步兵",
+        "label" : "步兵",
+        "phantom" : false,
+        "count" : 2000,
+        "atk" : 21.67,
+        "armor" : 7.31,
+        "speed" : 3.5,
+        "hp" : 121.8,
+        "range" : 1.1,
+        "raceBonus" : {
+          "rangeMult" : 1.0,
+          "branchAttrMult" : 1.05
+        },
+        "atkParts" : {
+          "base" : 10.0,
+          "race" : 0.5,
+          "officer" : 2.52,
+          "tech" : 3.91,
+          "formation" : 4.74,
+          "final" : 21.67
+        },
+        "atkFormula" : "攻击 10（基础） + 0.5（种族） + 2.52（军官） + 3.91（科技） + 4.74（阵法） = 21.67",
+        "armorParts" : {
+          "base" : 5.0,
+          "race" : 0.25,
+          "officer" : 0.84,
+          "tech" : 1.22,
+          "formation" : 0.0,
+          "final" : 7.31
+        },
+        "hpParts" : {
+          "base" : 100.0,
+          "race" : 5.0,
+          "officer" : 0.0,
+          "tech" : 16.8,
+          "formation" : 0.0,
+          "final" : 121.8
+        },
+        "speedParts" : {
+          "base" : 3.0,
+          "race" : 0.15,
+          "officer" : 0.28,
+          "tech" : 0.69,
+          "formation" : -0.62,
+          "final" : 3.5
+        },
+        "rangeParts" : {
+          "base" : 1.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 0.1,
+          "formation" : 0.0,
+          "final" : 1.1
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 5（基础） + 0.25（种族） + 0.84（军官） + 1.22（科技） + 0（阵法） = 7.31",
+          "rangeFormula" : "射程 1（基础） + 0（种族） + 0.1（火控科技） + 0（阵法） = 1.1",
+          "base" : {
+            "armor" : 5,
+            "atk" : 10,
+            "speed" : 3,
+            "range" : 1,
+            "hp" : 100
+          },
+          "atkParts" : {
+            "base" : 10.0,
+            "race" : 0.5,
+            "officer" : 2.52,
+            "tech" : 3.91,
+            "formation" : 4.74,
+            "final" : 21.67
+          },
+          "speedFormula" : "速度 3（基础） + 0.15（种族） + 0.28（军官） + 0.69（科技） + -0.62（阵法） = 3.5",
+          "atk" : "攻击 10（基础） + 0.5（种族） + 2.52（军官） + 3.91（科技） + 4.74（阵法） = 21.67",
+          "hpFormula" : "生命 100（基础） + 5（种族） + 0（军官） + 16.8（科技） + 0（阵法） = 121.8"
+        }
+      }, {
+        "troopType" : 6,
+        "name" : "突击炮",
+        "label" : "突击炮",
+        "phantom" : false,
+        "count" : 300,
+        "atk" : 129.99,
+        "armor" : 11.69,
+        "speed" : 7.0,
+        "hp" : 194.88,
+        "range" : 11.0,
+        "raceBonus" : {
+          "rangeMult" : 1.0,
+          "branchAttrMult" : 1.05
+        },
+        "atkParts" : {
+          "base" : 60.0,
+          "race" : 3.0,
+          "officer" : 15.12,
+          "tech" : 23.44,
+          "formation" : 28.44,
+          "final" : 129.99
+        },
+        "atkFormula" : "攻击 60（基础） + 3（种族） + 15.12（军官） + 23.44（科技） + 28.44（阵法） = 129.99",
+        "armorParts" : {
+          "base" : 8.0,
+          "race" : 0.4,
+          "officer" : 1.34,
+          "tech" : 1.95,
+          "formation" : 0.0,
+          "final" : 11.69
+        },
+        "hpParts" : {
+          "base" : 160.0,
+          "race" : 8.0,
+          "officer" : 0.0,
+          "tech" : 26.88,
+          "formation" : 0.0,
+          "final" : 194.88
+        },
+        "speedParts" : {
+          "base" : 6.0,
+          "race" : 0.3,
+          "officer" : 0.57,
+          "tech" : 1.37,
+          "formation" : -1.24,
+          "final" : 7.0
+        },
+        "rangeParts" : {
+          "base" : 10.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 1.0,
+          "formation" : 0.0,
+          "final" : 11.0
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 8（基础） + 0.4（种族） + 1.34（军官） + 1.95（科技） + 0（阵法） = 11.69",
+          "rangeFormula" : "射程 10（基础） + 0（种族） + 1（火控科技） + 0（阵法） = 11",
+          "base" : {
+            "armor" : 8,
+            "atk" : 60,
+            "speed" : 6,
+            "range" : 10,
+            "hp" : 160
+          },
+          "atkParts" : {
+            "base" : 60.0,
+            "race" : 3.0,
+            "officer" : 15.12,
+            "tech" : 23.44,
+            "formation" : 28.44,
+            "final" : 129.99
+          },
+          "speedFormula" : "速度 6（基础） + 0.3（种族） + 0.57（军官） + 1.37（科技） + -1.24（阵法） = 7",
+          "atk" : "攻击 60（基础） + 3（种族） + 15.12（军官） + 23.44（科技） + 28.44（阵法） = 129.99",
+          "hpFormula" : "生命 160（基础） + 8（种族） + 0（军官） + 26.88（科技） + 0（阵法） = 194.88"
+        }
+      }, {
+        "troopType" : 4,
+        "name" : "装甲车",
+        "label" : "装甲车",
+        "phantom" : false,
+        "count" : 200,
+        "atk" : 65.0,
+        "armor" : 58.46,
+        "speed" : 11.67,
+        "hp" : 341.04,
+        "range" : 5.5,
+        "raceBonus" : {
+          "rangeMult" : 1.0,
+          "branchAttrMult" : 1.05
+        },
+        "atkParts" : {
+          "base" : 30.0,
+          "race" : 1.5,
+          "officer" : 7.56,
+          "tech" : 11.72,
+          "formation" : 14.22,
+          "final" : 65.0
+        },
+        "atkFormula" : "攻击 30（基础） + 1.5（种族） + 7.56（军官） + 11.72（科技） + 14.22（阵法） = 65",
+        "armorParts" : {
+          "base" : 40.0,
+          "race" : 2.0,
+          "officer" : 6.72,
+          "tech" : 9.74,
+          "formation" : 0.0,
+          "final" : 58.46
+        },
+        "hpParts" : {
+          "base" : 280.0,
+          "race" : 14.0,
+          "officer" : 0.0,
+          "tech" : 47.04,
+          "formation" : 0.0,
+          "final" : 341.04
+        },
+        "speedParts" : {
+          "base" : 10.0,
+          "race" : 0.5,
+          "officer" : 0.95,
+          "tech" : 2.29,
+          "formation" : -2.06,
+          "final" : 11.67
+        },
+        "rangeParts" : {
+          "base" : 5.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 0.5,
+          "formation" : 0.0,
+          "final" : 5.5
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 40（基础） + 2（种族） + 6.72（军官） + 9.74（科技） + 0（阵法） = 58.46",
+          "rangeFormula" : "射程 5（基础） + 0（种族） + 0.5（火控科技） + 0（阵法） = 5.5",
+          "base" : {
+            "armor" : 40,
+            "atk" : 30,
+            "speed" : 10,
+            "range" : 5,
+            "hp" : 280
+          },
+          "atkParts" : {
+            "base" : 30.0,
+            "race" : 1.5,
+            "officer" : 7.56,
+            "tech" : 11.72,
+            "formation" : 14.22,
+            "final" : 65.0
+          },
+          "speedFormula" : "速度 10（基础） + 0.5（种族） + 0.95（军官） + 2.29（科技） + -2.06（阵法） = 11.67",
+          "atk" : "攻击 30（基础） + 1.5（种族） + 7.56（军官） + 11.72（科技） + 14.22（阵法） = 65",
+          "hpFormula" : "生命 280（基础） + 14（种族） + 0（军官） + 47.04（科技） + 0（阵法） = 341.04"
+        }
+      } ]
+    }, {
+      "side" : "防守方",
+      "name" : "野地守军",
+      "officer" : "野地队长（军事30/学识20/后勤10）",
+      "officerName" : "野地队长",
+      "officerStats" : {
+        "mil" : 30,
+        "scholar" : 20,
+        "logi" : 10
+      },
+      "officerSkills" : [ {
+        "id" : 2,
+        "level" : 1
+      } ],
+      "formation" : "地载阵 2级",
+      "formationId" : 2,
+      "formationLevel" : 2,
+      "formationName" : "地载阵",
+      "formationBonus" : {
+        "initiative" : 0.0,
+        "def" : 1.24,
+        "hp" : 1.0,
+        "atk" : 1.0,
+        "range" : 0.0,
+        "speed" : 1.0
+      },
+      "formationCounter" : {
+        "mult" : 1.0,
+        "kind" : "无",
+        "target" : "天覆阵"
+      },
+      "raceId" : null,
+      "raceName" : null,
+      "raceBonus" : { },
+      "techs" : {
+        "武器" : 1,
+        "装甲" : 1,
+        "火控" : 1,
+        "推进" : 1,
+        "生命" : 1
+      },
+      "units" : [ {
+        "troopType" : 1,
+        "name" : "步兵",
+        "label" : "步兵",
+        "phantom" : false,
+        "count" : 1500,
+        "atk" : 12.32,
+        "armor" : 7.37,
+        "speed" : 3.4,
+        "hp" : 108.0,
+        "range" : 1.1,
+        "atkParts" : {
+          "base" : 10.0,
+          "race" : 0.0,
+          "officer" : 1.2,
+          "tech" : 1.12,
+          "formation" : 0.0,
+          "final" : 12.32
+        },
+        "atkFormula" : "攻击 10（基础） + 0（种族） + 1.2（军官） + 1.12（科技） + 0（阵法） = 12.32",
+        "armorParts" : {
+          "base" : 5.0,
+          "race" : 0.0,
+          "officer" : 0.4,
+          "tech" : 0.54,
+          "formation" : 1.43,
+          "final" : 7.37
+        },
+        "hpParts" : {
+          "base" : 100.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 8.0,
+          "formation" : 0.0,
+          "final" : 108.0
+        },
+        "speedParts" : {
+          "base" : 3.0,
+          "race" : 0.0,
+          "officer" : 0.09,
+          "tech" : 0.31,
+          "formation" : 0.0,
+          "final" : 3.4
+        },
+        "rangeParts" : {
+          "base" : 1.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 0.1,
+          "formation" : 0.0,
+          "final" : 1.1
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 5（基础） + 0（种族） + 0.4（军官） + 0.54（科技） + 1.43（阵法） = 7.37",
+          "rangeFormula" : "射程 1（基础） + 0（种族） + 0.1（火控科技） + 0（阵法） = 1.1",
+          "base" : {
+            "armor" : 5,
+            "atk" : 10,
+            "speed" : 3,
+            "range" : 1,
+            "hp" : 100
+          },
+          "atkParts" : {
+            "base" : 10.0,
+            "race" : 0.0,
+            "officer" : 1.2,
+            "tech" : 1.12,
+            "formation" : 0.0,
+            "final" : 12.32
+          },
+          "speedFormula" : "速度 3（基础） + 0（种族） + 0.09（军官） + 0.31（科技） + 0（阵法） = 3.4",
+          "atk" : "攻击 10（基础） + 0（种族） + 1.2（军官） + 1.12（科技） + 0（阵法） = 12.32",
+          "hpFormula" : "生命 100（基础） + 0（种族） + 0（军官） + 8（科技） + 0（阵法） = 108"
+        }
+      }, {
+        "troopType" : 7,
+        "name" : "主战坦克",
+        "label" : "主战坦克",
+        "phantom" : false,
+        "count" : 120,
+        "atk" : 135.52,
+        "armor" : 117.85,
+        "speed" : 5.67,
+        "hp" : 1188.0,
+        "range" : 4.4,
+        "atkParts" : {
+          "base" : 110.0,
+          "race" : 0.0,
+          "officer" : 13.2,
+          "tech" : 12.32,
+          "formation" : 0.0,
+          "final" : 135.52
+        },
+        "atkFormula" : "攻击 110（基础） + 0（种族） + 13.2（军官） + 12.32（科技） + 0（阵法） = 135.52",
+        "armorParts" : {
+          "base" : 80.0,
+          "race" : 0.0,
+          "officer" : 6.4,
+          "tech" : 8.64,
+          "formation" : 22.81,
+          "final" : 117.85
+        },
+        "hpParts" : {
+          "base" : 1100.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 88.0,
+          "formation" : 0.0,
+          "final" : 1188.0
+        },
+        "speedParts" : {
+          "base" : 5.0,
+          "race" : 0.0,
+          "officer" : 0.15,
+          "tech" : 0.52,
+          "formation" : 0.0,
+          "final" : 5.67
+        },
+        "rangeParts" : {
+          "base" : 4.0,
+          "race" : 0.0,
+          "officer" : 0.0,
+          "tech" : 0.4,
+          "formation" : 0.0,
+          "final" : 4.4
+        },
+        "breakdown" : {
+          "armorFormula" : "装甲 80（基础） + 0（种族） + 6.4（军官） + 8.64（科技） + 22.81（阵法） = 117.85",
+          "rangeFormula" : "射程 4（基础） + 0（种族） + 0.4（火控科技） + 0（阵法） = 4.4",
+          "base" : {
+            "armor" : 80,
+            "atk" : 110,
+            "speed" : 5,
+            "range" : 4,
+            "hp" : 1100
+          },
+          "atkParts" : {
+            "base" : 110.0,
+            "race" : 0.0,
+            "officer" : 13.2,
+            "tech" : 12.32,
+            "formation" : 0.0,
+            "final" : 135.52
+          },
+          "speedFormula" : "速度 5（基础） + 0（种族） + 0.15（军官） + 0.52（科技） + 0（阵法） = 5.67",
+          "atk" : "攻击 110（基础） + 0（种族） + 13.2（军官） + 12.32（科技） + 0（阵法） = 135.52",
+          "hpFormula" : "生命 1100（基础） + 0（种族） + 0（军官） + 88（科技） + 0（阵法） = 1188"
+        }
+      } ]
+    } ],
+    "rounds" : [ {
+      "round" : 1,
+      "declarations" : [ "第1回合 进攻方军官李明发动技能【势如破竹】II：进攻方全军攻击 +10%（本回合生效，每3回合爆发1次）", "进攻方军官李明持有全程被动【还击】I：受到伤害时必定反击，反击伤害 ×0.6", "第1回合 防守方军官野地队长发动技能【固若金汤】I：防守方全军防御 +5%（本回合生效）" ],
+      "actions" : [ {
+        "actor" : "进攻方·装甲车",
+        "pos" : 17.67,
+        "move" : {
+          "from" : 29.34,
+          "to" : 17.67,
+          "dist" : 11.67
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "进攻方·突击炮",
+        "pos" : 22.33,
+        "move" : {
+          "from" : 29.34,
+          "to" : 22.33,
+          "dist" : 7.0
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 5.67,
+        "move" : {
+          "from" : 0.0,
+          "to" : 5.67,
+          "dist" : 5.67
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "进攻方·步兵",
+        "pos" : 25.84,
+        "move" : {
+          "from" : 29.34,
+          "to" : 25.84,
+          "dist" : 3.5
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "防守方·步兵",
+        "pos" : 3.4,
+        "move" : {
+          "from" : 0.0,
+          "to" : 3.4,
+          "dist" : 3.4
+        },
+        "action" : "移动"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "步兵" : 2000,
+          "突击炮" : 300,
+          "装甲车" : 200
+        },
+        "防守方" : {
+          "步兵" : 1500,
+          "主战坦克" : 120
+        }
+      }
+    }, {
+      "round" : 2,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·装甲车",
+        "pos" : 9.79,
+        "move" : {
+          "from" : 17.67,
+          "to" : 9.79,
+          "dist" : 7.88
+        },
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 4.13,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 12999,
+          "typeBonus" : 1.1,
+          "armor" : 117.85,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 12869,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·突击炮",
+        "pos" : 15.33,
+        "move" : {
+          "from" : 22.33,
+          "to" : 15.33,
+          "dist" : 7.0
+        },
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 9.67,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.85,
+          "base" : 38998,
+          "typeBonus" : 1.4,
+          "armor" : 117.85,
+          "perUnit" : 36.57,
+          "total" : 12070,
+          "armorAbsorbed" : 35355,
+          "real" : 12070,
+          "losses" : 10,
+          "targetLeft" : 110
+        },
+        "result" : "主战坦克 损失 10（剩余 110）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 6.49,
+        "move" : {
+          "from" : 5.67,
+          "to" : 6.49,
+          "dist" : 0.82
+        },
+        "action" : "攻击",
+        "target" : "进攻方·装甲车",
+        "dist" : 3.3,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 14907,
+          "typeBonus" : 1.55,
+          "armor" : 58.46,
+          "perUnit" : 130.59,
+          "total" : 14365,
+          "armorAbsorbed" : 6431,
+          "real" : 14365,
+          "losses" : 42,
+          "targetLeft" : 158
+        },
+        "result" : "装甲车 损失 42（剩余 158）",
+        "counter" : {
+          "actor" : "进攻方·装甲车",
+          "action" : "反击（还击技能 ×0.6）",
+          "target" : "防守方·主战坦克",
+          "dist" : 3.3,
+          "calc" : {
+            "formationCounter" : 1.1,
+            "decay" : 0.96,
+            "base" : 10269,
+            "typeBonus" : 1.1,
+            "crit" : 1.5,
+            "armor" : 117.85,
+            "perUnit" : 0.0,
+            "total" : 0,
+            "armorAbsorbed" : 16267,
+            "real" : 0
+          },
+          "result" : "装甲完全吸收，0 损失"
+        }
+      }, {
+        "actor" : "进攻方·步兵",
+        "pos" : 22.33,
+        "move" : {
+          "from" : 25.84,
+          "to" : 22.33,
+          "dist" : 3.5
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "防守方·步兵",
+        "pos" : 6.8,
+        "move" : {
+          "from" : 3.4,
+          "to" : 6.8,
+          "dist" : 3.4
+        },
+        "action" : "移动"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "步兵" : 2000,
+          "突击炮" : 300,
+          "装甲车" : 158
+        },
+        "防守方" : {
+          "步兵" : 1500,
+          "主战坦克" : 110
+        }
+      }
+    }, {
+      "round" : 3,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·装甲车",
+        "pos" : 9.79,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 2.99,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.98,
+          "base" : 10269,
+          "typeBonus" : 1.1,
+          "armor" : 7.37,
+          "perUnit" : 62.87,
+          "total" : 10927,
+          "armorAbsorbed" : 1164,
+          "real" : 10927,
+          "losses" : 101,
+          "targetLeft" : 1399
+        },
+        "result" : "步兵 损失 101（剩余 1399）"
+      }, {
+        "actor" : "进攻方·突击炮",
+        "pos" : 15.05,
+        "move" : {
+          "from" : 15.33,
+          "to" : 15.05,
+          "dist" : 0.28
+        },
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 8.25,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 38998,
+          "typeBonus" : 1.4,
+          "armor" : 7.37,
+          "perUnit" : 156.42,
+          "total" : 51620,
+          "armorAbsorbed" : 2210,
+          "real" : 51620,
+          "losses" : 477,
+          "targetLeft" : 922
+        },
+        "result" : "步兵 损失 477（剩余 922）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 6.49,
+        "action" : "攻击",
+        "target" : "进攻方·装甲车",
+        "dist" : 3.3,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 14907,
+          "typeBonus" : 1.55,
+          "armor" : 58.46,
+          "perUnit" : 130.59,
+          "total" : 14365,
+          "armorAbsorbed" : 6431,
+          "real" : 14365,
+          "losses" : 42,
+          "targetLeft" : 116
+        },
+        "result" : "装甲车 损失 42（剩余 116）",
+        "counter" : {
+          "actor" : "进攻方·装甲车",
+          "action" : "反击（还击技能 ×0.6）",
+          "target" : "防守方·主战坦克",
+          "dist" : 3.3,
+          "calc" : {
+            "formationCounter" : 1.1,
+            "decay" : 0.96,
+            "base" : 7540,
+            "typeBonus" : 1.1,
+            "armor" : 117.85,
+            "perUnit" : 0.0,
+            "total" : 0,
+            "armorAbsorbed" : 7962,
+            "real" : 0
+          },
+          "result" : "装甲完全吸收，0 损失"
+        }
+      }, {
+        "actor" : "进攻方·步兵",
+        "pos" : 18.83,
+        "move" : {
+          "from" : 22.33,
+          "to" : 18.83,
+          "dist" : 3.5
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "防守方·步兵",
+        "pos" : 8.97,
+        "move" : {
+          "from" : 6.8,
+          "to" : 8.97,
+          "dist" : 2.17
+        },
+        "action" : "攻击",
+        "target" : "进攻方·装甲车",
+        "dist" : 0.82,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 11359,
+          "typeBonus" : 1.0,
+          "armor" : 58.46,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 10223,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "步兵" : 2000,
+          "突击炮" : 300,
+          "装甲车" : 116
+        },
+        "防守方" : {
+          "步兵" : 922,
+          "主战坦克" : 110
+        }
+      }
+    }, {
+      "round" : 4,
+      "declarations" : [ "第4回合 进攻方军官李明发动技能【势如破竹】II：进攻方全军攻击 +10%（本回合生效，每3回合爆发1次）", "第4回合 防守方军官野地队长发动技能【固若金汤】I：防守方全军防御 +5%（本回合生效）" ],
+      "actions" : [ {
+        "actor" : "进攻方·装甲车",
+        "pos" : 9.79,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 0.82,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 1.14,
+          "base" : 7540,
+          "typeBonus" : 1.1,
+          "skillBonus" : 1040,
+          "armor" : 7.73,
+          "perUnit" : 81.92,
+          "total" : 10453,
+          "armorAbsorbed" : 897,
+          "real" : 10453,
+          "losses" : 96,
+          "targetLeft" : 826
+        },
+        "result" : "步兵 损失 96（剩余 826）"
+      }, {
+        "actor" : "进攻方·突击炮",
+        "pos" : 15.05,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 6.08,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.98,
+          "base" : 38998,
+          "typeBonus" : 1.4,
+          "skillBonus" : 5878,
+          "armor" : 7.73,
+          "perUnit" : 188.21,
+          "total" : 62109,
+          "armorAbsorbed" : 2320,
+          "real" : 62109,
+          "losses" : 575,
+          "targetLeft" : 251
+        },
+        "result" : "步兵 损失 575（剩余 251）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 6.49,
+        "action" : "攻击",
+        "target" : "进攻方·装甲车",
+        "dist" : 3.3,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 14907,
+          "typeBonus" : 1.55,
+          "armor" : 58.46,
+          "perUnit" : 130.59,
+          "total" : 14365,
+          "armorAbsorbed" : 6431,
+          "real" : 14365,
+          "losses" : 42,
+          "targetLeft" : 74
+        },
+        "result" : "装甲车 损失 42（剩余 74）",
+        "counter" : {
+          "actor" : "进攻方·装甲车",
+          "action" : "反击（还击技能 ×0.6）",
+          "target" : "防守方·主战坦克",
+          "dist" : 3.3,
+          "calc" : {
+            "formationCounter" : 1.1,
+            "decay" : 0.96,
+            "base" : 4810,
+            "typeBonus" : 1.1,
+            "skillBonus" : 559,
+            "armor" : 123.74,
+            "perUnit" : 0.0,
+            "total" : 0,
+            "armorAbsorbed" : 5587,
+            "real" : 0
+          },
+          "result" : "装甲完全吸收，0 损失"
+        }
+      }, {
+        "actor" : "进攻方·步兵",
+        "pos" : 15.33,
+        "move" : {
+          "from" : 18.83,
+          "to" : 15.33,
+          "dist" : 3.5
+        },
+        "action" : "移动"
+      }, {
+        "actor" : "防守方·步兵",
+        "pos" : 8.97,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "进攻方·装甲车",
+        "dist" : 0.82,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 3092,
+          "typeBonus" : 1.0,
+          "armor" : 58.46,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 2783,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "步兵" : 2000,
+          "突击炮" : 300,
+          "装甲车" : 74
+        },
+        "防守方" : {
+          "步兵" : 251,
+          "主战坦克" : 110
+        }
+      }
+    }, {
+      "round" : 5,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·装甲车",
+        "pos" : 9.79,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 0.82,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 1.14,
+          "base" : 4810,
+          "typeBonus" : 1.1,
+          "armor" : 7.37,
+          "perUnit" : 74.14,
+          "total" : 6035,
+          "armorAbsorbed" : 545,
+          "real" : 6035,
+          "losses" : 55,
+          "targetLeft" : 196
+        },
+        "result" : "步兵 损失 55（剩余 196）"
+      }, {
+        "actor" : "进攻方·突击炮",
+        "pos" : 15.05,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·步兵",
+        "dist" : 6.08,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.98,
+          "base" : 38998,
+          "typeBonus" : 1.4,
+          "armor" : 7.37,
+          "perUnit" : 170.76,
+          "total" : 56352,
+          "armorAbsorbed" : 2210,
+          "real" : 56352,
+          "losses" : 521,
+          "targetLeft" : 0
+        },
+        "result" : "步兵 全灭",
+        "splash" : {
+          "actor" : "进攻方·突击炮",
+          "action" : "溅射（溢出 35184 ×50%）",
+          "target" : "防守方·主战坦克",
+          "result" : "主战坦克 损失 14（剩余 96）"
+        }
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 6.49,
+        "action" : "攻击",
+        "target" : "进攻方·装甲车",
+        "dist" : 3.3,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 13010,
+          "typeBonus" : 1.55,
+          "armor" : 58.46,
+          "perUnit" : 130.59,
+          "total" : 12536,
+          "armorAbsorbed" : 5613,
+          "real" : 12536,
+          "losses" : 36,
+          "targetLeft" : 38
+        },
+        "result" : "装甲车 损失 36（剩余 38）",
+        "counter" : {
+          "actor" : "进攻方·装甲车",
+          "action" : "反击（还击技能 ×0.6）",
+          "target" : "防守方·主战坦克",
+          "dist" : 3.3,
+          "calc" : {
+            "formationCounter" : 1.1,
+            "decay" : 0.96,
+            "base" : 2470,
+            "typeBonus" : 1.1,
+            "armor" : 117.85,
+            "perUnit" : 0.0,
+            "total" : 0,
+            "armorAbsorbed" : 2608,
+            "real" : 0
+          },
+          "result" : "装甲完全吸收，0 损失"
+        }
+      }, {
+        "actor" : "进攻方·步兵",
+        "pos" : 11.83,
+        "move" : {
+          "from" : 15.33,
+          "to" : 11.83,
+          "dist" : 3.5
+        },
+        "action" : "移动"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "步兵" : 2000,
+          "突击炮" : 300,
+          "装甲车" : 38
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "主战坦克" : 96
+        }
+      }
+    }, {
+      "round" : 6,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·装甲车",
+        "pos" : 9.79,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 3.3,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.96,
+          "base" : 2470,
+          "typeBonus" : 1.1,
+          "armor" : 117.85,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 2608,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·突击炮",
+        "pos" : 14.74,
+        "move" : {
+          "from" : 15.05,
+          "to" : 14.74,
+          "dist" : 0.31
+        },
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 8.25,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 38998,
+          "typeBonus" : 1.4,
+          "armor" : 117.85,
+          "perUnit" : 45.94,
+          "total" : 15160,
+          "armorAbsorbed" : 35355,
+          "real" : 15160,
+          "losses" : 12,
+          "targetLeft" : 84
+        },
+        "result" : "主战坦克 损失 12（剩余 84）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 6.49,
+        "action" : "攻击",
+        "target" : "进攻方·装甲车",
+        "dist" : 3.3,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 0.9,
+          "base" : 11384,
+          "typeBonus" : 1.55,
+          "armor" : 58.46,
+          "perUnit" : 130.59,
+          "total" : 10969,
+          "armorAbsorbed" : 4911,
+          "real" : 10969,
+          "losses" : 32,
+          "targetLeft" : 6
+        },
+        "result" : "装甲车 损失 32（剩余 6）",
+        "counter" : {
+          "actor" : "进攻方·装甲车",
+          "action" : "反击（还击技能 ×0.6）",
+          "target" : "防守方·主战坦克",
+          "dist" : 3.3,
+          "calc" : {
+            "formationCounter" : 1.1,
+            "decay" : 0.96,
+            "base" : 390,
+            "typeBonus" : 1.1,
+            "armor" : 117.85,
+            "perUnit" : 0.0,
+            "total" : 0,
+            "armorAbsorbed" : 412,
+            "real" : 0
+          },
+          "result" : "装甲完全吸收，0 损失"
+        }
+      }, {
+        "actor" : "进攻方·步兵",
+        "pos" : 8.33,
+        "move" : {
+          "from" : 11.83,
+          "to" : 8.33,
+          "dist" : 3.5
+        },
+        "action" : "移动"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "步兵" : 2000,
+          "突击炮" : 300,
+          "装甲车" : 6
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "主战坦克" : 84
+        }
+      }
+    }, {
+      "round" : 7,
+      "declarations" : [ "第7回合 进攻方军官李明发动技能【势如破竹】II：进攻方全军攻击 +10%（本回合生效，每3回合爆发1次）", "第7回合 防守方军官野地队长发动技能【固若金汤】I：防守方全军防御 +5%（本回合生效）" ],
+      "actions" : [ {
+        "actor" : "进攻方·装甲车",
+        "pos" : 9.79,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 3.3,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.96,
+          "base" : 390,
+          "typeBonus" : 1.1,
+          "skillBonus" : 45,
+          "armor" : 123.74,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 453,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·突击炮",
+        "pos" : 14.74,
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 8.25,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 38998,
+          "typeBonus" : 1.4,
+          "skillBonus" : 5405,
+          "armor" : 123.74,
+          "perUnit" : 56.43,
+          "total" : 18621,
+          "armorAbsorbed" : 37123,
+          "real" : 18621,
+          "losses" : 15,
+          "targetLeft" : 69
+        },
+        "result" : "主战坦克 损失 15（剩余 69）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 6.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "进攻方·步兵",
+        "dist" : 1.84,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.03,
+          "base" : 9351,
+          "typeBonus" : 1.55,
+          "armor" : 7.31,
+          "perUnit" : 209.7,
+          "total" : 14469,
+          "armorAbsorbed" : 504,
+          "real" : 14469,
+          "losses" : 118,
+          "targetLeft" : 1882
+        },
+        "result" : "步兵 损失 118（剩余 1882）",
+        "counterBlocked" : {
+          "reason" : "超出射程",
+          "dist" : 1.84,
+          "range" : 1.1,
+          "unit" : "步兵"
+        }
+      }, {
+        "actor" : "进攻方·步兵",
+        "pos" : 7.32,
+        "move" : {
+          "from" : 8.33,
+          "to" : 7.32,
+          "dist" : 1.01
+        },
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 0.83,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 40774,
+          "typeBonus" : 1.0,
+          "skillBonus" : 4037,
+          "armor" : 123.74,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 40366,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "步兵" : 1882,
+          "突击炮" : 300,
+          "装甲车" : 6
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "主战坦克" : 69
+        }
+      }
+    }, {
+      "round" : 8,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·装甲车",
+        "pos" : 9.79,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 3.3,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.96,
+          "base" : 390,
+          "typeBonus" : 1.1,
+          "armor" : 117.85,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 412,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·突击炮",
+        "pos" : 14.74,
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 8.25,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 38998,
+          "typeBonus" : 1.4,
+          "armor" : 117.85,
+          "perUnit" : 45.94,
+          "total" : 15160,
+          "armorAbsorbed" : 35355,
+          "real" : 15160,
+          "losses" : 12,
+          "targetLeft" : 57
+        },
+        "result" : "主战坦克 损失 12（剩余 57）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 6.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "进攻方·步兵",
+        "dist" : 0.83,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.13,
+          "base" : 7725,
+          "typeBonus" : 1.55,
+          "armor" : 7.31,
+          "perUnit" : 229.01,
+          "total" : 13053,
+          "armorAbsorbed" : 417,
+          "real" : 13053,
+          "losses" : 107,
+          "targetLeft" : 1775
+        },
+        "result" : "步兵 损失 107（剩余 1775）",
+        "counter" : {
+          "actor" : "进攻方·步兵",
+          "action" : "反击（还击技能 ×0.6）",
+          "target" : "防守方·主战坦克",
+          "dist" : 0.83,
+          "calc" : {
+            "formationCounter" : 1.1,
+            "decay" : 0.9,
+            "base" : 38456,
+            "typeBonus" : 1.0,
+            "armor" : 117.85,
+            "perUnit" : 0.0,
+            "total" : 0,
+            "armorAbsorbed" : 34610,
+            "real" : 0
+          },
+          "result" : "装甲完全吸收，0 损失"
+        }
+      }, {
+        "actor" : "进攻方·步兵",
+        "pos" : 7.32,
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 0.83,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 38456,
+          "typeBonus" : 1.0,
+          "crit" : 1.5,
+          "armor" : 117.85,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 51915,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "步兵" : 1775,
+          "突击炮" : 300,
+          "装甲车" : 6
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "主战坦克" : 57
+        }
+      }
+    }, {
+      "round" : 9,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·装甲车",
+        "pos" : 9.79,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 3.3,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.96,
+          "base" : 390,
+          "typeBonus" : 1.1,
+          "armor" : 117.85,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 412,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·突击炮",
+        "pos" : 14.74,
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 8.25,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 38998,
+          "typeBonus" : 1.4,
+          "armor" : 117.85,
+          "perUnit" : 45.94,
+          "total" : 15160,
+          "armorAbsorbed" : 35355,
+          "real" : 15160,
+          "losses" : 12,
+          "targetLeft" : 45
+        },
+        "result" : "主战坦克 损失 12（剩余 45）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 6.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "进攻方·步兵",
+        "dist" : 0.83,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.13,
+          "base" : 6098,
+          "typeBonus" : 1.55,
+          "armor" : 7.31,
+          "perUnit" : 229.01,
+          "total" : 10305,
+          "armorAbsorbed" : 329,
+          "real" : 10305,
+          "losses" : 84,
+          "targetLeft" : 1691
+        },
+        "result" : "步兵 损失 84（剩余 1691）",
+        "counter" : {
+          "actor" : "进攻方·步兵",
+          "action" : "反击（还击技能 ×0.6）",
+          "target" : "防守方·主战坦克",
+          "dist" : 0.83,
+          "calc" : {
+            "formationCounter" : 1.1,
+            "decay" : 0.9,
+            "base" : 36636,
+            "typeBonus" : 1.0,
+            "armor" : 117.85,
+            "perUnit" : 0.0,
+            "total" : 0,
+            "armorAbsorbed" : 32972,
+            "real" : 0
+          },
+          "result" : "装甲完全吸收，0 损失"
+        }
+      }, {
+        "actor" : "进攻方·步兵",
+        "pos" : 7.32,
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 0.83,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 36636,
+          "typeBonus" : 1.0,
+          "armor" : 117.85,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 32972,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "步兵" : 1691,
+          "突击炮" : 300,
+          "装甲车" : 6
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "主战坦克" : 45
+        }
+      }
+    }, {
+      "round" : 10,
+      "declarations" : [ "第10回合 进攻方军官李明发动技能【势如破竹】II：进攻方全军攻击 +10%（本回合生效，每3回合爆发1次）", "第10回合 防守方军官野地队长发动技能【固若金汤】I：防守方全军防御 +5%（本回合生效）" ],
+      "actions" : [ {
+        "actor" : "进攻方·装甲车",
+        "pos" : 9.79,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 3.3,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.96,
+          "base" : 390,
+          "typeBonus" : 1.1,
+          "skillBonus" : 45,
+          "armor" : 123.74,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 453,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·突击炮",
+        "pos" : 14.74,
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 8.25,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 38998,
+          "typeBonus" : 1.4,
+          "skillBonus" : 5405,
+          "armor" : 123.74,
+          "perUnit" : 56.43,
+          "total" : 18621,
+          "armorAbsorbed" : 37123,
+          "real" : 18621,
+          "losses" : 15,
+          "targetLeft" : 30
+        },
+        "result" : "主战坦克 损失 15（剩余 30）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 6.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "进攻方·步兵",
+        "dist" : 0.83,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.13,
+          "base" : 4066,
+          "typeBonus" : 1.55,
+          "armor" : 7.31,
+          "perUnit" : 229.01,
+          "total" : 6870,
+          "armorAbsorbed" : 219,
+          "real" : 6870,
+          "losses" : 56,
+          "targetLeft" : 1635
+        },
+        "result" : "步兵 损失 56（剩余 1635）",
+        "counter" : {
+          "actor" : "进攻方·步兵",
+          "action" : "反击（还击技能 ×0.6）",
+          "target" : "防守方·主战坦克",
+          "dist" : 0.83,
+          "calc" : {
+            "formationCounter" : 1.1,
+            "decay" : 0.9,
+            "base" : 35423,
+            "typeBonus" : 1.0,
+            "skillBonus" : 3507,
+            "armor" : 123.74,
+            "perUnit" : 0.0,
+            "total" : 0,
+            "armorAbsorbed" : 35069,
+            "real" : 0
+          },
+          "result" : "装甲完全吸收，0 损失"
+        }
+      }, {
+        "actor" : "进攻方·步兵",
+        "pos" : 7.32,
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 0.83,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 35423,
+          "typeBonus" : 1.0,
+          "skillBonus" : 3507,
+          "armor" : 123.74,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 35069,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "步兵" : 1635,
+          "突击炮" : 300,
+          "装甲车" : 6
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "主战坦克" : 30
+        }
+      }
+    }, {
+      "round" : 11,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·装甲车",
+        "pos" : 9.79,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 3.3,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.96,
+          "base" : 390,
+          "typeBonus" : 1.1,
+          "armor" : 117.85,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 412,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·突击炮",
+        "pos" : 14.74,
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 8.25,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 38998,
+          "typeBonus" : 1.4,
+          "armor" : 117.85,
+          "perUnit" : 45.94,
+          "total" : 15160,
+          "armorAbsorbed" : 35355,
+          "real" : 15160,
+          "losses" : 12,
+          "targetLeft" : 18
+        },
+        "result" : "主战坦克 损失 12（剩余 18）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 6.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "进攻方·步兵",
+        "dist" : 0.83,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.13,
+          "base" : 2439,
+          "typeBonus" : 1.55,
+          "armor" : 7.31,
+          "perUnit" : 229.01,
+          "total" : 4122,
+          "armorAbsorbed" : 132,
+          "real" : 4122,
+          "losses" : 33,
+          "targetLeft" : 1602
+        },
+        "result" : "步兵 损失 33（剩余 1602）",
+        "counter" : {
+          "actor" : "进攻方·步兵",
+          "action" : "反击（还击技能 ×0.6）",
+          "target" : "防守方·主战坦克",
+          "dist" : 0.83,
+          "calc" : {
+            "formationCounter" : 1.1,
+            "decay" : 0.9,
+            "base" : 34708,
+            "typeBonus" : 1.0,
+            "armor" : 117.85,
+            "perUnit" : 0.0,
+            "total" : 0,
+            "armorAbsorbed" : 31237,
+            "real" : 0
+          },
+          "result" : "装甲完全吸收，0 损失"
+        }
+      }, {
+        "actor" : "进攻方·步兵",
+        "pos" : 7.32,
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 0.83,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 34708,
+          "typeBonus" : 1.0,
+          "armor" : 117.85,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 31237,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "步兵" : 1602,
+          "突击炮" : 300,
+          "装甲车" : 6
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "主战坦克" : 18
+        }
+      }
+    }, {
+      "round" : 12,
+      "declarations" : [ ],
+      "actions" : [ {
+        "actor" : "进攻方·装甲车",
+        "pos" : 9.79,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 3.3,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.96,
+          "base" : 390,
+          "typeBonus" : 1.1,
+          "armor" : 117.85,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 412,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·突击炮",
+        "pos" : 14.74,
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 8.25,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 38998,
+          "typeBonus" : 1.4,
+          "armor" : 117.85,
+          "perUnit" : 45.94,
+          "total" : 15160,
+          "armorAbsorbed" : 35355,
+          "real" : 15160,
+          "losses" : 12,
+          "targetLeft" : 6
+        },
+        "result" : "主战坦克 损失 12（剩余 6）"
+      }, {
+        "actor" : "防守方·主战坦克",
+        "pos" : 6.49,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "进攻方·步兵",
+        "dist" : 0.83,
+        "calc" : {
+          "formationCounter" : 1.0,
+          "decay" : 1.13,
+          "base" : 813,
+          "typeBonus" : 1.55,
+          "armor" : 7.31,
+          "perUnit" : 229.01,
+          "total" : 1374,
+          "armorAbsorbed" : 44,
+          "real" : 1374,
+          "losses" : 11,
+          "targetLeft" : 1591
+        },
+        "result" : "步兵 损失 11（剩余 1591）",
+        "counter" : {
+          "actor" : "进攻方·步兵",
+          "action" : "反击（还击技能 ×0.6）",
+          "target" : "防守方·主战坦克",
+          "dist" : 0.83,
+          "calc" : {
+            "formationCounter" : 1.1,
+            "decay" : 0.9,
+            "base" : 34469,
+            "typeBonus" : 1.0,
+            "armor" : 117.85,
+            "perUnit" : 0.0,
+            "total" : 0,
+            "armorAbsorbed" : 31023,
+            "real" : 0
+          },
+          "result" : "装甲完全吸收，0 损失"
+        }
+      }, {
+        "actor" : "进攻方·步兵",
+        "pos" : 7.32,
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 0.83,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 34469,
+          "typeBonus" : 1.0,
+          "armor" : 117.85,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 31023,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "步兵" : 1591,
+          "突击炮" : 300,
+          "装甲车" : 6
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "主战坦克" : 6
+        }
+      }
+    }, {
+      "round" : 13,
+      "declarations" : [ "第13回合 进攻方军官李明发动技能【势如破竹】II：进攻方全军攻击 +10%（本回合生效，每3回合爆发1次）", "第13回合 防守方军官野地队长发动技能【固若金汤】I：防守方全军防御 +5%（本回合生效）" ],
+      "actions" : [ {
+        "actor" : "进攻方·装甲车",
+        "pos" : 9.79,
+        "hold" : "射程保持（距离衰减≥0.9）",
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 3.3,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.96,
+          "base" : 390,
+          "typeBonus" : 1.1,
+          "skillBonus" : 45,
+          "armor" : 123.74,
+          "perUnit" : 0.0,
+          "total" : 0,
+          "armorAbsorbed" : 453,
+          "real" : 0
+        },
+        "result" : "装甲完全吸收，0 损失"
+      }, {
+        "actor" : "进攻方·突击炮",
+        "pos" : 14.74,
+        "action" : "攻击",
+        "target" : "防守方·主战坦克",
+        "dist" : 8.25,
+        "calc" : {
+          "formationCounter" : 1.1,
+          "decay" : 0.9,
+          "base" : 38998,
+          "typeBonus" : 1.4,
+          "skillBonus" : 5405,
+          "armor" : 123.74,
+          "perUnit" : 56.43,
+          "total" : 18621,
+          "armorAbsorbed" : 37123,
+          "real" : 18621,
+          "losses" : 15,
+          "targetLeft" : 0
+        },
+        "result" : "主战坦克 全灭"
+      } ],
+      "endState" : {
+        "进攻方" : {
+          "步兵" : 1591,
+          "突击炮" : 300,
+          "装甲车" : 6
+        },
+        "防守方" : {
+          "步兵" : 0,
+          "主战坦克" : 0
+        }
+      }
+    } ],
+    "lossReport" : [ {
+      "lines" : [ {
+        "kind" : "troop",
+        "troopType" : 1,
+        "name" : "步兵",
+        "label" : "步兵",
+        "start" : 2000,
+        "end" : 1591
+      }, {
+        "kind" : "troop",
+        "troopType" : 6,
+        "name" : "突击炮",
+        "label" : "突击炮",
+        "start" : 300,
+        "end" : 300
+      }, {
+        "kind" : "troop",
+        "troopType" : 4,
+        "name" : "装甲车",
+        "label" : "装甲车",
+        "start" : 200,
+        "end" : 6
+      } ],
+      "side" : "进攻方"
+    }, {
+      "lines" : [ {
+        "kind" : "troop",
+        "troopType" : 1,
+        "name" : "步兵",
+        "label" : "步兵",
+        "start" : 1500,
+        "end" : 0
+      }, {
+        "kind" : "troop",
+        "troopType" : 7,
+        "name" : "主战坦克",
+        "label" : "主战坦克",
+        "start" : 120,
+        "end" : 0
+      } ],
+      "side" : "防守方"
+    } ]
+  }
+}

@@ -1,0 +1,978 @@
+﻿//! AG 后端 Rust 版（axum + sqlx）：连接同一 PostgreSQL/Redis 实例，复刻 Java 版的路由契约、
+//! 响应封装、JWT/RSA/验证码与核心产速结算；战斗引擎由 crates/ag-domain 提供。
+
+mod auth;
+mod calc;
+mod config;
+mod db;
+mod error;
+mod power;
+mod report;
+mod wildland;
+
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use axum::extract::{Path, Query, State};
+use axum::routing::{get, post};
+use axum::{Json, Router};
+use serde_json::{json, Value};
+
+use auth::{CaptchaStore, Jwt, PasswordCipher, Player};
+use config::*;
+use error::ApiError;
+
+pub struct AppState {
+    pub pool: sqlx::PgPool,
+    pub cfg: Arc<Config>,
+    pub jwt: Jwt,
+    pub cipher: PasswordCipher,
+    pub captcha: CaptchaStore,
+}
+
+type Ctx = Arc<AppState>;
+
+#[tokio::main]
+async fn main() {
+    tracing_subscriber::fmt()
+        .with_env_filter(std::env::var("RUST_LOG").unwrap_or_else(|_| "ag_server=info".into()))
+        .init();
+
+    let db_url = std::env::var("AG_DB_URL")
+        .unwrap_or_else(|_| "postgres://ag:ag123456@127.0.0.1:5432/aggame".to_string());
+    let pool = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(32)
+        .connect(&db_url)
+        .await
+        .expect("连接数据库失败");
+
+    let config_dir = std::env::var("AG_CONFIG_DIR").unwrap_or_else(|_| {
+        let base = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        base.join("../../../backend/config/src/main/resources/config").to_string_lossy().to_string()
+    });
+    let cfg = Arc::new(Config::load(&std::path::PathBuf::from(&config_dir)).expect("加载配置失败"));
+
+    let state = Arc::new(AppState {
+        pool,
+        cfg,
+        jwt: Jwt {
+            secret: std::env::var("AG_JWT_SECRET")
+                .unwrap_or_else(|_| "change-me-in-prod-32bytes-minimum!!".to_string()),
+            ttl_hours: std::env::var("AG_JWT_TTL_HOURS").ok().and_then(|v| v.parse().ok()).unwrap_or(72),
+        },
+        cipher: PasswordCipher::generate(),
+        captcha: CaptchaStore::new(),
+    });
+
+    let app = Router::new()
+        .route("/api/health", get(health))
+        .route("/api/auth/captcha", get(captcha))
+        .route("/api/auth/public-key", get(public_key))
+        .route("/api/auth/login", post(login))
+        .route("/api/auth/register", post(register))
+        .route("/api/auth/logout", post(logout))
+        .route("/api/cities", get(cities))
+        .route("/api/cities/{id}/detail", get(city_detail))
+        .route("/api/cities/{id}/tax", post(set_tax))
+        .route("/api/cities/{id}/production", get(production_view).post(production_create))
+        .route("/api/map/tiles", get(map_tiles))
+        .route("/api/map/cities", get(map_cities))
+        .route("/api/wildlands", get(wildlands))
+        .route("/api/reports", get(reports))
+        .route("/api/reports/{id}/live", get(report_live))
+        .route("/api/leaderboard/power", get(leaderboard_power))
+        .route("/api/announcements", get(announcements))
+        .route("/api/announcements/unread", get(announcements_unread))
+        .route("/api/announcements/{id}/read", post(announcement_read))
+        .with_state(state.clone());
+
+    let addr = std::env::var("AG_BIND").unwrap_or_else(|_| "127.0.0.1:8081".to_string());
+    let listener = tokio::net::TcpListener::bind(&addr).await.expect("端口绑定失败");
+    tracing::info!("ag-server (rust) listening on http://{addr}, configVersion={CONFIG_VERSION}");
+    axum::serve(listener, app).await.expect("服务退出");
+}
+
+async fn health(State(state): State<Ctx>) -> Json<Value> {
+    let db_ok = sqlx::query("SELECT 1").fetch_one(&state.pool).await.is_ok();
+    Json(json!({
+        "status": if db_ok { "UP" } else { "DEGRADED" },
+        "db": db_ok,
+        "engine": "rust",
+        "configVersion": CONFIG_VERSION,
+        "serverTime": chrono::Utc::now().timestamp_millis(),
+    }))
+}
+
+async fn captcha(State(state): State<Ctx>) -> Json<Value> {
+    let (id, target) = state.captcha.issue();
+    let bg = svg_b64(320, 160, &format!(
+        "<rect width=\"320\" height=\"160\" fill=\"#1b2430\"/><text x=\"16\" y=\"90\" fill=\"#7f8c9b\" font-size=\"16\">Rust 后端 · 拖动滑块使缺口对齐 {target}%</text>"
+    ));
+    let piece = svg_b64(60, 60,
+        "<rect width=\"60\" height=\"60\" rx=\"6\" fill=\"#2e3a48\"/><text x=\"8\" y=\"34\" fill=\"#8899aa\" font-size=\"13\">拼图</text>");
+    Json(json!({ "code": 0, "message": "ok", "data": { "id": id, "bg": bg, "piece": piece, "expiresIn": 120 }, "serverTime": chrono::Utc::now().timestamp_millis(), "configVersion": CONFIG_VERSION }))
+}
+
+fn svg_b64(w: u32, h: u32, inner: &str) -> String {
+    use base64::Engine;
+    let svg = format!("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w}\" height=\"{h}\">{inner}</svg>");
+    format!("data:image/svg+xml;base64,{}", base64::engine::general_purpose::STANDARD.encode(svg))
+}
+
+async fn public_key(State(state): State<Ctx>) -> Json<Value> {
+    Json(json!({
+        "code": 0, "message": "ok",
+        "data": { "algorithm": "RSA-OAEP-256", "publicKey": state.cipher.public_key_b64() },
+        "serverTime": chrono::Utc::now().timestamp_millis(), "configVersion": CONFIG_VERSION
+    }))
+}
+
+fn body_str(v: &Value, key: &str) -> String {
+    match &v[key] {
+        Value::String(s) => s.clone(),
+        Value::Number(n) => n.to_string(),
+        _ => String::new(),
+    }
+}
+
+fn captcha_offset(v: &Value) -> f64 {
+    v["captchaOffset"].as_f64().or_else(|| body_str(v, "captchaOffset").parse().ok()).unwrap_or(-999.0)
+}
+
+async fn login(State(state): State<Ctx>, Json(body): Json<Value>) -> Result<Json<Value>, ApiError> {
+    let username = body_str(&body, "username");
+    let captcha_id = body_str(&body, "captchaId");
+    if !state.captcha.check(&captcha_id, captcha_offset(&body)) {
+        return Err(ApiError::param("未登录: 验证码校验失败"));
+    }
+    let row: Option<(i64, String)> =
+        sqlx::query_as("SELECT id, password_hash FROM player WHERE username = $1")
+            .bind(&username)
+            .fetch_optional(&state.pool)
+            .await?;
+    let (player_id, hash) = row.ok_or_else(|| ApiError::new(error::UNAUTHORIZED, "未登录: 账号或密码错误"))?;
+    let plain = state.cipher.decrypt(&body_str(&body, "passwordCipher"))?;
+    let valid = bcrypt::verify(&plain, &hash).unwrap_or(false);
+    if !valid {
+        return Err(ApiError::new(error::UNAUTHORIZED, "未登录: 账号或密码错误"));
+    }
+    let token = state.jwt.issue(player_id);
+    Ok(error::ok(json!({ "token": token, "playerId": player_id })))
+}
+
+async fn register(State(state): State<Ctx>, Json(body): Json<Value>) -> Result<Json<Value>, ApiError> {
+    let username = body_str(&body, "username");
+    let city_name = body_str(&body, "cityName");
+    let troop_abbr = body_str(&body, "troopAbbr");
+    if username.chars().count() < 3 {
+        return Err(ApiError::param("用户名至少 3 个字符"));
+    }
+    if !state.captcha.check(&body_str(&body, "captchaId"), captcha_offset(&body)) {
+        return Err(ApiError::param("验证码校验失败，请重试"));
+    }
+    let plain = state.cipher.decrypt(&body_str(&body, "passwordCipher"))?;
+    if plain.chars().count() < 6 {
+        return Err(ApiError::param("密码至少 6 位"));
+    }
+    let hash = bcrypt::hash(&plain, 10).map_err(|_| ApiError::new(error::SYSTEM_ERROR, "密码加密失败"))?;
+
+    let mut tx = state.pool.begin().await?;
+    let exists: Option<i64> = sqlx::query_scalar("SELECT id FROM player WHERE username = $1")
+        .bind(&username)
+        .fetch_optional(&mut *tx)
+        .await?;
+    if exists.is_some() {
+        return Err(ApiError::param("用户名已存在"));
+    }
+    let player_id: i64 = sqlx::query_scalar(
+        "INSERT INTO player (username, password_hash) VALUES ($1, $2) RETURNING id",
+    )
+    .bind(&username)
+    .bind(&hash)
+    .fetch_one(&mut *tx)
+    .await?;
+    let tile_id: Option<i64> = sqlx::query_scalar(
+        "SELECT id FROM tile WHERE status = 1 AND terrain = 1 ORDER BY random() LIMIT 1 FOR UPDATE SKIP LOCKED",
+    )
+    .fetch_optional(&mut *tx)
+    .await?;
+    let tile_id = tile_id.ok_or_else(|| ApiError::state("暂无可用出生地块"))?;
+    sqlx::query("UPDATE tile SET status = 2 WHERE id = $1").bind(tile_id).execute(&mut *tx).await?;
+    let city_name = if city_name.is_empty() { "首都".to_string() } else { city_name };
+    let troop_abbr = if troop_abbr.is_empty() { "AG".to_string() } else { troop_abbr };
+    let city_id: i64 = sqlx::query_scalar(
+        "INSERT INTO city (player_id, name, troop_abbr, tile_id, townhall_level, population, idle_pop) \
+         VALUES ($1, $2, $3, $4, 1, 100, 100) RETURNING id",
+    )
+    .bind(player_id)
+    .bind(&city_name)
+    .bind(&troop_abbr)
+    .bind(tile_id)
+    .fetch_one(&mut *tx)
+    .await?;
+    sqlx::query(
+        "INSERT INTO building (city_id, slot_no, slot_kind, building_type, level) VALUES ($1, 1, 1, 1, 1)",
+    )
+    .bind(city_id)
+    .execute(&mut *tx)
+    .await?;
+    sqlx::query("UPDATE tile SET owner_city_id = $1 WHERE id = $2")
+        .bind(city_id)
+        .bind(tile_id)
+        .execute(&mut *tx)
+        .await?;
+    tx.commit().await?;
+    let token = state.jwt.issue(player_id);
+    Ok(error::ok(json!({ "token": token, "playerId": player_id, "cityId": city_id })))
+}
+
+async fn logout() -> Json<Value> {
+    error::ok(json!({ "ok": true }))
+}
+
+async fn cities(State(state): State<Ctx>, player: Player) -> Result<Json<Value>, ApiError> {
+    let rows = db::cities_of_player(&state.pool, player.id).await?;
+    let mut out = Vec::new();
+    for c in rows {
+        let c = match calc::settle_and_load(&state, c.id).await {
+            Ok(settled) => settled,
+            Err(_) => c,
+        };
+        let factory: i64 = sqlx::query_scalar(
+            "SELECT COALESCE(MAX(level),0)::bigint FROM building WHERE city_id = $1 AND building_type = 11",
+        )
+        .bind(c.id)
+        .fetch_one(&state.pool)
+        .await?;
+        let lab: i64 = sqlx::query_scalar(
+            "SELECT COALESCE(MAX(level),0)::bigint FROM building WHERE city_id = $1 AND building_type = 19",
+        )
+        .bind(c.id)
+        .fetch_one(&state.pool)
+        .await?;
+        out.push(json!({
+            "id": c.id, "name": c.name, "tileId": c.tile_id, "tileX": c.tile_x, "tileY": c.tile_y,
+            "townhallLevel": c.townhall_level, "factoryLevel": factory, "labLevel": lab,
+        }));
+    }
+    Ok(error::ok(Value::Array(out)))
+}
+
+fn pct_or_at_cap(current: i64, rate: i64, cap: i64) -> i64 {
+    if current >= cap { 0 } else { rate }
+}
+
+async fn city_detail(State(state): State<Ctx>, player: Player, Path(city_id): Path<i64>) -> Result<Json<Value>, ApiError> {
+    let city = load_owned(&state, player.id, city_id).await?;
+    let prod = calc::compute(&state, &city).await?;
+    let cfg = &state.cfg;
+    let buildings = db::buildings_of_city(&state.pool, city.id).await?;
+
+    let food_net = {
+        let raw = prod.food_rate - prod.food_consumption;
+        if city.food >= prod.food_cap {
+            raw.min(0)
+        } else if raw >= 0 {
+            raw.min(prod.food_cap - city.food)
+        } else {
+            raw
+        }
+    };
+
+    let mut list = Vec::new();
+    for b in &buildings {
+        let def = cfg.building(b.building_type);
+        let kind = def["kind"].as_str().unwrap_or("");
+        let mut dto = serde_json::Map::new();
+        dto.insert("id".into(), json!(b.id));
+        dto.insert("type".into(), json!(b.building_type));
+        dto.insert("name".into(), def["name"].clone());
+        dto.insert("kind".into(), def["kind"].clone());
+        dto.insert("desc".into(), def["desc"].clone());
+        dto.insert("level".into(), json!(b.level));
+        if kind == "res" {
+            let wb = def["workerBase"].as_i64().unwrap_or(0);
+            let wp = def["workerPer"].as_i64().unwrap_or(0);
+            let needed = wb + wp * (b.level - 1);
+            let rb = def["rateBase"].as_i64().unwrap_or(0);
+            let rp = def["ratePer"].as_i64().unwrap_or(0);
+            let full = ((rb as f64 + rp as f64 * (b.level - 1) as f64) * resource_rate_factor(b.level)).round() as i64;
+            let next_full = if b.level < 10 {
+                ((rb as f64 + rp as f64 * b.level as f64) * resource_rate_factor(b.level + 1)).round() as i64
+            } else {
+                full
+            };
+            dto.insert("workPop".into(), json!(needed));
+            dto.insert("neededPop".into(), json!(needed));
+            dto.insert("fullRate".into(), json!(full));
+            dto.insert("nextFullRate".into(), json!(next_full));
+            dto.insert("rate".into(), json!((full as f64 * prod.labor_ratio).round() as i64));
+        } else {
+            dto.insert("workPop".into(), json!(b.work_pop));
+        }
+        for field in ["rateBase", "ratePer", "capBase", "capPer", "workerBase", "workerPer"] {
+            dto.insert(field.into(), def[field].clone());
+        }
+        if let Some(up) = b.upgrading_to {
+            dto.insert("upgradingTo".into(), json!(up));
+            dto.insert("finishAt".into(), json!(b.finish_at.map(|t| t.timestamp_millis())));
+        } else {
+            for (k, v) in preview_json(cfg, &city, def, b.level + 1, prod.race_build_cost_mult) {
+                dto.insert(k, v);
+            }
+        }
+        list.push(Value::Object(dto));
+    }
+
+    let th_def = cfg.building(1);
+    let mut th = serde_json::Map::new();
+    th.insert("level".into(), json!(city.townhall_level));
+    if let Some(up) = city.townhall_upgrading_to {
+        th.insert("upgradingTo".into(), json!(up));
+        th.insert("finishAt".into(), json!(city.townhall_finish_at.map(|t| t.timestamp_millis())));
+    } else {
+        for (k, v) in preview_json(cfg, &city, th_def, city.townhall_level + 1, prod.race_build_cost_mult) {
+            th.insert(k, v);
+        }
+        let reason = townhall_block_reason(&state, &city).await?;
+        th.insert("reason".into(), json!(reason));
+        th.insert("canUpgrade".into(), json!(reason.is_none()));
+    }
+
+    let free_used: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*)::bigint FROM building WHERE city_id = $1 AND slot_kind = 1")
+        .bind(city.id).fetch_one(&state.pool).await?;
+    let res_used: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*)::bigint FROM building WHERE city_id = $1 AND slot_kind = 2")
+        .bind(city.id).fetch_one(&state.pool).await?;
+    let upgrading: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*)::bigint FROM building WHERE city_id = $1 AND upgrading_to IS NOT NULL")
+        .bind(city.id).fetch_one(&state.pool).await?;
+    let used_slots = upgrading + if city.townhall_upgrading_to.is_some() { 1 } else { 0 };
+
+    let mut buildable = Vec::new();
+    for def in cfg.buildings.iter() {
+        if def["kind"].as_str() == Some("townhall") {
+            continue;
+        }
+        let btype = def["id"].as_i64().unwrap_or(0);
+        let kind = def["kind"].as_str().unwrap_or("");
+        let (reason, can) = build_block_reason(&state, &city, def, res_used, free_used).await?;
+        let cost = if kind == "wall" {
+            let mut m = serde_json::Map::new();
+            for (k, v) in WALL_BUILD_COST.iter() {
+                m.insert((*k).into(), json!(((*v as f64) * 1.25).round() as i64));
+            }
+            Value::Object(m)
+        } else {
+            scale_cost(def["cost"].clone(), 0.6 * 1.25)
+        };
+        let cost = with_race_cost(cost, prod.race_build_cost_mult);
+        buildable.push(json!({
+            "type": btype, "name": def["name"], "kind": def["kind"], "desc": def["desc"],
+            "cost": cost, "raceBuildCostMult": prod.race_build_cost_mult,
+            "timeSec": if kind == "wall" { 375 } else { (def["baseTime"].as_f64().unwrap_or(0.0) * 0.6 * 1.25).round() as i64 },
+            "workerNeed": def["workerBase"],
+            "canBuild": can, "reason": reason,
+        }));
+    }
+
+    let data = json!({
+        "id": city.id, "name": city.name, "tileId": city.tile_id, "tileX": city.tile_x, "tileY": city.tile_y,
+        "townhallLevel": city.townhall_level, "taxRate": city.tax_rate,
+        "resources": { "food": city.food, "stone": city.stone, "oil": city.oil, "rare": city.rare, "gold": city.gold },
+        "caps": { "food": prod.food_cap, "stone": prod.stone_cap, "oil": prod.oil_cap, "rare": prod.rare_cap, "gold": prod.gold_cap },
+        "rates": {
+            "food": food_net,
+            "stone": pct_or_at_cap(city.stone, prod.stone_rate, prod.stone_cap),
+            "oil": pct_or_at_cap(city.oil, prod.oil_rate, prod.oil_cap),
+            "rare": pct_or_at_cap(city.rare, prod.rare_rate, prod.rare_cap),
+            "gold": pct_or_at_cap(city.gold, prod.gold_rate, prod.gold_cap) - prod.officer_gold,
+            "foodProduce": prod.food_rate, "foodConsumption": prod.food_consumption,
+        },
+        "ratesDetail": {
+            "base": { "food": prod.food_base, "stone": prod.stone_base, "oil": prod.oil_base, "rare": prod.rare_base },
+            "mayorFactor": prod.mayor_factor,
+            "raceFactor": prod.race_production_mult,
+            "raceName": prod.race_name,
+            "tech": { "food": prod.tech_food, "stone": prod.tech_stone, "oil": prod.tech_oil, "rare": prod.tech_rare },
+            "wild": { "food": (prod.wild[0] * 100.0).round() as i64, "stone": (prod.wild[1] * 100.0).round() as i64,
+                      "oil": (prod.wild[2] * 100.0).round() as i64, "rare": (prod.wild[3] * 100.0).round() as i64 },
+            "atCap": {
+                "food": city.food >= prod.food_cap, "stone": city.stone >= prod.stone_cap,
+                "oil": city.oil >= prod.oil_cap, "rare": city.rare >= prod.rare_cap, "gold": city.gold >= prod.gold_cap
+            },
+            "storageTech": prod.storage_tech,
+            "foodConsume": prod.food_consumption,
+            "popFood": prod.pop_food,
+            "cityGarrisonFood": prod.city_garrison_food,
+            "cityGarrisonUnits": prod.city_garrison_units.iter().map(|(ut, name, count, food)| json!({
+                "unitType": ut, "name": name, "count": count, "food": food
+            })).collect::<Vec<_>>(),
+            "trainingQueue": prod.training_queue.iter().map(|(ut, name, count, finish)| json!({
+                "unitType": ut, "name": name, "count": count, "finishAt": finish.map(|t| t.timestamp_millis())
+            })).collect::<Vec<_>>(),
+            "fieldGarrisonFood": prod.field_garrison_food,
+            "fieldGarrisonUnits": prod.field_garrison_units.iter().map(|(ut, name, count, food)| json!({
+                "unitType": ut, "name": name, "count": count, "food": food
+            })).collect::<Vec<_>>(),
+            "officerGold": prod.officer_gold,
+        },
+        "population": city.population, "workingPop": prod.working_pop, "idlePop": city.idle_pop,
+        "laborRatio": prod.labor_ratio,
+        "storeFoodPct": city.store_food_pct, "storeStonePct": city.store_stone_pct,
+        "storeOilPct": city.store_oil_pct, "storeRarePct": city.store_rare_pct,
+        "popCap": prod.pop_cap, "popGrowthPct": prod.pop_growth_pct, "wallBroken": city.wall_broken,
+        "buildings": list,
+        "townhall": Value::Object(th),
+        "slots": { "free": { "used": free_used, "total": FREE_SLOTS },
+                   "res": { "used": res_used, "total": 8 + city.townhall_level * 4 } },
+        "buildSlots": { "used": used_slots, "total": BUILD_SLOTS, "base": BUILD_SLOTS, "boost": 0, "boostUntil": null },
+        "buildable": buildable,
+    });
+    Ok(error::ok(data))
+}
+
+fn scale_cost(cost: Value, mult: f64) -> Value {
+    let mut out = serde_json::Map::new();
+    if let Some(obj) = cost.as_object() {
+        for (k, v) in obj {
+            let n = v.as_f64().unwrap_or(0.0);
+            out.insert(k.clone(), json!((n * mult).round() as i64));
+        }
+    }
+    out.into()
+}
+
+/// 夜兔等种族：新建/升级成本 × 种族系数（非零成本取上限，最低 1）。
+fn with_race_cost(cost: Value, mult: f64) -> Value {
+    if (mult - 1.0).abs() < f64::EPSILON {
+        return cost;
+    }
+    let mut out = serde_json::Map::new();
+    if let Some(obj) = cost.as_object() {
+        for (k, v) in obj {
+            let n = v.as_i64().unwrap_or(0);
+            out.insert(k.clone(), json!(if n <= 0 { 0 } else { ((n as f64) * mult).ceil().max(1.0) as i64 }));
+        }
+    }
+    out.into()
+}
+
+fn preview_json(cfg: &Config, city: &db::CityRow, def: &Value, target: i64, race_mult: f64) -> Vec<(String, Value)> {
+    let _ = cfg;
+    let kind = def["kind"].as_str().unwrap_or("");
+    let max_level = if kind == "wall" { 11 } else { 10 };
+    let mut out: Vec<(String, Value)> = Vec::new();
+    if target > max_level {
+        out.push(("nextCost".into(), Value::Null));
+        out.push(("nextTimeSec".into(), json!(0)));
+        out.push(("reason".into(), json!("已达到最高等级")));
+        return out;
+    }
+    let cost = if target == 1 {
+        if kind == "wall" {
+            let mut m = serde_json::Map::new();
+            for (k, v) in WALL_BUILD_COST.iter() {
+                m.insert((*k).into(), json!(((*v as f64) * 1.25).round() as i64));
+            }
+            Value::Object(m)
+        } else {
+            scale_cost(def["cost"].clone(), 0.6 * 1.25)
+        }
+    } else {
+        let extra = build_cost_factor(target) * 1.25 * high_cost_extra(target) * if (7..=10).contains(&target) { 2.0 } else { 1.0 };
+        scale_cost(def["cost"].clone(), extra)
+    };
+    let secs = time_for(def, target);
+    out.push(("nextCost".into(), with_race_cost(cost, race_mult)));
+    out.push(("raceBuildCostMult".into(), json!(race_mult)));
+    out.push(("nextTimeSec".into(), json!(secs)));
+    if target > 1 {
+        let reason = if kind == "townhall" {
+            None
+        } else if (kind == "res" || def["id"].as_i64() == Some(2)) && city.townhall_level < (target - 1).max(1) {
+            Some(format!("升 {target} 级需要市政中心 ≥ {} 级", (target - 1).max(1)))
+        } else {
+            None
+        };
+        out.push(("reason".into(), json!(reason)));
+    }
+    out
+}
+
+fn time_for(def: &Value, target: i64) -> i64 {
+    let base = def["baseTime"].as_f64().unwrap_or(0.0);
+    match target {
+        7 => ((base * 30.0).round() as i64).max(7200),
+        8 => ((base * 45.0).round() as i64).clamp(10_800, 36_000),
+        9 => ((base * 60.0).round() as i64).clamp(10_800, 36_000),
+        t if t >= 10 => ((base * 120.0).round() as i64).max(86_400),
+        t => (base * cost_factor(t) * 1.25).round() as i64,
+    }
+}
+
+async fn townhall_block_reason(state: &Ctx, city: &db::CityRow) -> Result<Option<String>, ApiError> {
+    let target = city.townhall_level + 1;
+    if target > 10 {
+        return Ok(Some("城市已达 10 级上限".into()));
+    }
+    let pool = &state.pool;
+    let wall: i64 = sqlx::query_scalar(
+        "SELECT COALESCE(MAX(level),0)::bigint FROM building WHERE city_id = $1 AND building_type = 8")
+        .bind(city.id).fetch_one(pool).await?;
+    if target >= 6 {
+        if wall < target - 1 {
+            return Ok(Some(format!("需要城墙 ≥ {} 级", target - 1)));
+        }
+        let count: i64 = sqlx::query_scalar(
+            "SELECT COUNT(*)::bigint FROM building WHERE city_id = $1 AND building_type <> 1 AND level >= $2")
+            .bind(city.id).bind(target as i16).fetch_one(pool).await?;
+        if count < target {
+            return Ok(Some(format!("需要 {target} 座 ≥{target} 级建筑（当前 {count} 座）")));
+        }
+        return Ok(None);
+    }
+    if wall < target / 2 {
+        return Ok(Some(format!("需要城墙 ≥ {} 级", target / 2)));
+    }
+    let produced: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*)::bigint FROM building WHERE city_id = $1 AND building_type IN (4,5,6,7) AND level >= $2")
+        .bind(city.id).bind((target - 1).max(1) as i16).fetch_one(pool).await?;
+    if produced < target {
+        return Ok(Some(format!("需要生产建筑 ≥ {target} 座（每座 ≥ {} 级）", (target - 1).max(1))));
+    }
+    let houses: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*)::bigint FROM building WHERE city_id = $1 AND building_type = 2 AND level >= $2")
+        .bind(city.id).bind(target as i16).fetch_one(pool).await?;
+    if houses < target {
+        return Ok(Some(format!("需要住宅 ≥ {target} 座（每座 ≥ {target} 级）")));
+    }
+    Ok(None)
+}
+
+async fn build_block_reason(
+    state: &Ctx,
+    city: &db::CityRow,
+    def: &Value,
+    res_used: i64,
+    free_used: i64,
+) -> Result<(Option<String>, bool), ApiError> {
+    let kind = def["kind"].as_str().unwrap_or("");
+    let btype = def["id"].as_i64().unwrap_or(0);
+    match kind {
+        "res" => {
+            let total = 8 + city.townhall_level * 4;
+            if res_used >= total {
+                Ok((Some(format!("资源地块已满（{total} 块）")), false))
+            } else {
+                Ok((None, true))
+            }
+        }
+        "free" => {
+            if free_used >= FREE_SLOTS {
+                return Ok((Some(format!("自由地块已满（{FREE_SLOTS} 块）")), false));
+            }
+            let max_count = def["maxCount"].as_i64().unwrap_or(99);
+            let count: i64 = sqlx::query_scalar(
+                "SELECT COUNT(*)::bigint FROM building WHERE city_id = $1 AND building_type = $2")
+                .bind(city.id).bind(btype as i16).fetch_one(&state.pool).await?;
+            if count >= max_count {
+                Ok((Some(format!("{} 达到可建数量上限（{max_count}）", def["name"].as_str().unwrap_or(""))), false))
+            } else {
+                Ok((None, true))
+            }
+        }
+        "wall" => {
+            let count: i64 = sqlx::query_scalar(
+                "SELECT COUNT(*)::bigint FROM building WHERE city_id = $1 AND building_type = 8")
+                .bind(city.id).fetch_one(&state.pool).await?;
+            if count > 0 {
+                Ok((Some("城墙已建造".into()), false))
+            } else {
+                Ok((None, true))
+            }
+        }
+        _ => Ok((None, true)),
+    }
+}
+
+async fn load_owned(state: &Ctx, player_id: i64, city_id: i64) -> Result<db::CityRow, ApiError> {
+    let city = calc::settle_and_load(state, city_id).await?;
+    if city.player_id != player_id {
+        return Err(ApiError::forbidden());
+    }
+    Ok(city)
+}
+
+async fn set_tax(State(state): State<Ctx>, player: Player, Path(city_id): Path<i64>, Json(body): Json<Value>) -> Result<Json<Value>, ApiError> {
+    let mut city = load_owned(&state, player.id, city_id).await?;
+    let rate = body["taxRate"].as_i64().unwrap_or(-1);
+    if !(0..=25).contains(&rate) || rate % 5 != 0 {
+        return Err(ApiError::new(error::PARAM_AMOUNT_INVALID, "税率档位为 0/5/10/15/20/25"));
+    }
+    sqlx::query("UPDATE city SET tax_rate = $2 WHERE id = $1")
+        .bind(city.id).bind(rate as i16).execute(&state.pool).await?;
+    city.tax_rate = rate;
+    let growth = 10 + TAX_POP_EFFECT[(rate / 5).clamp(0, 5) as usize];
+    Ok(error::ok(json!({
+        "id": city.id, "taxRate": rate, "goldPerHour": 1000 * rate / 100, "popGrowthPct": growth
+    })))
+}
+
+async fn map_tiles(State(state): State<Ctx>, Query(q): Query<HashMap<String, String>>) -> Result<Json<Value>, ApiError> {
+    let min_x: i64 = q.get("minX").and_then(|v| v.parse().ok()).unwrap_or(0).max(0);
+    let min_y: i64 = q.get("minY").and_then(|v| v.parse().ok()).unwrap_or(0).max(0);
+    let max_x: i64 = q.get("maxX").and_then(|v| v.parse().ok()).unwrap_or(99).min(99);
+    let max_y: i64 = q.get("maxY").and_then(|v| v.parse().ok()).unwrap_or(99).min(99);
+    let rows = sqlx::query(
+        "SELECT t.id, t.x::bigint AS x, t.y::bigint AS y, t.terrain::bigint AS terrain, t.level::bigint AS level, \
+         t.status::bigint AS status, COALESCE(t.owner_city_id, c.id) AS owner_city_id, t.next_decay_at, \
+         c.name AS city_name, c.player_id, c.townhall_level::bigint AS townhall_level, p.username, \
+         COALESCE(s.power, 0)::bigint AS power \
+         FROM tile t LEFT JOIN city c ON c.tile_id = t.id OR c.id = t.owner_city_id \
+         LEFT JOIN player p ON p.id = c.player_id \
+         LEFT JOIN player_power_snapshot s ON s.player_id = c.player_id \
+         WHERE t.x BETWEEN $1 AND $2 AND t.y BETWEEN $3 AND $4 ORDER BY t.y, t.x",
+    )
+    .bind(min_x).bind(max_x).bind(min_y).bind(max_y)
+    .fetch_all(&state.pool).await?;
+    use sqlx::Row;
+    let mut out = Vec::new();
+    for r in rows {
+        let terrain: i64 = r.get("terrain");
+        let level: i64 = r.get("level");
+        let status: i64 = r.get("status");
+        let b = wildland_bonus(terrain, level);
+        let (bonus, jewels) = if status == 1 || status == 3 {
+            let j: Vec<Value> = state.cfg.jewels.iter()
+                .filter(|j| j["terrain"].as_array().map(|a| a.iter().any(|v| v.as_i64() == Some(terrain))).unwrap_or(false))
+                .map(|j| json!({ "type": j["id"], "name": j["name"], "icon": j["icon"], "price": j["price"] }))
+                .collect();
+            (json!({ "food": (b[0] * 100.0).round() as i64, "stone": (b[1] * 100.0).round() as i64,
+                     "oil": (b[2] * 100.0).round() as i64, "rare": (b[3] * 100.0).round() as i64 }), Value::Array(j))
+        } else {
+            (Value::Null, Value::Null)
+        };
+        let (dtech, dtypes, dmin, dmax) = if status == 1 {
+            let (lo, hi) = wildland_troop_range(level);
+            (json!(wildland_tech(level)), json!(if level >= 6 { 4 } else { 2 }),
+             json!(lo), json!(hi))
+        } else {
+            (Value::Null, Value::Null, Value::Null, Value::Null)
+        };
+        out.push(json!({
+            "id": r.get::<i64, _>("id"), "x": r.get::<i64, _>("x"), "y": r.get::<i64, _>("y"),
+            "terrain": terrain, "level": level, "status": status,
+            "ownerCityId": r.get::<Option<i64>, _>("owner_city_id"),
+            "cityName": r.get::<Option<String>, _>("city_name"),
+            "playerId": r.get::<Option<i64>, _>("player_id"),
+            "playerName": r.get::<Option<String>, _>("username"),
+            "townhallLevel": r.get::<Option<i64>, _>("townhall_level"),
+            "power": r.get::<i64, _>("power"),
+            "nextDecayAt": r.get::<Option<chrono::DateTime<chrono::Utc>>, _>("next_decay_at").map(error::iso_offset),
+            "bonus": bonus, "jewelCandidates": jewels,
+            "defenderTech": dtech, "defenderMaxTypes": dtypes,
+            "defenderMinCount": dmin, "defenderMaxCount": dmax,
+        }));
+    }
+    Ok(error::ok(Value::Array(out)))
+}
+
+fn wildland_tech(level: i64) -> i64 {
+    let lv = level.clamp(1, 10);
+    if lv <= 5 { 0 } else { lv - 5 }
+}
+
+/// 野地守军总兵力区间（KouRespawnService.wildlandTroopRange）。
+fn wildland_troop_range(level: i64) -> (i64, i64) {
+    const BASE: [(i64, i64); 10] = [
+        (19, 31), (34, 56), (63, 106), (119, 200), (219, 375),
+        (406, 688), (750, 1_250), (1_375, 2_313), (2_500, 4_375), (9_375, 12_500),
+    ];
+    let lv = (level.clamp(1, 10) - 1) as usize;
+    let mult = if level <= 2 { 1.0 } else if level <= 6 { 1.5 } else if level <= 9 { 1.8 } else { 2.0 };
+    if mult == 1.0 {
+        BASE[lv]
+    } else {
+        ((BASE[lv].0 as f64 * mult).round() as i64, (BASE[lv].1 as f64 * mult).round() as i64)
+    }
+}
+
+async fn map_cities(State(state): State<Ctx>) -> Result<Json<Value>, ApiError> {
+    let rows = sqlx::query(
+        "SELECT c.id, c.name, c.player_id, p.username, c.tile_id, t.x::bigint AS x, t.y::bigint AS y, \
+         c.townhall_level::bigint AS townhall_level, COALESCE(s.power, 0)::bigint AS power \
+         FROM city c JOIN player p ON p.id = c.player_id JOIN tile t ON t.id = c.tile_id \
+         LEFT JOIN player_power_snapshot s ON s.player_id = c.player_id \
+         ORDER BY COALESCE(s.power, 0) DESC, c.id",
+    )
+    .fetch_all(&state.pool).await?;
+    use sqlx::Row;
+    let out: Vec<Value> = rows.iter().map(|r| json!({
+        "cityId": r.get::<i64, _>("id"), "cityName": r.get::<String, _>("name"),
+        "playerId": r.get::<i64, _>("player_id"), "playerName": r.get::<String, _>("username"),
+        "tileId": r.get::<i64, _>("tile_id"), "x": r.get::<i64, _>("x"), "y": r.get::<i64, _>("y"),
+        "townhallLevel": r.get::<i64, _>("townhall_level"), "power": r.get::<i64, _>("power"),
+    })).collect();
+    Ok(error::ok(Value::Array(out)))
+}
+
+async fn wildlands(State(state): State<Ctx>, player: Player) -> Result<Json<Value>, ApiError> {
+    let v = wildland::list(&state, player.id).await.map_err(ApiError::internal)?;
+    Ok(error::ok(v))
+}
+
+async fn reports(State(state): State<Ctx>, player: Player, Query(q): Query<HashMap<String, String>>) -> Result<Json<Value>, ApiError> {
+    let city_id: i64 = q.get("cityId").and_then(|v| v.parse().ok())
+        .ok_or_else(|| ApiError::param("缺少城市ID"))?;
+    let limit: i64 = q.get("limit").and_then(|v| v.parse().ok()).unwrap_or(50).clamp(1, 100);
+    let v = report::list(&state, player.id, city_id, limit).await?;
+    Ok(error::ok(v))
+}
+
+async fn report_live(State(state): State<Ctx>, player: Player, Path(id): Path<i64>) -> Result<Json<Value>, ApiError> {
+    let v = report::live(&state, player.id, id).await?;
+    Ok(error::ok(v))
+}
+
+async fn leaderboard_power(State(state): State<Ctx>, player: Player, Query(q): Query<HashMap<String, String>>) -> Result<Json<Value>, ApiError> {
+    let page: i64 = q.get("page").and_then(|v| v.parse().ok()).unwrap_or(1);
+    let size: i64 = q.get("size").and_then(|v| v.parse().ok()).unwrap_or(30);
+    let v = power::leaderboard_power(&state, player.id, page, size).await.map_err(ApiError::internal)?;
+    Ok(error::ok(v))
+}
+
+const RESOURCE_NAMES: [(&str, &str, i64); 5] = [
+    ("food", "粮食", 1),
+    ("stone", "矿产", 2),
+    ("oil", "石油", 3),
+    ("rare", "稀土", 4),
+    ("gold", "黄金", 5),
+];
+
+/// 公告附件视图（对齐 Java `AnnouncementService.attachmentViews`）。
+fn attachment_views(cfg: &Config, raw: &str) -> Vec<Value> {
+    let arr: Vec<Value> = serde_json::from_str::<Value>(if raw.trim().is_empty() { "[]" } else { raw })
+        .ok()
+        .and_then(|v| v.as_array().cloned())
+        .unwrap_or_default();
+    let mut out = Vec::new();
+    for n in arr {
+        let ty = n["type"].as_str().unwrap_or("").to_string();
+        let count = n["amount"].as_i64().or_else(|| n["count"].as_i64()).unwrap_or(0);
+        if count <= 0 {
+            continue;
+        }
+        let mut m = serde_json::Map::new();
+        m.insert("type".into(), json!(ty));
+        m.insert("count".into(), json!(count));
+        match ty.as_str() {
+            "resource" => {
+                let key = n["key"].as_str().unwrap_or("").to_string();
+                let (_, name, icon) = RESOURCE_NAMES
+                    .iter()
+                    .find(|(k, _, _)| *k == key)
+                    .copied()
+                    .unwrap_or((key.as_str(), key.as_str(), 1));
+                m.insert("key".into(), json!(key));
+                m.insert("name".into(), json!(name));
+                m.insert("iconKind".into(), json!("resources"));
+                m.insert("iconId".into(), json!(icon));
+            }
+            "item" => {
+                let item_type = n["itemType"].as_i64().unwrap_or(0);
+                let name = cfg
+                    .items
+                    .iter()
+                    .find(|i| i["id"].as_i64() == Some(item_type))
+                    .map(|i| i["name"].clone())
+                    .unwrap_or(json!(format!("道具 {item_type}")));
+                m.insert("itemType".into(), json!(item_type));
+                m.insert("name".into(), name);
+                m.insert("iconKind".into(), json!("items"));
+                m.insert("iconId".into(), json!(item_type));
+            }
+            "jewel" => {
+                let jewel_type = n["jewelType"].as_i64().unwrap_or(0);
+                let name = cfg
+                    .jewels
+                    .iter()
+                    .find(|j| j["id"].as_i64() == Some(jewel_type))
+                    .map(|j| j["name"].clone())
+                    .unwrap_or(json!(format!("珠宝 {jewel_type}")));
+                m.insert("jewelType".into(), json!(jewel_type));
+                m.insert("name".into(), name);
+                m.insert("iconKind".into(), json!("jewels"));
+                m.insert("iconId".into(), json!(jewel_type));
+            }
+            _ => continue,
+        }
+        out.push(Value::Object(m));
+    }
+    out
+}
+
+async fn announcements(State(state): State<Ctx>, player: Player) -> Result<Json<Value>, ApiError> {
+    ensure_announcements(&state, player.id).await?;
+    let rows = sqlx::query(
+        "SELECT pa.id, pa.announcement_id, a.title, a.body, pa.attachments::text AS attachments, a.publish_at, a.expire_at, \
+         pa.read_at, pa.claimed_at FROM player_announcement pa JOIN announcement a ON a.id = pa.announcement_id \
+         WHERE pa.player_id = $1 AND a.status = 1 ORDER BY a.publish_at DESC, pa.id DESC",
+    )
+    .bind(player.id)
+    .fetch_all(&state.pool)
+    .await?;
+    use sqlx::Row;
+    let now = chrono::Utc::now();
+    let mut items = Vec::new();
+    for r in &rows {
+        let attachments_raw: Option<String> = r.get("attachments");
+        let attachments = attachment_views(&state.cfg, attachments_raw.as_deref().unwrap_or("[]"));
+        let expire_at: chrono::DateTime<chrono::Utc> = r.get("expire_at");
+        let claimed_at: Option<chrono::DateTime<chrono::Utc>> = r.get("claimed_at");
+        let read_at: Option<chrono::DateTime<chrono::Utc>> = r.get("read_at");
+        let publish_at: chrono::DateTime<chrono::Utc> = r.get("publish_at");
+        let expired = expire_at <= now;
+        let claimed = claimed_at.is_some();
+        let claimable = !claimed && !expired && !attachments.is_empty();
+        items.push(json!({
+            "id": r.get::<i64, _>("id"),
+            "announcementId": r.get::<i64, _>("announcement_id"),
+            "title": r.get::<String, _>("title"),
+            "body": r.get::<String, _>("body"),
+            "attachments": attachments,
+            "publishAt": publish_at.timestamp_millis(),
+            "expireAt": expire_at.timestamp_millis(),
+            "read": read_at.is_some(),
+            "claimed": claimed,
+            "expired": expired,
+            "claimable": claimable,
+            "claimedAt": claimed_at.map(|t| t.timestamp_millis()),
+        }));
+    }
+    let unread: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*)::bigint FROM player_announcement pa JOIN announcement a ON a.id = pa.announcement_id \
+         WHERE pa.player_id = $1 AND pa.read_at IS NULL AND a.status = 1",
+    )
+    .bind(player.id)
+    .fetch_one(&state.pool)
+    .await?;
+    Ok(error::ok(json!({ "items": items, "unread": unread })))
+}
+
+/// 补齐当前有效公告（Java `AnnouncementMapper.ensureForPlayer`）。
+async fn ensure_announcements(state: &Ctx, player_id: i64) -> Result<(), ApiError> {
+    sqlx::query(
+        "INSERT INTO player_announcement(announcement_id, player_id, attachments) \
+         SELECT a.id, $1, a.default_attachments FROM announcement a \
+         WHERE a.status = 1 AND a.publish_at <= now() AND a.expire_at > now() \
+         ON CONFLICT (announcement_id, player_id) DO NOTHING",
+    )
+    .bind(player_id)
+    .execute(&state.pool)
+    .await?;
+    Ok(())
+}
+
+async fn announcements_unread(State(state): State<Ctx>, player: Player) -> Result<Json<Value>, ApiError> {
+    ensure_announcements(&state, player.id).await?;
+    let unread: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*)::bigint FROM player_announcement pa JOIN announcement a ON a.id = pa.announcement_id \
+         WHERE pa.player_id = $1 AND pa.read_at IS NULL AND a.status = 1",
+    )
+    .bind(player.id).fetch_one(&state.pool).await?;
+    Ok(error::ok(json!({ "unread": unread })))
+}
+
+async fn announcement_read(State(state): State<Ctx>, player: Player, Path(id): Path<i64>) -> Result<Json<Value>, ApiError> {
+    ensure_announcements(&state, player.id).await?;
+    sqlx::query(
+        "UPDATE player_announcement SET read_at = now() WHERE player_id = $1 AND id = $2 AND read_at IS NULL",
+    )
+    .bind(player.id).bind(id).execute(&state.pool).await?;
+    Ok(error::ok(json!({ "ok": true })))
+}
+
+async fn production_view(State(state): State<Ctx>, player: Player, Path(city_id): Path<i64>) -> Result<Json<Value>, ApiError> {
+    let city = load_owned(&state, player.id, city_id).await?;
+    let cfg = &state.cfg;
+    let factory: i64 = sqlx::query_scalar(
+        "SELECT COALESCE(MAX(level),0)::bigint FROM building WHERE city_id = $1 AND building_type = 11")
+        .bind(city.id).fetch_one(&state.pool).await?;
+    let hq: i64 = sqlx::query_scalar(
+        "SELECT COALESCE(MAX(level),0)::bigint FROM building WHERE city_id = $1 AND building_type = 21")
+        .bind(city.id).fetch_one(&state.pool).await?;
+    let units = db::city_units(&state.pool, city.id).await.unwrap_or_default();
+    let orders = db::active_orders(&state.pool, city.id).await.unwrap_or_default();
+    let factories: Vec<Value> = orders.iter().map(|(ut, count, factory_id, finish_at)| json!({
+        "factoryId": factory_id, "unitType": ut, "name": troop_name(cfg, *ut), "count": count,
+        "finishAt": finish_at.map(|t| t.timestamp_millis()),
+    })).collect();
+    let troops: Vec<Value> = cfg.troops.iter().filter(|t| t["retired"].as_bool() != Some(true)).map(|t| {
+        json!({
+            "id": t["id"], "name": t["name"], "category": t["category"],
+            "hp": t["hp"], "armor": t["armor"], "speed": t["speed"], "range": t["range"], "atk": t["atk"],
+            "vsAir": t["vsAir"], "vsGround": t["vsGround"], "vsSea": t["vsSea"], "vsFort": t["vsFort"],
+            "load": t["load"], "oilPerKm": t["oilPerKm"], "foodPerUnit": t["foodPerUnit"],
+            "buildSec": t["buildSec"], "cost": t["cost"], "desc": t["desc"], "unlocked": factory > 0,
+            "reason": if factory > 0 { Value::Null } else { json!("需要兵工厂 1 级") },
+        })
+    }).collect();
+    Ok(error::ok(json!({
+        "factoryLevel": factory, "hqLevel": hq, "unitCap": 999999,
+        "factories": factories,
+        "troops": troops,
+        "units": units.iter().map(|(ut, c)| json!({ "unittype": ut, "unitcount": c })).collect::<Vec<_>>(),
+        "idlePop": city.idle_pop,
+        "resources": { "food": city.food, "stone": city.stone, "oil": city.oil, "rare": city.rare, "gold": city.gold },
+    })))
+}
+
+async fn production_create(State(state): State<Ctx>, player: Player, Path(city_id): Path<i64>, Json(body): Json<Value>) -> Result<Json<Value>, ApiError> {
+    let city = load_owned(&state, player.id, city_id).await?;
+    let unit_type = body["unitType"].as_i64().ok_or_else(|| ApiError::new(error::SYSTEM_ERROR, "系统错误"))?;
+    let count = body["count"].as_i64().ok_or_else(|| ApiError::new(error::SYSTEM_ERROR, "系统错误"))?;
+    let factory_id_body = body["factoryId"].as_i64();
+    if count <= 0 {
+        return Err(ApiError::new(error::PARAM_AMOUNT_INVALID, "数量必须为正整数"));
+    }
+    let def = state.cfg.troop(unit_type);
+    if def["retired"].as_bool() == Some(true) {
+        return Err(ApiError::state("该兵种已退役"));
+    }
+    let factory: i64 = sqlx::query_scalar(
+        "SELECT COALESCE(MAX(level),0)::bigint FROM building WHERE city_id = $1 AND building_type = 11")
+        .bind(city.id).fetch_one(&state.pool).await?;
+    if factory < 1 {
+        return Err(ApiError::state("需要先建造兵工厂"));
+    }
+    let cost = &def["cost"];
+    let stone = cost["stone"].as_i64().unwrap_or(0) * count;
+    let oil = cost["oil"].as_i64().unwrap_or(0) * count;
+    let rare = cost["rare"].as_i64().unwrap_or(0) * count;
+    if city.stone < stone || city.oil < oil || city.rare < rare {
+        return Err(ApiError::new(error::RESOURCE_SHORTAGE, "资源不足"));
+    }
+    let build_sec = def["buildSec"].as_i64().unwrap_or(1);
+    let total_sec = build_sec * count;
+    let factory_row: i64 = match factory_id_body {
+        Some(f) => f,
+        None => sqlx::query_scalar(
+            "SELECT id FROM building WHERE city_id = $1 AND building_type = 11 ORDER BY level DESC LIMIT 1")
+            .bind(city.id).fetch_one(&state.pool).await?,
+    };
+    let mut tx = state.pool.begin().await?;
+    sqlx::query("UPDATE city SET stone = stone - $2, oil = oil - $3, rare = rare - $4 WHERE id = $1")
+        .bind(city.id).bind(stone).bind(oil).bind(rare).execute(&mut *tx).await?;
+    let finish = chrono::Utc::now() + chrono::Duration::seconds(total_sec);
+    sqlx::query(
+        "INSERT INTO unit_order (city_id, factory_id, unit_type, unit_count, cost_snapshot, finish_at, status) \
+         VALUES ($1, $2, $3, $4, '{}'::jsonb, $5, 1)",
+    )
+    .bind(city.id).bind(factory_row).bind(unit_type as i16).bind(count).bind(finish)
+    .execute(&mut *tx).await?;
+    tx.commit().await?;
+    Ok(error::ok(json!({ "finishAt": finish.timestamp_millis() })))
+}
+
