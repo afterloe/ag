@@ -331,7 +331,7 @@ async fn use_impl(
     // 效果失败则把道具加回去，保证「效果成功才真正消耗」。
     let remaining: i64 = match sqlx::query_scalar::<_, i64>(
         "UPDATE player_item SET count = count - 1 \
-         WHERE player_id = $1 AND item_type = $2 AND count > 0 RETURNING count",
+         WHERE player_id = $1 AND item_type = $2 AND count > 0 RETURNING count::bigint",
     )
     .bind(player_id)
     .bind(item_type as i16)
