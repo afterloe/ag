@@ -127,7 +127,7 @@ function fmt(n: unknown): string {
  return compactNumber(n)
 }
 
-/** 旧战报里可能存了 Java 科学计数法（如 5.129398308E7），展示时统一还原成中文计量。 */
+/** 旧战报里可能存了科学计数法（如 5.129398308E7），展示时统一还原成中文计量。 */
 function prettyLogText(v: unknown): string {
  if (v == null) return ''
  return String(v).replace(/-?\d+(?:\.\d+)?[eE][+-]?\d+/g, (raw) => {

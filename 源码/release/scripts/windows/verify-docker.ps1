@@ -1,4 +1,4 @@
-param([string]$ManifestPath)
+﻿param([string]$ManifestPath)
 
 # 还原后、启动游戏前的数据校验：逐表比对行数 + Flyway 版本 + Redis 队列长度。
 $ErrorActionPreference = 'Stop'

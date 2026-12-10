@@ -1,9 +1,8 @@
 # 崛起Utrl · 生产迁移包（Windows 10）
 
-本目录是从当前开发机迁移到 Windows 10 家用机的完整发布包。**玩家数据同时存在两个地方，缺一不可**：
+本目录是从当前开发机迁移到 Windows 10 家用机的完整发布包。**玩家数据存放在 PostgreSQL 数据库 `aggame`**：玩家、城池、地块、建筑、部队、科技、战报、活动、公告等 38 张表。
 
-1. PostgreSQL 数据库 `aggame`：玩家、城池、地块、建筑、部队、科技、战报、活动、公告等 38 张表；
-2. Redis：`settle:expedition` 到点结算 ZSet（当前 233 条），丢失会导致正在进行的出征/运输/采集/建筑/科技进度无法结算。
+Rust 后端不再依赖 Redis：出征/运输/采集/建筑/科技到点结算由数据库状态 + 进程内调度完成，重启后自动恢复。`db/snapshot/` 里历史遗留的 Redis RDB 仅作旧版本回滚备份，新部署可以忽略。
 
 发布包内已经附带一份快照（见 `db/snapshot/`），但它只是“当前基线”。**正式割接时请在开发机上重新运行导出脚本**，把最新数据带过去。
 
@@ -14,13 +13,14 @@
 ```
 release/
 ├── app/
-│   ├── ag-boot-0.1.0.jar          # 后端 Spring Boot 3 / Java 17
+│   ├── ag-server.exe              # 后端（Rust / axum + sqlx）
+│   ├── config/                    # 策划数值 JSON（10 个，随版本下发）
 │   └── web/                       # 前端构建产物（含静态图标）
 ├── config/
 │   ├── .env.example               # Docker 部署配置模板
 │   ├── .env.native.example        # 原生 Windows 部署配置模板
-│   ├── docker-compose.prod.yml    # PostgreSQL + Redis + 后端 + 前端
-│   ├── Dockerfile.backend / Dockerfile.frontend
+│   ├── docker-compose.prod.yml    # PostgreSQL + 后端 + 前端
+│   ├── Dockerfile.frontend
 │   ├── nginx.conf                 # Docker 内前端反代（/api 与 /ws）
 │   └── nginx.native.conf          # 原生 Windows nginx 配置
 ├── db/snapshot/                   # 数据库 dump + Redis RDB + 校验清单
@@ -32,7 +32,7 @@ release/
     └── rollback.md
 ```
 
-当前基线快照：`db/snapshot/manifest.latest.txt`。关键指标：玩家 7、城池 9、地块 10000、出征 246、战报 194、Redis 队列 233、Flyway 版本 35。
+当前基线快照：`db/snapshot/manifest.latest.txt`。关键指标：玩家 7、城池 9、地块 10000、出征 246、战报 194、schema V36。
 
 ---
 
@@ -53,7 +53,7 @@ cd /Users/afterloe/Downloads/ag/源码/release
 
 ### 第 2 步：把整个 release 文件夹复制到 Windows 机
 
-用 U 盘/内网共享均可。复制到例如 `C:\agprod\release`。**不要只复制 jar 或只复制数据库**。
+用 U 盘/内网共享均可。复制到例如 `C:\agprod\release`。**不要只复制 ag-server.exe 或只复制数据库**，`app\config`、`app\web`、`config`、`scripts` 都要带上。
 
 ### 第 3 步：准备工作（Windows 机）
 
@@ -84,11 +84,11 @@ cd /Users/afterloe/Downloads/ag/源码/release
 适合不想折腾 WSL2 的机器。需要自行安装：
 
 - PostgreSQL 16 Windows 版；
-- Java 17 JRE；
-- Redis（Memurai 或 tporadowski/redis，RDB 格式兼容）并注册为服务；
 - nginx Windows 版。
 
-配置：复制 `config\.env.native.example` 为 `config\.env.native`，填写 `PG_BIN`、`NGINX_DIR`、`AG_REDIS_DATA_DIR`、`AG_DB_PASS`、`AG_JWT_SECRET`。
+后端为单文件 `app\ag-server.exe`，无需 JDK / Maven / Docker。若沿用旧的 Redis 快照脚本，再装 Redis（Memurai 或 tporadowski/redis）并注册为服务即可；Rust 后端本身不依赖 Redis。
+
+配置：复制 `config\.env.native.example` 为 `config\.env.native`，填写 `PG_BIN`、`NGINX_DIR`、`AG_DB_PASS`、`AG_JWT_SECRET`（可选 `AG_REDIS_DATA_DIR`，仅兼容旧快照脚本）。
 
 脚本顺序：`一键-还原原生Windows.bat` → 手工比对 `manifest.latest.txt` → `一键-启动原生Windows.bat`。停止用 `一键-停止原生Windows.bat`。
 
@@ -101,7 +101,7 @@ cd /Users/afterloe/Downloads/ag/源码/release
 - **顺序不能反**：先还原数据库和 Redis，再启动后端。后端一启动就可能写入，后续还原会覆盖新数据。
 - **不要删旧服**：校验通过并试玩确认前，开发机的 PostgreSQL/Redis 容器保持原样，`--freeze` 停掉的后端也先别删库。
 - **两个快照要配对**：dump 和 RDB 必须来自同一次导出（文件名时间戳一致），否则队列与业务状态可能对不上。
-- **不要改 Flyway 历史**：还原后后端会自动执行未应用的迁移；版本必须来自快照，不要手工删 `flyway_schema_history`。
+- **不要改表结构历史**：`源码/db/migration` 是 V1~V36 的建表/变更记录；还原后不要手工删表或改动已有库结构，需要变更时新增迁移文件。
 - **家用机公网暴露**：建议只映射 80 端口，数据库/Redis 不要对外开放；长期在线请加 HTTPS 与固定 IP/DDNS。
 
 ---

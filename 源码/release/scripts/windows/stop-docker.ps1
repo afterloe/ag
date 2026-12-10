@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $release = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $configDir = Join-Path $release 'config'
 $envFile = Join-Path $configDir '.env'

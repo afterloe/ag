@@ -1,9 +1,9 @@
-param(
+﻿param(
     [string]$DumpPath,
     [string]$RdbPath
 )
 
-# 原生 Windows 还原路径（不装 Docker）。需要本机已装 PostgreSQL 16、Redis、Java 17。
+# 原生 Windows 还原路径（不装 Docker）。需要本机已装 PostgreSQL 16、Redis。
 $ErrorActionPreference = 'Stop'
 $release = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $configDir = Join-Path $release 'config'

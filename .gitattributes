@@ -13,7 +13,6 @@
 *.gif binary
 *.ico binary
 *.webp binary
-*.jar binary
 *.zip binary
 *.dump binary
 *.rdb binary

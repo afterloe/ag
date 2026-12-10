@@ -1,4 +1,4 @@
-param([switch]$NoRestart)
+﻿param([switch]$NoRestart)
 
 # 生产机日常备份 / 再次迁移前快照：停应用 -> 导出 PG + Redis -> 写清单 -> 恢复应用
 $ErrorActionPreference = 'Stop'

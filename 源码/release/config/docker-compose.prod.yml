@@ -43,20 +43,20 @@ services:
 
   backend:
     build:
-      context: ..
-      dockerfile: config/Dockerfile.backend
+      context: ../../源码/rust-backend
+      dockerfile: Dockerfile
     container_name: agprod-backend
     env_file:
       - .env
     environment:
-      AG_DB_HOST: postgres
-      AG_REDIS_HOST: redis
+      AG_DB_URL: postgres://${AG_DB_USER:-ag}:${AG_DB_PASS}@postgres:5432/${AG_DB_NAME:-aggame}
+      AG_JWT_SECRET: ${AG_JWT_SECRET}
+      AG_BIND: 0.0.0.0:8080
+      AG_CONFIG_DIR: /app/config
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
       postgres:
-        condition: service_healthy
-      redis:
         condition: service_healthy
     restart: unless-stopped
 

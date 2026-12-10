@@ -44,12 +44,8 @@ replay_pid*
 *.sql.gz
 源码/release/db/snapshot/
 
-# ---------- Java / Maven ----------
+# ---------- Rust ----------
 target/
-*.class
-*.jar
-*.war
-!.mvn/wrapper/maven-wrapper.jar
 
 # ---------- Node / 前端构建 ----------
 node_modules/

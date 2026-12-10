@@ -40,5 +40,5 @@
 | expedition | 246 |
 | battle_report | 194 |
 | unit_order | 3274 |
-| Flyway | 35 |
+| schema 版本 | V36（源码/db/migration） |
 | Redis settle:expedition | 233 |

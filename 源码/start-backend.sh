@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# 启动本地后端（Java jar）+ 确保 PostgreSQL / Redis 容器已启动
+# 启动本地后端（Rust ag-server）+ 确保 PostgreSQL / Redis 容器已启动
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RUN_DIR="$ROOT/.run"
-JAR="$ROOT/backend/boot/target/ag-boot-0.1.0.jar"
+BIN="$ROOT/rust-backend/target/release/ag-server"
 PID_FILE="$RUN_DIR/backend.pid"
 LOG_FILE="$RUN_DIR/backend.log"
 mkdir -p "$RUN_DIR"
@@ -29,9 +29,9 @@ if lsof -nP -tiTCP:8080 -sTCP:LISTEN >/dev/null 2>&1; then
   exit 0
 fi
 
-if [ ! -f "$JAR" ]; then
-  echo "找不到后端 jar：$JAR" >&2
-  echo "请先执行：cd $ROOT/backend && docker run --rm ... mvn -q -DskipTests package" >&2
+if [ ! -x "$BIN" ]; then
+  echo "找不到后端二进制：$BIN" >&2
+  echo "请先执行：cd $ROOT/rust-backend && cargo build --release" >&2
   exit 1
 fi
 
@@ -40,16 +40,17 @@ ensure_container ag-postgres-1
 ensure_container ag-redis-1
 
 echo "[2/2] 启动后端..."
-cd "$ROOT/backend"
+cd "$ROOT/rust-backend"
 nohup env \
-  AG_DB_HOST=127.0.0.1 \
-  AG_REDIS_HOST=127.0.0.1 \
-  AG_JWT_SECRET='dev-secret-please-change-32-bytes!' \
-  java -jar "$JAR" >"$LOG_FILE" 2>&1 &
+  AG_DB_URL="${AG_DB_URL:-postgres://ag:ag123456@127.0.0.1:5432/aggame}" \
+  AG_JWT_SECRET="${AG_JWT_SECRET:-dev-secret-please-change-32-bytes!}" \
+  AG_BIND=127.0.0.1:8080 \
+  AG_CONFIG_DIR="$ROOT/rust-backend/config" \
+  "$BIN" >"$LOG_FILE" 2>&1 &
 echo $! >"$PID_FILE"
 
 for _ in $(seq 1 60); do
-  if curl -fsS http://127.0.0.1:8080/api/cities >/dev/null 2>&1; then
+  if curl -fsS http://127.0.0.1:8080/api/health >/dev/null 2>&1; then
     echo "后端已启动：http://127.0.0.1:8080  (pid $(cat "$PID_FILE"))"
     echo "日志：$LOG_FILE"
     exit 0

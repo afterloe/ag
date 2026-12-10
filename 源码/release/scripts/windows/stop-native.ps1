@@ -26,16 +26,11 @@ if (Test-Path $pidFile) {
 }
 
 if (-not $killed) {
-    # 未留 pid 时按进程名兜底：Rust ag-server.exe 优先，其次旧 Java jar
+    # 未留 pid 时按进程名兜底
     $exe = Join-Path $release 'app\ag-server.exe'
     $targets = Get-CimInstance Win32_Process -Filter "Name='ag-server.exe'" -ErrorAction SilentlyContinue |
         Where-Object { $_.ExecutablePath -eq $exe -or $_.CommandLine -like "*$release*" }
     foreach ($t in $targets) { Write-Host "停止后端 PID $($t.ProcessId)"; Stop-Process -Id $t.ProcessId -Force -ErrorAction SilentlyContinue; $killed = $true }
-}
-if (-not $killed) {
-    $targets = Get-CimInstance Win32_Process -Filter "Name='java.exe'" -ErrorAction SilentlyContinue |
-        Where-Object { $_.CommandLine -like '*ag-boot-0.1.0.jar*' }
-    foreach ($t in $targets) { Write-Host "停止后端 PID $($t.ProcessId)"; Stop-Process -Id $t.ProcessId -Force -ErrorAction SilentlyContinue }
 }
 
 if (Test-Path $envFile) {
