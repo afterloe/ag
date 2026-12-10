@@ -454,7 +454,7 @@ async fn retreat(
     if exp.status != "MOVING" && exp.status != "ARRIVED" {
         return Err(ApiError::new(
             error::STATE_ERROR,
-            "状态错误: 当前状态不可撤回（重复撤回/已战斗/已返程）",
+            "状态冲突: 当前状态不可撤回（重复撤回/已战斗/已返程）",
         ));
     }
 

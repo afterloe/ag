@@ -245,3 +245,63 @@ pub async fn list(state: &Arc<AppState>, player_id: i64) -> anyhow::Result<Value
 
     Ok(json!({ "total": total, "cities": city_rows, "wildlands": rows }))
 }
+
+// ---------------------------------------------------------------- 野地掉级（Java WildlandDecayService）
+
+/// 每级掉级间隔（小时）：≥8 级 36h、≥5 级 48h、其余 72h。
+pub fn decay_hours(level: i64) -> i64 {
+    if level >= 8 {
+        36
+    } else if level >= 5 {
+        48
+    } else {
+        72
+    }
+}
+
+/// 到点掉级（Java `WildlandDecayService.decayDue` + `findDueDecay`）：
+/// 按 `next_decay_at` 逐级补齐（服务器停机多级欠账一次补完），掉到 1 级清空时间。
+pub async fn decay_due(state: &Arc<AppState>, limit: i64) -> anyhow::Result<usize> {
+    let now = chrono::Utc::now();
+    let rows = sqlx::query(
+        "SELECT id, level::bigint AS level, next_decay_at FROM tile \
+         WHERE status = 3 AND level > 1 AND next_decay_at IS NOT NULL AND next_decay_at <= $1 \
+         ORDER BY next_decay_at LIMIT $2",
+    )
+    .bind(now)
+    .bind(limit)
+    .fetch_all(&state.pool)
+    .await?;
+    let mut n = 0usize;
+    for r in rows {
+        let id: i64 = r.get("id");
+        let level: i64 = r.get("level");
+        let Some(mut cursor) = r.get::<Option<chrono::DateTime<chrono::Utc>>, _>("next_decay_at") else {
+            continue;
+        };
+        let mut new_level = level;
+        while new_level > 1 && cursor <= now {
+            new_level -= 1;
+            if new_level > 1 {
+                cursor += chrono::Duration::hours(decay_hours(new_level));
+            }
+        }
+        if new_level <= 1 {
+            sqlx::query("UPDATE tile SET level = 1, next_decay_at = NULL WHERE id = $1 AND status = 3")
+                .bind(id)
+                .execute(&state.pool)
+                .await?;
+        } else {
+            sqlx::query(
+                "UPDATE tile SET level = $2::smallint, next_decay_at = $3 WHERE id = $1 AND status = 3 AND level > 1",
+            )
+            .bind(id)
+            .bind(new_level)
+            .bind(cursor)
+            .execute(&state.pool)
+            .await?;
+        }
+        n += 1;
+    }
+    Ok(n)
+}

@@ -312,23 +312,26 @@ async fn march_seconds(
     units: &BTreeMap<i64, i64>,
 ) -> Result<i64, ApiError> {
     let Some(from) = tile_info(state, from_tile_id).await? else {
-        return Ok(1);
+        return Ok(60);
     };
     let Some(to) = tile_info(state, to_tile_id).await? else {
-        return Ok(1);
+        return Ok(60);
     };
     let dx = (from.x - to.x) as f64;
     let dy = (from.y - to.y) as f64;
     let distance = (dx * dx + dy * dy).sqrt();
     let total: f64 = units.values().map(|v| *v as f64).sum();
     if total <= 0.0 {
-        return Ok(1);
+        return Ok(60);
     }
     let mut sum = 0.0f64;
     for (troop, count) in units {
         sum += *count as f64 / troop_speed(state.cfg.troop(*troop));
     }
-    let speed = (total / sum).max(0.01);
+    if sum <= 0.0 {
+        return Ok(60);
+    }
+    let speed = total / sum;
     let hours = distance / speed * MARCH_OFFSET;
     Ok(((hours * 3600.0).ceil() as i64).max(1))
 }
@@ -542,6 +545,20 @@ async fn write_carrying(pool: &sqlx::PgPool, id: i64, value: &Value) -> Result<(
 
 fn carrying_survived(carrying: &Value) -> BTreeMap<i64, i64> {
     units_map(&carrying["survived"])
+}
+
+/// 对齐 Java `writeCarrying(e, survived, loot, collect)`：`collect` 只在是对象时才写入，
+/// 传 None/非对象时保持与 Java 相同（不输出该键）。
+fn carrying_with(survived: Value, loot: Value, collect: Option<&Value>) -> Value {
+    let mut m = serde_json::Map::new();
+    m.insert("survived".into(), survived);
+    m.insert("loot".into(), loot);
+    if let Some(c) = collect {
+        if c.is_object() {
+            m.insert("collect".into(), c.clone());
+        }
+    }
+    Value::Object(m)
 }
 
 fn carrying_loot(carrying: &Value) -> BTreeMap<String, i64> {
@@ -1337,13 +1354,24 @@ async fn settle_one(state: &Ctx, expedition_id: i64) -> Result<(), ApiError> {
 }
 
 async fn do_return(state: &Ctx, e: &Exp) -> Result<(), ApiError> {
+    // 对齐 Java settleReturn：先确认仍在返程（锁行/幂等），再发放，避免并发结算重复入账。
+    let claimed: Option<i64> = sqlx::query_scalar(
+        "UPDATE expedition SET status = 'DONE' WHERE id = $1 AND status IN ('RETURNING','RETREATING') \
+         RETURNING id",
+    )
+    .bind(e.id)
+    .fetch_optional(&state.pool)
+    .await?;
+    if claimed.is_none() {
+        return Ok(());
+    }
     let loot = carrying_loot(&e.carrying);
     credit_city(state, e.city_id, &loot).await?;
     let survived = carrying_survived(&e.carrying);
     if !survived.is_empty() {
         add_units(&state.pool, e.city_id, &survived).await?;
     }
-    finish(&state.pool, e.id).await
+    Ok(())
 }
 
 async fn do_arrival(state: &Ctx, e: &Exp) -> Result<(), ApiError> {
@@ -1428,10 +1456,13 @@ async fn do_transport(state: &Ctx, e: &Exp) -> Result<(), ApiError> {
     for (k, v) in &cargo {
         *loot.entry(k.clone()).or_insert(0) += v;
     }
-    let target_carrying = json!({
-        "survived": units_to_json(&snapshot_units(&target.snapshot)),
-        "loot": res_json(&loot),
-    });
+    // 对齐 Java doTransport：writeCarrying(target, …, targetCarrying.path("collect"))——
+    // 运输卸货不能中断目的地驻军的采集状态。
+    let target_carrying = carrying_with(
+        units_to_json(&snapshot_units(&target.snapshot)),
+        res_json(&loot),
+        target.carrying.get("collect"),
+    );
     write_carrying(&state.pool, target.id, &target_carrying).await?;
     let carrying = json!({ "survived": units_to_json(&survived), "loot": res_json(&BTreeMap::new()) });
     write_carrying(&state.pool, e.id, &carrying).await?;
@@ -1450,10 +1481,13 @@ async fn do_collect(state: &Ctx, e: &Exp) -> Result<(), ApiError> {
         for (k, v) in carrying_loot(&g.carrying) {
             *loot.entry(k).or_insert(0) += v;
         }
-        let carrying = json!({
-            "survived": units_to_json(&snapshot_units(&g.snapshot)),
-            "loot": res_json(&BTreeMap::new()),
-        });
+        // 对齐 Java doCollect：writeCarrying(g, unitsOf(g.composition), 空 loot, gCarrying.path("collect"))
+        // —— 被采集队收走资源后，驻军的采集参数（W/L/R/credited…）必须原样保留。
+        let carrying = carrying_with(
+            units_to_json(&snapshot_units(&g.snapshot)),
+            res_json(&BTreeMap::new()),
+            g.carrying.get("collect"),
+        );
         write_carrying(&state.pool, g.id, &carrying).await?;
     }
     let carrying = json!({ "survived": units_to_json(&survived), "loot": res_json(&loot) });
@@ -1824,9 +1858,14 @@ pub async fn settle_live_battle(
         punish_city(state, tc, &loot).await?;
     }
     // 无主野地征服 → 归己方已占领野地（PVP 城市征服不占城）
+    // 对齐 Java `TileMapper.updateStatus(id, 3, …)`：按当前等级设定掉级时间 +36/48/72h。
     if win && is_conquer && kou_at_target.is_none() && !city_conquest {
         sqlx::query(
-            "UPDATE tile SET status = 3, owner_city_id = $2, captured_at = now() WHERE id = $1",
+            "UPDATE tile SET status = 3, owner_city_id = $2, captured_at = now(), \
+                 next_decay_at = now() + CASE WHEN level >= 8 THEN INTERVAL '36 hours' \
+                                              WHEN level >= 5 THEN INTERVAL '48 hours' \
+                                              ELSE INTERVAL '72 hours' END \
+             WHERE id = $1",
         )
         .bind(tile.id)
         .bind(e.city_id)

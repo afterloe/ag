@@ -414,6 +414,19 @@ async fn grant_for_collect(
     // 首次命中的顺序 + 累计数量（Java 用 LinkedHashMap）。
     let mut won: Vec<(i64, Value, i64)> = Vec::new();
 
+    // 对齐 Java：startAt<=0 直接返回默认结果（不判定、不发放、**不写审计日志**）。
+    if start_at <= 0 {
+        return Ok(json!({
+            "elapsedHours": 0,
+            "rollCount": 0,
+            "hitCount": 0,
+            "guaranteed": false,
+            "guaranteedJewel": Value::Null,
+            "rolls": [],
+            "jewels": [],
+        }));
+    }
+
     if start_at > 0 {
         let t = ((now_ms - start_at).max(0)) / 1000 / 3600;
         elapsed_hours = t;
@@ -535,7 +548,7 @@ async fn abandon(
     if garrisons.iter().any(|g| !units(&g.composition).is_empty()) {
         return Err(ApiError::new(
             error::STATE_ERROR,
-            "状态错误: 该野地仍有驻军，请先在「我的野地」召回驻军后再放弃",
+            "状态冲突: 该野地仍有驻军，请先在「我的野地」召回驻军后再放弃",
         ));
     }
 
@@ -559,8 +572,9 @@ async fn collect_start(
     State(state): State<Arc<AppState>>,
     player: Player,
     Path(tile_id): Path<i64>,
-    Json(body): Json<Value>,
+    body: axum::body::Bytes,
 ) -> Result<Json<Value>, ApiError> {
+    let body = json_body(&body);
     let (tile, city) = require_owned(&state, player.id, tile_id).await?;
     let spec_expedition = opt_i64(&body["expeditionId"]);
     let spec_officer = opt_i64(&body["officerId"]);
@@ -574,7 +588,7 @@ async fn collect_start(
         if has_collect(&g) {
             return Err(ApiError::new(
                 error::STATE_ERROR,
-                "状态错误: 该野地已经在采集中，请先停止当前采集",
+                "状态冲突: 该野地已经在采集中，请先停止当前采集",
             ));
         }
         if target.is_none() || spec_expedition == Some(g.id) {
@@ -584,7 +598,7 @@ async fn collect_start(
     let Some(target) = target else {
         return Err(ApiError::new(
             error::STATE_ERROR,
-            "状态错误: 该野地没有可采集的驻军，请先派遣部队",
+            "状态冲突: 该野地没有可采集的驻军，请先派遣部队",
         ));
     };
     if let Some(want) = spec_expedition {
@@ -632,14 +646,14 @@ async fn collect_start(
     if keys.is_empty() {
         return Err(ApiError::new(
             error::STATE_ERROR,
-            "状态错误: 该地形没有可采集的资源",
+            "状态冲突: 该地形没有可采集的资源",
         ));
     }
     let w = total_load(&state.cfg, &target.composition);
     if w <= 0 {
         return Err(ApiError::new(
             error::STATE_ERROR,
-            "状态错误: 驻军没有可计算采集产量的负重",
+            "状态冲突: 驻军没有可计算采集产量的负重",
         ));
     }
 
@@ -700,8 +714,9 @@ async fn collect_stop(
     State(state): State<Arc<AppState>>,
     player: Player,
     Path(tile_id): Path<i64>,
-    Json(body): Json<Value>,
+    body: axum::body::Bytes,
 ) -> Result<Json<Value>, ApiError> {
+    let body = json_body(&body);
     let (tile, city) = require_owned(&state, player.id, tile_id).await?;
     let spec_expedition = opt_i64(&body["expeditionId"]);
 
@@ -712,7 +727,7 @@ async fn collect_stop(
     let Some(target) = target else {
         return Err(ApiError::new(
             error::STATE_ERROR,
-            "状态错误: 该野地当前没有采集任务",
+            "状态冲突: 该野地当前没有采集任务",
         ));
     };
 
@@ -759,8 +774,9 @@ async fn found_city(
     State(state): State<Arc<AppState>>,
     player: Player,
     Path(tile_id): Path<i64>,
-    Json(body): Json<Value>,
+    body: axum::body::Bytes,
 ) -> Result<Json<Value>, ApiError> {
+    let body = json_body(&body);
     let (tile, city) = require_owned(&state, player.id, tile_id).await?;
     if tile.terrain != 1 {
         return Err(ApiError::param("只有平原可以建城，其他地形只能采集"));
@@ -782,7 +798,7 @@ async fn found_city(
     if city_count >= slots {
         return Err(ApiError::new(
             error::STATE_ERROR,
-            format!("状态错误: 城市名额已满（{city_count}/{slots}），请先晋升官职解锁名额"),
+            format!("状态冲突: 城市名额已满（{city_count}/{slots}），请先晋升官职解锁名额"),
         ));
     }
 
@@ -950,6 +966,14 @@ fn survivors(exp: &Exp) -> Vec<(i64, i64)> {
 }
 
 /// Java 控制器里 `Long` 解析语义：数字或数字字符串，非法即 None。
+/// Java 这三个接口用 `@RequestBody(required = false)`：无 body、无 Content-Type 都必须可用。
+fn json_body(raw: &[u8]) -> Value {
+    if raw.is_empty() {
+        return Value::Null;
+    }
+    serde_json::from_slice(raw).unwrap_or(Value::Null)
+}
+
 fn opt_i64(v: &Value) -> Option<i64> {
     if v.is_null() {
         return None;

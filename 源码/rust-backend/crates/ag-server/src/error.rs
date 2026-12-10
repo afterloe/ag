@@ -50,7 +50,8 @@ impl ApiError {
         Self::new(PARAM_ERROR, format!("参数错误: {}", detail.into()))
     }
     pub fn state(detail: impl Into<String>) -> Self {
-        Self::new(STATE_ERROR, format!("状态错误: {}", detail.into()))
+        // Java `ErrorCode.STATE_CONFLICT(3001, "状态冲突")`。
+        Self::new(STATE_ERROR, format!("状态冲突: {}", detail.into()))
     }
     pub fn forbidden() -> Self {
         Self::new(FORBIDDEN, "无权限: 无权操作该城市")

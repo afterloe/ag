@@ -91,6 +91,13 @@ nginx（`E:\agprod\nginx-5173.conf`，`源码/release/config/nginx.native.conf`�
    按等级/沿海重抽兵力、军官、阵法、城防并满血（`next_respawn_at +2h`）；击破寇时清空快照并把重刷时间设为 2h 后。
    `KouWeeklyTask`（周三 08:00 UTC）删光全部寇、`status=4` 地块复位，再按「距城 ≤5 格 80% / 其余 10%」重建据点，
    与 Java 唯一偏差是阵法取 1~8（Java 每周任务 `nextInt(9)` 会写入越界 9）。运维手动重建：启动时带 `AG_KOU_WEEKLY_NOW=1`。
+10. **野地掉级**：已与 Java 同构——`WildlandDecayService` 等价实现（`wildland::decay_due`，≥8 级 36h / ≥5 级 48h / 其余 72h，
+    停机欠账逐级补齐、掉到 1 级清空），后台每 5 分钟跑一次（首次延迟 45s，limit 100）；征服无主野地时按当前等级写入
+    `next_decay_at`（与 `TileMapper.updateStatus` 一致）。
+11. **采集快照不会被运输/采集覆盖**：`doTransport` 卸货、`doCollect` 收走驻军资源时都保留驻军 `carrying.collect`
+    （与 Java `writeCarrying(…, collect)` 一致）；`grantForCollect` 在 `startAt<=0` 时不写审计日志。
+12. **错误文案**：3001 统一为「状态冲突: …」（`ErrorCode.STATE_CONFLICT`），野地三个 `@RequestBody(required = false)`
+    接口在无 body / 无 `Content-Type` 时也可调用（`collect/start`、`collect/stop`、`found-city`）。
 
 ## 差分审计（已收敛）
 

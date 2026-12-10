@@ -171,6 +171,24 @@ async fn main() {
         });
     }
 
+    // 野地掉级：Java WildlandDecayTask（fixedDelay 300s、initialDelay 45s，limit 100）。
+    {
+        let bg = state.clone();
+        tokio::spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_secs(45)).await;
+            let mut tick = tokio::time::interval(std::time::Duration::from_secs(300));
+            tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+            loop {
+                tick.tick().await;
+                match wildland::decay_due(&bg, 100).await {
+                    Ok(n) if n > 0 => tracing::info!("schedule: decayed {n} wildland(s)"),
+                    Ok(_) => {}
+                    Err(e) => tracing::warn!("schedule wildland decay failed: {e:?}"),
+                }
+            }
+        });
+    }
+
     // 手动触发一次「周三寇刷新」（运维/测试用，等价 GM 立即重建寇）：启动时带 AG_KOU_WEEKLY_NOW=1。
     if std::env::var("AG_KOU_WEEKLY_NOW").is_ok() {
         let bg = state.clone();
