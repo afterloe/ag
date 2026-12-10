@@ -20,8 +20,11 @@ class GoldenExportTest {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final long SEED = 1L;
-    private static final Path FIXTURES =
-            Path.of("E:\\ag\\.tmp\\ag-remote\\源码\\rust-backend\\fixtures");
+    /** 默认写到同仓库的 源码/rust-backend/fixtures（本模块目录向上两级），可用 AG_GOLDEN_FIXTURES 覆盖。 */
+    private static final Path FIXTURES = Path.of(System.getenv().getOrDefault(
+            "AG_GOLDEN_FIXTURES",
+            Path.of(System.getProperty("user.dir"), "..", "..", "rust-backend", "fixtures")
+                    .normalize().toString()));
 
     @Test
     void exportGoldenFixtures() throws Exception {
