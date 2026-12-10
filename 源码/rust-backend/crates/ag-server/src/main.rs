@@ -32,6 +32,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use axum::extract::{Path, Query, State};
+use axum::response::IntoResponse;
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde_json::{json, Value};
@@ -175,6 +176,7 @@ async fn main() {
         .route("/ws/report", get(ws_keepalive))
         .route("/ws/notice", get(ws_keepalive))
         .fallback(not_found)
+        .layer(axum::middleware::from_fn(catch_panic))
         .with_state(state.clone());
 
     let addr = std::env::var("AG_BIND").unwrap_or_else(|_| "127.0.0.1:8081".to_string());
@@ -248,6 +250,24 @@ async fn not_found(uri: axum::http::Uri) -> impl axum::response::IntoResponse {
             "configVersion": CONFIG_VERSION
         })),
     )
+}
+
+/// 兜底：任何 handler panic 都按 Java 未捕获异常返回 HTTP 500 + code 5001「系统错误」，
+/// 避免 axum 直接断开连接导致 nginx 502。
+async fn catch_panic(req: axum::extract::Request, next: axum::middleware::Next) -> axum::response::Response {
+    use futures_util::FutureExt;
+    match std::panic::AssertUnwindSafe(next.run(req)).catch_unwind().await {
+        Ok(resp) => resp,
+        Err(payload) => {
+            let msg = payload
+                .downcast_ref::<&str>()
+                .map(|s| (*s).to_string())
+                .or_else(|| payload.downcast_ref::<String>().cloned())
+                .unwrap_or_else(|| "未知 panic".to_string());
+            tracing::error!("handler panic: {msg}");
+            ApiError::system().into_response()
+        }
+    }
 }
 
 async fn captcha(State(state): State<Ctx>) -> Json<Value> {
@@ -786,6 +806,12 @@ async fn build_block_reason(
 }
 
 async fn load_owned(state: &Ctx, player_id: i64, city_id: i64) -> Result<db::CityRow, ApiError> {
+    if city_id <= 0 {
+        return Err(ApiError::param("缺少城市ID"));
+    }
+    if db::find_city(&state.pool, city_id).await?.is_none() {
+        return Err(ApiError::param("城市不存在"));
+    }
     let city = calc::settle_and_load(state, city_id).await?;
     if city.player_id != player_id {
         return Err(ApiError::forbidden());
@@ -939,6 +965,9 @@ async fn building_build(
 ) -> Result<Json<Value>, ApiError> {
     let city = load_owned(&state, player.id, city_id).await?;
     let btype = body["buildingType"].as_i64().unwrap_or(0);
+    if state.cfg.buildings.iter().all(|b| b["id"].as_i64() != Some(btype)) {
+        return Err(ApiError::param("未知的建筑类型"));
+    }
     check_build_slot(&state, &city).await?;
     let def = state.cfg.building(btype);
     let kind = def["kind"].as_str().unwrap_or("");

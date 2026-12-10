@@ -519,6 +519,9 @@ async fn production_rapid(
     }
     let city = owned(&state, player.id, city_id).await?;
     let unit_type = body["unitType"].as_i64().unwrap_or(0);
+    if state.cfg.troops.iter().all(|t| t["id"].as_i64() != Some(unit_type)) {
+        return Err(ApiError::param("未知兵种"));
+    }
     let def = state.cfg.troop(unit_type).clone();
     if def["retired"].as_bool() == Some(true) {
         return Err(ApiError::param("该兵种已退役，无法招募"));
@@ -727,6 +730,9 @@ async fn production_disband(
     }
     let city = owned(&state, player.id, city_id).await?;
     let unit_type = body["unitType"].as_i64().unwrap_or(0);
+    if state.cfg.troops.iter().all(|t| t["id"].as_i64() != Some(unit_type)) {
+        return Err(ApiError::param("未知兵种"));
+    }
     let def = state.cfg.troop(unit_type).clone();
     let affected = sqlx::query(
         "UPDATE city_unit SET unit_count = unit_count - $3 \

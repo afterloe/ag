@@ -42,6 +42,10 @@ impl ApiError {
     pub fn new(code: i32, message: impl Into<String>) -> Self {
         Self { code, message: message.into(), status: StatusCode::OK }
     }
+    /// Java 未捕获异常（`GlobalExceptionHandler.unknown`）：HTTP 500 + code 5001「系统错误」。
+    pub fn system() -> Self {
+        Self { code: SYSTEM_ERROR, message: "系统错误".into(), status: StatusCode::INTERNAL_SERVER_ERROR }
+    }
     pub fn param(detail: impl Into<String>) -> Self {
         Self::new(PARAM_ERROR, format!("参数错误: {}", detail.into()))
     }

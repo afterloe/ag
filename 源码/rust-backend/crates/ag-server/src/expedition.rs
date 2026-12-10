@@ -342,6 +342,31 @@ pub fn parse_units(body: &Value) -> Result<HashMap<i64, i64>, ApiError> {
     Ok(units)
 }
 
+/// 读取出征快照：Java 创建时 `composition_snapshot.defender` 允许为 null（到点才生成守军），
+/// 因此这里把 null 侧规范化为空编成再反序列化，避免整条远征永远结算失败。
+fn read_battle_snapshot(raw: &Value) -> Result<BattleSnapshot, ApiError> {
+    if !raw.is_object() {
+        return Err(ApiError::state("出征快照不合法: 不是对象"));
+    }
+    let mut v = raw.clone();
+    for side in ["attacker", "defender"] {
+        if v.get(side).map_or(true, |s| s.is_null()) {
+            v[side] = json!({});
+        }
+    }
+    serde_json::from_value(v).map_err(|err| ApiError::state(format!("出征快照不合法: {err}")))
+}
+
+/// 校验编队里的兵种都在 troops.json 中（避免下游 `cfg.troop` 未命中而 panic）。
+pub fn ensure_known_troops(state: &Ctx, units: &HashMap<i64, i64>) -> Result<(), ApiError> {
+    for t in units.keys() {
+        if state.cfg.troops.iter().all(|d| d["id"].as_i64() != Some(*t)) {
+            return Err(ApiError::param(format!("未知兵种: {t}")));
+        }
+    }
+    Ok(())
+}
+
 fn parse_units_lenient(body: &Value) -> HashMap<i64, i64> {
     let mut out = HashMap::new();
     let Some(obj) = body["units"].as_object() else {
@@ -716,6 +741,7 @@ pub async fn preview(state: &Ctx, player_id: i64, body: &Value) -> Result<Value,
         .as_i64()
         .ok_or_else(|| ApiError::param("目标地块不存在"))?;
     let units = parse_units(body)?;
+    ensure_known_troops(state, &units)?;
     let officer_id = body["officerId"].as_i64().filter(|v| *v > 0);
     let slowest = body["slowest"].as_bool().unwrap_or(false);
     let march = march_calc(state, &city, to_tile_id, &units, officer_id, slowest).await?;
@@ -836,7 +862,9 @@ pub async fn create(state: &Ctx, player_id: i64, body: &Value) -> Result<Value, 
     let units = if city_supply {
         HashMap::new()
     } else {
-        parse_units(body)?
+        let units = parse_units(body)?;
+        ensure_known_troops(state, &units)?;
+        units
     };
     if !city_supply {
         for (troop, count) in &units {
@@ -1445,8 +1473,7 @@ async fn do_combat(state: &Ctx, e: &Exp, tile: &TileInfo) -> Result<(), ApiError
     let is_conquer = e.kind == TYPE_CONQUER;
     let conquest = is_conquer && (kou.is_some() || tile.status == 2);
 
-    let mut snap: BattleSnapshot = serde_json::from_value(e.snapshot.clone())
-        .map_err(|err| ApiError::state(format!("出征快照不合法: {err}")))?;
+    let mut snap: BattleSnapshot = read_battle_snapshot(&e.snapshot)?;
     snap.conquest = conquest;
     snap.max_rounds = if e.kind == TYPE_RECON { 5 } else { 30 };
 

@@ -149,6 +149,9 @@ async fn start(
     Path((city_id, tech_id)): Path<(i64, i64)>,
 ) -> Result<Json<Value>, ApiError> {
     let city = load_owned(&state, player.id, city_id).await?;
+    if state.cfg.techs.iter().all(|t| t["id"].as_i64() != Some(tech_id)) {
+        return Err(ApiError::param("科技不存在"));
+    }
     let lab = db::max_building_level(&state.pool, city_id, TYPE_LAB).await?;
     if lab < 1 {
         return Err(ApiError::param("科研中心尚未建造"));
