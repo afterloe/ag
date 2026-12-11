@@ -269,9 +269,15 @@ pub async fn complete_due(pool: &PgPool, city_id: i64) -> sqlx::Result<()> {
     .bind(city_id)
     .execute(pool)
     .await?;
+    // 城墙升级完工 = 修复完成：同步清掉破损状态（设计 09-战斗系统 城墙破损）。
     sqlx::query(
-        "UPDATE building SET level = upgrading_to, upgrading_to = NULL, finish_at = NULL \
-         WHERE city_id = $1 AND upgrading_to IS NOT NULL AND finish_at <= now()",
+        "WITH done AS ( \
+             UPDATE building SET level = upgrading_to, upgrading_to = NULL, finish_at = NULL \
+             WHERE city_id = $1 AND upgrading_to IS NOT NULL AND finish_at <= now() \
+             RETURNING building_type \
+         ) \
+         UPDATE city SET wall_broken = FALSE \
+         WHERE id = $1 AND wall_broken AND EXISTS (SELECT 1 FROM done WHERE building_type = 8)",
     )
     .bind(city_id)
     .execute(pool)

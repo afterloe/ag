@@ -1975,6 +1975,58 @@ pub async fn settle_live_battle(
             .bind(tc.id)
             .execute(&state.pool)
             .await?;
+
+        // 城防持久化（设计 09-战斗系统「战斗后状态」/ TC-BTL-004/005）：
+        // 城防武器战损持久保留、需从 0 重建；城墙归零进入破损状态（下一场 60% 最大血量）。
+        let final_state = lb.engine.state();
+        if snap.defender.defense.is_some() {
+            let mut alive: BTreeMap<String, i64> = BTreeMap::new();
+            if let Some(units) = final_state.get("units").and_then(|v| v.as_array()) {
+                for u in units {
+                    if u.get("defenseWeapon").and_then(|v| v.as_bool()) == Some(true) {
+                        let name = u.get("name").and_then(|v| v.as_str()).unwrap_or_default();
+                        let count = u.get("count").and_then(|v| v.as_i64()).unwrap_or(0);
+                        *alive.entry(name.to_string()).or_insert(0) += count.max(0);
+                    }
+                }
+            }
+            for def in &state.cfg.defenses {
+                let id = def["id"].as_i64().unwrap_or(0);
+                let name = def["name"].as_str().unwrap_or_default();
+                if id <= 0 || name.is_empty() {
+                    continue;
+                }
+                let left = alive.get(name).copied().unwrap_or(0);
+                sqlx::query(
+                    "UPDATE city_defense SET count = $3 WHERE city_id = $1 AND weapon = $2",
+                )
+                .bind(tc.id)
+                .bind(id as i16)
+                .bind(left.max(0) as i32)
+                .execute(&state.pool)
+                .await?;
+            }
+            // 打空的武器行直接删除，避免城防列表出现 0 计数占位。
+            sqlx::query("DELETE FROM city_defense WHERE city_id = $1 AND count <= 0")
+                .bind(tc.id)
+                .execute(&state.pool)
+                .await?;
+        }
+        if snap.defender.wall_hp > 0 {
+            let wall_hp = final_state
+                .get("wall")
+                .and_then(|w| w.get("hp"))
+                .and_then(|v| v.as_i64())
+                .unwrap_or(1);
+            if wall_hp <= 0 {
+                sqlx::query(
+                    "UPDATE city SET wall_broken = TRUE WHERE id = $1 AND wall_broken = FALSE",
+                )
+                .bind(tc.id)
+                .execute(&state.pool)
+                .await?;
+            }
+        }
     }
 
     // 军官道具掉落（胜方掠夺/征服）：5%/10%，寇等级≥5 再 5% 真传卷
@@ -2557,6 +2609,10 @@ async fn build_defender(
                     * wall_level as f64
                     * (1.0 + 0.35 * wall_tech as f64))
                     .round() as i64;
+                // 设计 09-战斗系统：城墙被打穿后进入破损状态，之后每场按 60% 最大血量。
+                if city.wall_broken {
+                    side.wall_hp = ((side.wall_hp as f64) * 0.6).round() as i64;
+                }
                 side.wall_armor = 0;
                 side.wall_label = Some("城墙".into());
             }
