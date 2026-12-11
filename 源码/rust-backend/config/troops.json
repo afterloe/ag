@@ -383,8 +383,8 @@
       }
     },
     "cost": {
-      "stone": 18603,
-      "oil": 13953,
+      "stone": 13953,
+      "oil": 18603,
       "rare": 15349,
       "pop": 15
     },
@@ -431,8 +431,8 @@
       }
     },
     "cost": {
-      "stone": 31627,
-      "oil": 21083,
+      "stone": 21083,
+      "oil": 31627,
       "rare": 23193,
       "pop": 21
     },
@@ -706,7 +706,7 @@
     "load": 300,
     "oilPerKm": 1.7,
     "foodPerUnit": 8,
-    "buildSec": 160,
+    "buildSec": 320,
     "unlock": {
       "factory": 4,
       "light": 4,
@@ -803,8 +803,8 @@
       }
     },
     "cost": {
-      "stone": 45917,
-      "oil": 34030,
+      "stone": 34030,
+      "oil": 45917,
       "rare": 43782,
       "pop": 48
     },
