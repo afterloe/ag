@@ -272,6 +272,9 @@ pub async fn live(state: &Arc<AppState>, player_id: i64, id: i64) -> Result<Valu
     if let Some(live) = state.live.live(id) {
         return Ok(live);
     }
+    if let Some(live) = crate::phantom::live_of(state, id) {
+        return Ok(live);
+    }
     let mut payload: Value = serde_json::from_str(&raw).unwrap_or_else(|_| json!({}));
     decorate(&state.pool, &mut payload, type_).await?;
     match payload.get("live") {

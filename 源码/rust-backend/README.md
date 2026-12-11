@@ -98,6 +98,13 @@ nginx（`E:\agprod\nginx-5173.conf`，`源码/release/config/nginx.native.conf`�
     （与 Java `writeCarrying(…, collect)` 一致）；`grantForCollect` 在 `startAt<=0` 时不写审计日志。
 12. **错误文案**：3001 统一为「状态冲突: …」（`ErrorCode.STATE_CONFLICT`），野地三个 `@RequestBody(required = false)`
     接口在无 body / 无 `Content-Type` 时也可调用（`collect/start`、`collect/stop`、`found-city`）。
+13. **域外黑洞实时战斗**：与 Java `LiveBattleService` 的 phantom 用法同构——`/api/phantom/start` 扣兵后只落
+    `PENDING` + 快照，入独立竞技场（`arenaKey=reportId`，不占地块队列）；30s 准备后每 30s 推进一回合，
+    每回合把 `commands_json/rounds_done` 落断点，`/api/reports/{id}/live` 可实时观战、`/command` 可指挥；
+    结束后写 `phantom_battle.result/attacks/damage`，返程 10~30 分钟（`return_at`）到点由后台每 60s 还兵并发参与奖。
+    `/api/expeditions/active` 合并 `phantom_battle` 行（`id=-battleId`、`type=9`、`phantom=true`、`status=FIGHTING/RETURNING`），
+    指挥部因此能看到黑洞返程倒计时。进程重启按快照 + 指挥日志重放续战（无快照的 `PENDING` 标 `VOID` 走返程）。
+    唯一 UI 口径偏差沿用 Java：`live.prepSeconds` 恒报 10（实际准备 30s，前端用 `nextRoundAt` 倒计时）。
 
 ## 差分审计（已收敛）
 

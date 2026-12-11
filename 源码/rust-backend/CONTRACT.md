@@ -877,7 +877,7 @@ data: {
     units: Record<string, number>;
     departAt:number; endAt:number;   // endAt=0 当无
     canRetreat:boolean;
-    phantom?: boolean;               // 域外黑洞虚假出征
+    phantom?: boolean;               // 域外黑洞返程行（type=9，id=-battleId，指挥部展示用）
   }>;
 }
 ```

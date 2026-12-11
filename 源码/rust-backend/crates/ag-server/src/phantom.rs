@@ -8,14 +8,18 @@
 //! - 榜单按当日 `attacks` 降序、`damage` 降序、`player_id` 升序，并列同名次；
 //!   当日榜单实时聚合，历史日读 `phantom_rank` 快照（查询到未结算的历史日会按需补结算，幂等）。
 //!
-//! Rust 侧没有实时战斗服务：这里在事务内同步跑 `ag_domain::simulate_phantom` 出报告并落库，
-//! 因此不存在 Java 的 checkpoint / resume 路径；`settle_returns` / `settle_rank_due` 是给
-//! main 里定时任务（或惰性调用）用的补结算入口。
+//! Rust 侧实时战斗：`PhantomLive` 独立竞技场（`arenaKey=reportId`，不排队），
+//! 30 秒准备后每 30 秒推进一回合，`commands_json/rounds_done` 每回合落断点，
+//! 重启时按断点重放并续战（对齐 Java `LiveBattleService` + `PhantomService.resumePendingBattles`）；
+//! `settle_returns` / `settle_rank_due` 仍是给 main 里定时任务（或惰性调用）用的补结算入口。
 
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
-use ag_domain::{simulate_phantom, BattleReport, BattleSnapshot, Officer, PhantomOptions, Side, Skill, Unit};
+use ag_domain::{
+    BattleReport, BattleSnapshot, Command, Officer, PhantomBattleEngine, PhantomOptions, Side,
+    Skill, Unit,
+};
 use axum::extract::{Query, State};
 use axum::routing::{get, post};
 use axum::{Json, Router};
@@ -623,95 +627,64 @@ async fn start(
     .bind(limb_sum)
     .bind(now)
     .bind(now + Duration::seconds(back_sec))
-    .bind(snap_json)
+    .bind(&snap_json)
     .bind(seed)
     .fetch_one(&mut *tx)
     .await?;
     let battle_id: i64 = battle_row.get("id");
 
-    // 7) 战斗（同步出报告）
-    let report = simulate_phantom(&snap, seed, &opts);
-    let (attacks, damage) = tally(&report);
-    let result = if report.winner == "DEFENDER" { "FAIL" } else { "SUCCESS" };
-    let winner = if result == "SUCCESS" { "ATTACKER" } else { "DEFENDER" };
-
-    // 军官经验（成功 300 / 失败 20），含升级链：口径同 officer.rs::award_exp
-    let mut exp_gain = 0i64;
-    if let Some(oid) = officer_id {
-        exp_gain = if result == "SUCCESS" { 300 } else { 20 };
-        award_officer_exp(&mut tx, player.id, city.id, oid, exp_gain).await?;
-    }
-
-    let attacker_json: Vec<Value> = atk
-        .iter()
-        .map(|(t, cnt)| {
-            json!({
-                "type": t,
-                "name": crate::config::troop_name(&state.cfg, *t),
-                "count": cnt,
-                "loss": report.attacker_loss_by_type.get(&(*t as i32)).copied().unwrap_or(0),
-                "survived": cnt,
-            })
-        })
-        .collect();
-
-    let mut payload = serde_json::to_value(&report)
-        .map_err(|e| ApiError::internal(format!("序列化战报失败: {e}")))?;
-    {
-        let obj = payload
-            .as_object_mut()
-            .ok_or_else(|| ApiError::internal("序列化战报失败: payload 不是对象"))?;
-        obj.insert("winner".to_string(), json!(winner));
-        obj.insert("defenderName".to_string(), json!(DEFENDER_NAME));
-        obj.insert("activityName".to_string(), json!(ACTIVITY_NAME));
-        obj.insert("phantomBody".to_string(), json!(BODY_LABEL));
-        obj.insert("actionType".to_string(), json!(3));
-        obj.insert("phantom".to_string(), json!(true));
-        obj.insert("phantomResult".to_string(), json!(result));
-        obj.insert("phantomAttacks".to_string(), json!(attacks));
-        obj.insert("phantomDamage".to_string(), json!(damage));
-        obj.insert("officerExpGain".to_string(), json!(exp_gain));
-        obj.insert("phantomNote".to_string(), json!(PHANTOM_NOTE));
-        obj.insert("attacker".to_string(), json!(attacker_json));
-        obj.insert(
-            "live".to_string(),
-            json!({
-                "status": "FINISHED",
-                "phase": "FINISHED",
-                "round": report.total_rounds,
-                // Java: live.winner 是引擎原始胜方（ATTACKER/DEFENDER/DRAW）
-                "winner": report.winner.as_str(),
-            }),
-        );
-    }
-
-    let end = Utc::now();
-    let end_day = game_day_at(end, c.reset_hour);
-    let back_sec2 = return_back_sec(c, &mut rng);
+    // 7) 落断点后提交，再入独立竞技场（30s 准备 → 每 30s 一回合）
     sqlx::query(
-        "UPDATE phantom_battle SET attacks = $2, damage = $3, result = $4, battle_end_at = $5, \
-         game_day = $6, return_at = $7 WHERE id = $1",
+        "UPDATE phantom_battle SET snapshot_json = $2::jsonb, seed = $3, \
+         commands_json = '[]'::jsonb, rounds_done = 0 WHERE id = $1",
     )
     .bind(battle_id)
-    .bind(attacks as i32)
-    .bind(damage)
-    .bind(result)
-    .bind(end)
-    .bind(end_day)
-    .bind(end + Duration::seconds(back_sec2))
+    .bind(&snap_json)
+    .bind(seed)
     .execute(&mut *tx)
     .await?;
 
-    // 对齐 Java finishHook：先 finishBattle 写流水，再 updateReport 回填战报 payload
-    sqlx::query("UPDATE battle_report SET payload = $2::jsonb WHERE id = $1")
-        .bind(report_id)
-        .bind(payload.to_string())
-        .execute(&mut *tx)
-        .await?;
-
     tx.commit().await?;
 
-    // 8) 战力快照（Java 由定时任务全量重算；这里即时刷新本玩家，失败不影响出征结果）
+    // 8) 入实时战场：准备 c.marchSec 秒，之后每 30s 推进一回合；结束时写流水/返程/战报。
+    let mut engine = PhantomBattleEngine::new();
+    engine.configure_skills(
+        Some(opts.allowed_skill_ids.clone()),
+        Some(opts.skill_levels.clone()),
+    );
+    engine.configure_revive(
+        opts.revive_after_rounds,
+        opts.revive_base_chance,
+        opts.revive_chance_step,
+    );
+    engine.configure_reflect(
+        opts.reflect_start_round,
+        opts.reflect_chance_percent,
+        opts.reflect_ratio_percent,
+    );
+    let lb = PhantomLive {
+        battle_id,
+        report_id,
+        player_id: player.id,
+        city_id: city.id,
+        seed,
+        snapshot: snap,
+        base_payload,
+        officer_id,
+        prep_seconds: c.march_sec,
+        engine,
+        pending: HashMap::new(),
+        ready_at: 0,
+        next_round_at: 0,
+        phase: "PREP".to_string(),
+        snap_json,
+        cmd_log: Vec::new(),
+    };
+    if let Err(e) = enqueue_phantom(&state, lb).await {
+        tracing::warn!("域外黑洞入实时竞技场失败 report={report_id}: {}", e.message);
+    }
+
+    // 9) 战力快照（Java 由定时任务全量重算；这里即时刷新本玩家，失败不影响出征结果）
     if let Err(e) = refresh_power_snapshot(&state, player.id).await {
         tracing::warn!("刷新战力快照失败 player={}: {}", player.id, e.message);
     }
@@ -725,6 +698,601 @@ async fn start(
         "marchSec": c.march_sec,
         "limbTotal": limb_sum,
     })))
+}
+
+// ------------------------------------------------------------------ 实时战斗竞技场（phantom）
+
+/// 每回合间隔（秒），与 Java `LiveBattleService.ROUND_SECONDS` 一致。
+pub const PHANTOM_ROUND_SECONDS: i64 = 30;
+/// Java `liveMap` 的 prepSeconds 恒用常量 10（phantom 实际准备 30s，仅上报口径）。
+const REPORT_PREP_SECONDS: i64 = 10;
+
+/// 一场域外黑洞实时战斗（对齐 Java `LiveBattleService.LiveBattle` 的 phantom 用法）。
+pub struct PhantomLive {
+    pub battle_id: i64,
+    pub report_id: i64,
+    pub player_id: i64,
+    pub city_id: i64,
+    pub seed: i64,
+    pub snapshot: BattleSnapshot,
+    pub base_payload: Value,
+    pub officer_id: Option<i64>,
+    /// 准备时长（= cfg.marchSec，30s）。
+    pub prep_seconds: i64,
+    pub engine: PhantomBattleEngine,
+    /// 下一回合生效的指挥：key = `进攻方:<troopType>`。
+    pub pending: HashMap<String, Command>,
+    pub ready_at: i64,
+    pub next_round_at: i64,
+    /// PREP / ROUND / FINISHED。
+    pub phase: String,
+    /// 快照 JSON（断点落库用，避免每回合重复序列化）。
+    pub snap_json: String,
+    /// 已推进回合的指挥日志：`[{round, commands}]`，重启重放用。
+    pub cmd_log: Vec<Value>,
+}
+
+/// 域外黑洞内存竞技场：report_id → 战斗（每场独立，不排队）。
+pub struct PhantomArena {
+    inner: Mutex<HashMap<i64, PhantomLive>>,
+}
+
+impl PhantomArena {
+    pub fn new() -> Self {
+        Self {
+            inner: Mutex::new(HashMap::new()),
+        }
+    }
+
+    /// 观战：返回 liveMap；不在内存中（已结束/不存在）时返回 None。
+    pub fn live(&self, report_id: i64) -> Option<Value> {
+        let inner = arena_lock(self);
+        inner.get(&report_id).map(phantom_live_map)
+    }
+
+    fn contains(&self, report_id: i64) -> bool {
+        arena_lock(self).contains_key(&report_id)
+    }
+}
+
+impl Default for PhantomArena {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+fn arena_lock(a: &PhantomArena) -> MutexGuard<'_, HashMap<i64, PhantomLive>> {
+    a.inner.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+fn now_ms() -> i64 {
+    Utc::now().timestamp_millis()
+}
+
+fn commands_json(cmds: &HashMap<String, Command>) -> Value {
+    let mut m = serde_json::Map::new();
+    for (k, c) in cmds {
+        m.insert(
+            k.clone(),
+            json!({
+                "troopType": c.troop_type,
+                "action": c.action,
+                "targetType": c.target_type,
+            }),
+        );
+    }
+    Value::Object(m)
+}
+
+fn commands_from_log(entry: &Value) -> HashMap<String, Command> {
+    let mut out = HashMap::new();
+    let Some(obj) = entry["commands"].as_object() else {
+        return out;
+    };
+    for (k, v) in obj {
+        out.insert(
+            k.clone(),
+            Command {
+                troop_type: v["troopType"].as_i64().map(|x| x as i32),
+                action: v["action"].as_str().map(|s| s.to_string()),
+                target_type: v["targetType"].as_i64().map(|x| x as i32),
+            },
+        );
+    }
+    out
+}
+
+fn apply_command(lb: &mut PhantomLive, c: &Value) {
+    let Some(troop_type) = c["troopType"].as_i64() else {
+        return;
+    };
+    let action = c["action"]
+        .as_str()
+        .map(|s| s.to_uppercase())
+        .unwrap_or_else(|| "ADVANCE".to_string());
+    lb.pending.insert(
+        format!("进攻方:{troop_type}"),
+        Command {
+            troop_type: Some(troop_type as i32),
+            action: Some(action),
+            target_type: c["targetType"].as_i64().map(|v| v as i32),
+        },
+    );
+}
+
+/// 入竞技场：准备 `lb.prep_seconds` 秒后开战（永不排队，直接覆盖同 report）。
+pub async fn enqueue_phantom(state: &Ctx, mut lb: PhantomLive) -> Result<(), ApiError> {
+    lb.engine.init(&lb.snapshot, lb.seed);
+    let report_id = lb.report_id;
+    let now = now_ms();
+    let payload = {
+        let mut inner = arena_lock(&state.phantom_arena);
+        lb.phase = "PREP".to_string();
+        lb.ready_at = now + lb.prep_seconds.max(0) * 1000;
+        lb.next_round_at = lb.ready_at;
+        let p = phantom_report_payload(&lb);
+        inner.insert(report_id, lb);
+        p
+    };
+    if let Err(e) = update_phantom_payload(state, report_id, &payload).await {
+        tracing::warn!("域外黑洞实时战报写入失败 reportId={report_id}: {}", e.message);
+    }
+    Ok(())
+}
+
+/// 调度器每秒调用：准备倒计时、按 30 秒推进回合、结束结算。
+pub async fn tick_phantom(state: &Ctx) {
+    let now = now_ms();
+    let mut payloads: Vec<(i64, Value)> = Vec::new();
+    let mut finished: Vec<PhantomLive> = Vec::new();
+    let mut checkpoints: Vec<(i64, String, i32)> = Vec::new();
+
+    {
+        let mut inner = arena_lock(&state.phantom_arena);
+        let keys: Vec<i64> = inner.keys().copied().collect();
+        for key in keys {
+            let mut done = false;
+            {
+                let Some(lb) = inner.get_mut(&key) else {
+                    continue;
+                };
+                if lb.phase == "PREP" && now >= lb.ready_at {
+                    lb.phase = "ROUND".to_string();
+                    lb.next_round_at = now;
+                }
+                if lb.phase == "ROUND" && now >= lb.next_round_at {
+                    let cmds = std::mem::take(&mut lb.pending);
+                    let cj = commands_json(&cmds);
+                    let rd = lb.engine.step(&cmds);
+                    let round = lb.engine.current_round_no();
+                    // 对齐 Java：每回合先落断点（回合号 + 本回合指挥），再判断是否结束。
+                    lb.cmd_log.push(json!({ "round": round, "commands": cj }));
+                    let log_json = serde_json::to_string(&Value::Array(lb.cmd_log.clone()))
+                        .unwrap_or_else(|_| "[]".to_string());
+                    checkpoints.push((lb.battle_id, log_json, round));
+                    if lb.engine.is_finished() || rd.is_none() {
+                        lb.phase = "FINISHED".to_string();
+                        done = true;
+                    } else {
+                        lb.next_round_at = now + PHANTOM_ROUND_SECONDS * 1000;
+                        payloads.push((lb.report_id, phantom_report_payload(lb)));
+                    }
+                }
+            }
+            if done {
+                if let Some(lb) = inner.remove(&key) {
+                    finished.push(lb);
+                }
+            }
+        }
+    }
+
+    for (battle_id, log_json, round) in checkpoints {
+        if let Err(e) = sqlx::query(
+            "UPDATE phantom_battle SET commands_json = $2::jsonb, rounds_done = $3 WHERE id = $1",
+        )
+        .bind(battle_id)
+        .bind(log_json)
+        .bind(round)
+        .execute(&state.pool)
+        .await
+        {
+            tracing::warn!("域外黑洞断点写入失败 battle={battle_id}: {e}");
+        }
+    }
+    for (report_id, p) in payloads {
+        if let Err(e) = update_phantom_payload(state, report_id, &p).await {
+            tracing::warn!("域外黑洞实时战报写入失败 reportId={report_id}: {}", e.message);
+        }
+    }
+    for lb in finished {
+        finish_phantom(state, lb).await;
+    }
+}
+
+/// 结束一场：统计身体伤害/积分 → 写流水（返程从结束时刻起算）→ 军官经验 → 回填战报。
+async fn finish_phantom(state: &Ctx, lb: PhantomLive) {
+    let c = phantom_cfg();
+    let report = lb.engine.result();
+    let (attacks, damage) = tally(&report);
+    let result = if report.winner == "DEFENDER" {
+        "FAIL"
+    } else {
+        "SUCCESS"
+    };
+    let mut rng = rand::rngs::StdRng::from_entropy();
+    let end = Utc::now();
+    let end_day = game_day_at(end, c.reset_hour);
+    let back_sec = return_back_sec(c, &mut rng);
+    let return_at = end + Duration::seconds(back_sec);
+
+    // 军官经验：成功 300 / 失败 20（与 Java `awardOfficerExp` 同口径）。
+    let mut exp_gain = 0i64;
+    if let Some(oid) = lb.officer_id {
+        exp_gain = if result == "SUCCESS" { 300 } else { 20 };
+        match state.pool.begin().await {
+            Ok(mut tx) => {
+                match award_officer_exp(&mut tx, lb.player_id, lb.city_id, oid, exp_gain).await {
+                    Ok(()) => {
+                        if let Err(e) = tx.commit().await {
+                            tracing::warn!("域外黑洞军官经验提交失败 battle={}: {e}", lb.battle_id);
+                        }
+                    }
+                    Err(e) => tracing::warn!(
+                        "域外黑洞军官经验发放失败 battle={}: {}",
+                        lb.battle_id,
+                        e.message
+                    ),
+                }
+            }
+            Err(e) => tracing::warn!("域外黑洞军官经验事务失败 battle={}: {e}", lb.battle_id),
+        }
+    }
+
+    let payload =
+        phantom_final_payload(state, &lb, &report, result, attacks, damage, exp_gain);
+    let res: Result<(), sqlx::Error> = async {
+        let mut tx = state.pool.begin().await?;
+        sqlx::query(
+            "UPDATE phantom_battle SET attacks = $2, damage = $3, result = $4, \
+             battle_end_at = $5, game_day = $6, return_at = $7 WHERE id = $1",
+        )
+        .bind(lb.battle_id)
+        .bind(attacks as i32)
+        .bind(damage)
+        .bind(result)
+        .bind(end)
+        .bind(end_day)
+        .bind(return_at)
+        .execute(&mut *tx)
+        .await?;
+        sqlx::query("UPDATE battle_report SET payload = $2::jsonb WHERE id = $1")
+            .bind(lb.report_id)
+            .bind(payload.to_string())
+            .execute(&mut *tx)
+            .await?;
+        tx.commit().await
+    }
+    .await;
+    if let Err(e) = res {
+        tracing::error!(
+            "域外黑洞结算失败 battle={} report={}: {e}",
+            lb.battle_id,
+            lb.report_id
+        );
+    }
+    tracing::info!(
+        "域外黑洞结算 battle={} report={} result={} 积分={} 伤害={} 军官经验={} 返程={}s",
+        lb.battle_id,
+        lb.report_id,
+        result,
+        attacks,
+        damage,
+        exp_gain,
+        back_sec
+    );
+}
+
+fn phantom_final_payload(
+    state: &Ctx,
+    lb: &PhantomLive,
+    report: &BattleReport,
+    result: &str,
+    attacks: i64,
+    damage: i64,
+    exp_gain: i64,
+) -> Value {
+    let winner = if result == "SUCCESS" {
+        "ATTACKER"
+    } else {
+        "DEFENDER"
+    };
+    let mut p = serde_json::to_value(report).unwrap_or_else(|_| json!({}));
+    if let Some(obj) = p.as_object_mut() {
+        obj.insert("winner".to_string(), json!(winner));
+        obj.insert(
+            "defenderName".to_string(),
+            json!(lb
+                .snapshot
+                .defender
+                .name
+                .clone()
+                .unwrap_or_else(|| DEFENDER_NAME.to_string())),
+        );
+        obj.insert("activityName".to_string(), json!(ACTIVITY_NAME));
+        obj.insert("phantomBody".to_string(), json!(BODY_LABEL));
+        obj.insert("actionType".to_string(), json!(3));
+        obj.insert("phantom".to_string(), json!(true));
+        obj.insert("phantomResult".to_string(), json!(result));
+        obj.insert("phantomAttacks".to_string(), json!(attacks));
+        obj.insert("phantomDamage".to_string(), json!(damage));
+        obj.insert("officerExpGain".to_string(), json!(exp_gain));
+        obj.insert("phantomNote".to_string(), json!(PHANTOM_NOTE));
+        let attacker: Vec<Value> = lb
+            .snapshot
+            .attacker
+            .units
+            .iter()
+            .map(|u| {
+                json!({
+                    "type": u.troop_type,
+                    "name": crate::config::troop_name(&state.cfg, u.troop_type as i64),
+                    "count": u.count,
+                    "loss": report.attacker_loss_by_type.get(&u.troop_type).copied().unwrap_or(0),
+                    "survived": u.count,
+                })
+            })
+            .collect();
+        obj.insert("attacker".to_string(), json!(attacker));
+        obj.insert(
+            "live".to_string(),
+            json!({
+                "status": "FINISHED",
+                "phase": "FINISHED",
+                "round": report.total_rounds,
+                "winner": report.winner,
+            }),
+        );
+    }
+    p
+}
+
+/// 战报实时 payload（对齐 Java `writeReport`：基础字段 + 引擎状态 + liveMap）。
+fn phantom_report_payload(lb: &PhantomLive) -> Value {
+    let st = lb.engine.state();
+    let mut p = lb.base_payload.clone();
+    if let Some(obj) = p.as_object_mut() {
+        obj.insert("winner".to_string(), json!(lb.engine.winner()));
+        obj.insert(
+            "totalRounds".to_string(),
+            json!(lb.engine.current_round_no()),
+        );
+        for key in ["rounds", "units", "wall", "panels", "battlefield"] {
+            obj.insert(
+                key.to_string(),
+                st.get(key).cloned().unwrap_or(Value::Null),
+            );
+        }
+        obj.insert("live".to_string(), phantom_live_map(lb));
+    }
+    p
+}
+
+fn phantom_live_map(lb: &PhantomLive) -> Value {
+    let status = if lb.phase == "FINISHED" {
+        "FINISHED"
+    } else if lb.phase == "QUEUED" {
+        "QUEUED"
+    } else {
+        "BATTLE"
+    };
+    json!({
+        "status": status,
+        "phase": lb.phase,
+        "prepSeconds": REPORT_PREP_SECONDS,
+        "roundSeconds": PHANTOM_ROUND_SECONDS,
+        "readyAt": lb.ready_at,
+        "nextRoundAt": lb.next_round_at,
+        "queuePosition": 0,
+        "state": lb.engine.state(),
+        "round": lb.engine.current_round_no(),
+        "maxRounds": lb.engine.max_rounds(),
+        "winner": lb.engine.winner(),
+    })
+}
+
+async fn update_phantom_payload(
+    state: &Ctx,
+    report_id: i64,
+    payload: &Value,
+) -> Result<(), ApiError> {
+    sqlx::query(
+        "UPDATE battle_report SET payload = $2::jsonb WHERE id = $1 \
+         AND COALESCE(payload#>>'{live,status}', '') <> 'FINISHED'",
+    )
+    .bind(report_id)
+    .bind(payload.to_string())
+    .execute(&state.pool)
+    .await?;
+    Ok(())
+}
+
+/// 观战入口：内存中有该场则返回 liveMap。
+pub fn live_of(state: &Ctx, report_id: i64) -> Option<Value> {
+    state.phantom_arena.live(report_id)
+}
+
+/// 指挥入口：返回 None 表示该战报不在 phantom 竞技场（交给普通出征实时战斗处理）。
+pub async fn command_phantom(
+    state: &Ctx,
+    report_id: i64,
+    player_id: i64,
+    cmds: &[Value],
+) -> Option<Value> {
+    let owner = {
+        let inner = arena_lock(&state.phantom_arena);
+        inner.get(&report_id).map(|lb| lb.player_id)
+    };
+    let Some(owner) = owner else {
+        return None;
+    };
+    if owner != player_id {
+        return Some(json!({ "ok": false, "reason": "不是你的战斗" }));
+    }
+
+    let (resp, payload) = {
+        let mut inner = arena_lock(&state.phantom_arena);
+        let Some(lb) = inner.get_mut(&report_id) else {
+            return Some(json!({ "ok": false, "reason": "战斗已结束或不存在" }));
+        };
+        for c in cmds {
+            apply_command(lb, c);
+        }
+        let resp = json!({
+            "ok": true,
+            "queued": lb.pending.len(),
+            "phase": lb.phase,
+            "nextRoundAt": lb.next_round_at,
+        });
+        (resp, phantom_report_payload(lb))
+    };
+    if let Err(e) = update_phantom_payload(state, report_id, &payload).await {
+        tracing::warn!("域外黑洞指挥写报失败 reportId={report_id}: {}", e.message);
+    }
+    Some(resp)
+}
+
+/// 重启恢复（对齐 Java `resumePendingBattles`）：无快照的 PENDING 标 VOID，
+/// 其余按 `commands_json` 重放到 `rounds_done` 后立即续战（准备阶段已过）。
+pub async fn recover_phantom_on_startup(state: &Ctx) -> Result<(), ApiError> {
+    let voided = sqlx::query(
+        "UPDATE phantom_battle SET result = 'VOID', battle_end_at = now(), return_at = now(), \
+         participation_granted = FALSE WHERE result = 'PENDING' AND snapshot_json IS NULL",
+    )
+    .execute(&state.pool)
+    .await?;
+    if voided.rows_affected() > 0 {
+        tracing::warn!(
+            "域外黑洞旧数据无快照，标记 VOID 并走返程：{} 场",
+            voided.rows_affected()
+        );
+    }
+
+    let rows = sqlx::query(
+        "SELECT id, player_id, city_id, report_id, seed, snapshot_json::text AS snap, \
+         commands_json::text AS cmds, rounds_done FROM phantom_battle \
+         WHERE result = 'PENDING' AND snapshot_json IS NOT NULL ORDER BY id",
+    )
+    .fetch_all(&state.pool)
+    .await?;
+
+    let c = phantom_cfg();
+    let now = now_ms();
+    let mut resumed = 0;
+    for r in rows.iter() {
+        let battle_id: i64 = r.get("id");
+        let report_id: Option<i64> = r.try_get("report_id").ok();
+        let Some(report_id) = report_id else {
+            continue;
+        };
+        let player_id: i64 = r.get("player_id");
+        let city_id: i64 = r.get("city_id");
+        let seed: i64 = r.get("seed");
+        let snap_text: Option<String> = r.try_get("snap").ok();
+        let Some(snap_text) = snap_text else {
+            continue;
+        };
+        let snap: BattleSnapshot = match serde_json::from_str(&snap_text) {
+            Ok(s) => s,
+            Err(e) => {
+                tracing::warn!("域外黑洞恢复快照解析失败 battle={battle_id}: {e}");
+                continue;
+            }
+        };
+        let cmd_text: Option<String> = r.try_get("cmds").ok();
+        let cmd_log: Vec<Value> = cmd_text
+            .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+            .and_then(|v| v.as_array().cloned())
+            .unwrap_or_default();
+        let rounds_done: i32 = r.try_get::<Option<i32>, _>("rounds_done").ok().flatten().unwrap_or(0);
+
+        let mut engine = PhantomBattleEngine::new();
+        engine.configure_skills(
+            Some(allowed_skills(&state.cfg, &snap.defender.units, c)),
+            Some(c.skill_levels.clone()),
+        );
+        engine.configure_revive(
+            c.revive_after_rounds,
+            c.revive_base_chance_percent,
+            c.revive_chance_step_percent,
+        );
+        engine.configure_reflect(
+            c.reflect_start_round,
+            c.reflect_chance_percent,
+            c.reflect_ratio_percent,
+        );
+        engine.init(&snap, seed);
+        for i in 0..rounds_done.max(0) as usize {
+            let cmds = cmd_log
+                .get(i)
+                .map(commands_from_log)
+                .unwrap_or_default();
+            let rd = engine.step(&cmds);
+            if engine.is_finished() || rd.is_none() {
+                break;
+            }
+        }
+
+        let lb = PhantomLive {
+            battle_id,
+            report_id,
+            player_id,
+            city_id,
+            seed,
+            base_payload: phantom_base_payload(&state.cfg, &snap),
+            officer_id: snap.attacker_officer_id,
+            prep_seconds: c.march_sec,
+            snapshot: snap,
+            engine,
+            pending: HashMap::new(),
+            ready_at: now,
+            next_round_at: now,
+            phase: "ROUND".to_string(),
+            snap_json: snap_text,
+            cmd_log,
+        };
+        let payload = {
+            let mut inner = arena_lock(&state.phantom_arena);
+            let p = phantom_report_payload(&lb);
+            inner.insert(report_id, lb);
+            p
+        };
+        let _ = update_phantom_payload(state, report_id, &payload).await;
+        resumed += 1;
+    }
+    if resumed > 0 {
+        tracing::warn!("域外黑洞重启恢复：{resumed} 场战斗已续战");
+    }
+    Ok(())
+}
+
+/// 战报基础字段（出征与恢复共用），对齐 Java `PhantomService.basePayload`。
+fn phantom_base_payload(cfg: &Config, snap: &BattleSnapshot) -> Value {
+    json!({
+        "phantom": true,
+        "actionType": REPORT_TYPE_CONQUER,
+        "activityName": ACTIVITY_NAME,
+        "defenderName": DEFENDER_NAME,
+        "target": { "targetKindLabel": ACTIVITY_NAME },
+        "tileLevel": 0,
+        "attacker": snap.attacker.units.iter().map(|u| json!({
+            "type": u.troop_type,
+            "name": crate::config::troop_name(cfg, u.troop_type as i64),
+            "count": u.count,
+            "loss": 0,
+            "survived": u.count,
+        })).collect::<Vec<_>>(),
+    })
 }
 
 /// GET /api/phantom/rank?day=&page=&size=

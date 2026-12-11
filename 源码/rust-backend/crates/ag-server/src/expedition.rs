@@ -1311,6 +1311,60 @@ pub async fn hq_view(state: &Ctx, player_id: i64, city_id: i64) -> Result<Value,
         }
         list.push(item);
     }
+
+    // 域外黑洞（对齐 Java `ExpeditionService.active` 末尾的 phantom 合并段）：
+    // phantom_battle 不在 expedition 表里，但指挥部要显示「域外黑洞」行与 10~30 分钟返程倒计时。
+    {
+        use sqlx::Row;
+        let prows = sqlx::query(
+            "SELECT b.id, b.result, COALESCE(EXTRACT(EPOCH FROM b.return_at) * 1000, 0)::bigint AS end_at, \
+             r.payload::text AS payload \
+             FROM phantom_battle b LEFT JOIN battle_report r ON r.id = b.report_id \
+             WHERE b.city_id = $1 AND b.participation_granted = FALSE ORDER BY b.id",
+        )
+        .bind(city.id)
+        .fetch_all(&state.pool)
+        .await?;
+        for r in prows.iter() {
+            let id: i64 = r.get("id");
+            let result: String = r.get("result");
+            let end_at: i64 = r.get("end_at");
+            let payload_text: Option<String> = r.get("payload");
+            let mut units: BTreeMap<i64, i64> = BTreeMap::new();
+            if let Some(text) = payload_text {
+                if let Ok(p) = serde_json::from_str::<Value>(&text) {
+                    if let Some(arr) = p["attacker"].as_array() {
+                        for u in arr {
+                            let t = u["type"].as_i64().unwrap_or(0);
+                            let c = u["count"].as_i64().unwrap_or(0);
+                            if t > 0 && c > 0 {
+                                *units.entry(t).or_insert(0) += c;
+                            }
+                        }
+                    }
+                }
+            }
+            occupied += 1;
+            list.push(json!({
+                "id": -id,
+                "type": 9,
+                "status": if result == "PENDING" { "FIGHTING" } else { "RETURNING" },
+                "fromX": city.tile_x,
+                "fromY": city.tile_y,
+                "fromCityName": city.name,
+                "toX": 0,
+                "toY": 0,
+                "toTerrainName": "域外黑洞",
+                "toLabel": "域外黑洞",
+                "phantom": true,
+                "units": units_to_json(&units),
+                "departAt": end_at,
+                "endAt": end_at,
+                "canRetreat": false,
+            }));
+        }
+    }
+
     Ok(json!({
         "hqLevel": hq_level,
         "slots": slots,

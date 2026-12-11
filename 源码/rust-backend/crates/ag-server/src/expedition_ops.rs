@@ -549,6 +549,10 @@ async fn command(
         .as_array()
         .cloned()
         .unwrap_or_default();
+    // 域外黑洞：战报绑的是城市不是地块，先查 phantom 竞技场；不在其中再走出征实时战斗。
+    if let Some(out) = crate::phantom::command_phantom(&state, id, player.id, &commands).await {
+        return Ok(error::ok(out));
+    }
     let out = crate::live::command(&state, id, player.id, &commands).await;
     Ok(error::ok(out))
 }

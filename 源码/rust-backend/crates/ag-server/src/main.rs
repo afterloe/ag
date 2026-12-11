@@ -51,6 +51,8 @@ pub struct AppState {
     pub ws_tx: tokio::sync::broadcast::Sender<String>,
     /// 实时战斗（10s 准备 / 30s 回合 / 同地块排队），对齐 Java `LiveBattleService`
     pub live: crate::live::LiveState,
+    /// 域外黑洞实时竞技场（30s 准备 / 30s 回合 / 每场独立不排队）
+    pub phantom_arena: crate::phantom::PhantomArena,
 }
 
 type Ctx = Arc<AppState>;
@@ -89,12 +91,17 @@ async fn main() {
         captcha: CaptchaStore::new(),
         ws_tx,
         live: live::LiveState::new(),
+        phantom_arena: phantom::PhantomArena::new(),
     });
 
     // 启动恢复（对齐 Java LiveBattleService.recoverOnStartup）：崩溃/重启后把 FIGHTING 出征与
     // 进行中的战报标记为中断，避免永久卡死。
     if let Err(e) = live::recover_on_startup(&state).await {
         tracing::warn!("live recover failed: {e:?}");
+    }
+    // 域外黑洞：无快照的 PENDING 标 VOID 走返程；有快照的重放到断点后立即续战。
+    if let Err(e) = phantom::recover_phantom_on_startup(&state).await {
+        tracing::warn!("phantom recover failed: {e:?}");
     }
 
     // 实时战斗推进：每 1s 检查一次准备/回合到点（Java 为 5s 调度，粒度更细不影响行为）。
@@ -106,6 +113,36 @@ async fn main() {
             loop {
                 tick.tick().await;
                 live::tick(&bg).await;
+            }
+        });
+    }
+
+    // 域外黑洞推进：独立任务（与出征实时战斗解耦，互不阻塞），每秒检查准备/回合到点。
+    {
+        let bg = state.clone();
+        tokio::spawn(async move {
+            let mut tick = tokio::time::interval(std::time::Duration::from_secs(1));
+            tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+            loop {
+                tick.tick().await;
+                phantom::tick_phantom(&bg).await;
+            }
+        });
+    }
+
+    // 域外黑洞返程结算：每 60s 把到点的场次还兵 + 发参与奖（对齐 Java PhantomScheduler）。
+    {
+        let bg = state.clone();
+        tokio::spawn(async move {
+            let mut tick = tokio::time::interval(std::time::Duration::from_secs(60));
+            tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+            loop {
+                tick.tick().await;
+                match phantom::settle_returns(&bg, 50).await {
+                    Ok(n) if n > 0 => tracing::info!("schedule: phantom returns settled {n}"),
+                    Ok(_) => {}
+                    Err(e) => tracing::warn!("phantom settle returns failed: {}", e.message),
+                }
             }
         });
     }

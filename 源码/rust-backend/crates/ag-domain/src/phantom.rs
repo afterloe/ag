@@ -95,6 +95,20 @@ impl PhantomBattleEngine {
     pub fn result(&self) -> BattleReport {
         self.engine.result()
     }
+
+    /// Live snapshot (`BattleEngine.state()`): battlefield, units, wall, rounds, panels, heat.
+    pub fn state(&self) -> serde_json::Value {
+        self.engine.state()
+    }
+
+    /// Raw winner so far (`ATTACKER` / `DEFENDER` / `DRAW`).
+    pub fn winner(&self) -> Option<&str> {
+        self.engine.winner()
+    }
+
+    pub fn max_rounds(&self) -> i32 {
+        self.engine.max_rounds()
+    }
 }
 
 /// `simulatePhantom(snapshot, seed, options)`: convenience one-shot phantom fight.
