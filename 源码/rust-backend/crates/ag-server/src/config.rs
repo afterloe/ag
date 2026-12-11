@@ -3,7 +3,7 @@
 use serde_json::Value;
 use std::path::PathBuf;
 
-pub const CONFIG_VERSION: &str = "0.1.7";
+pub const CONFIG_VERSION: &str = "0.1.8";
 
 pub const WAREHOUSE_BASE_CAPACITY: i64 = 78_000;
 pub const RES_RATE_FACTOR: [f64; 10] = [1.0, 1.0, 1.0, 1.4, 1.9, 2.6, 4.0, 6.0, 9.0, 12.0];

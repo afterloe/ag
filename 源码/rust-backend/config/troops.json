@@ -314,19 +314,19 @@
     "id": 9,
     "name": "侦察机",
     "category": "air",
-    "hp": 70,
-    "armor": 3,
-    "speed": 20,
-    "range": 5,
+    "hp": 1550,
+    "armor": 20,
+    "speed": 21,
+    "range": 2,
     "atk": 10,
     "vsAir": 0.5,
     "vsGround": 0.4,
     "vsSea": 0.2,
     "vsFort": 0.1,
-    "load": 27,
-    "oilPerKm": 0.8,
+    "load": 300,
+    "oilPerKm": 3.84,
     "foodPerUnit": 15,
-    "buildSec": 60,
+    "buildSec": 120,
     "unlock": {
       "factory": 3,
       "light": 3,
@@ -336,14 +336,14 @@
       }
     },
     "cost": {
-      "stone": 1252,
-      "oil": 1252,
-      "rare": 626,
+      "stone": 1878,
+      "oil": 1878,
+      "rare": 939,
       "pop": 13
     },
     "recon": true,
     "alias": "无侦-8",
-    "desc": "高空高速侦察机，全场最快，专责侦查与反隐",
+    "desc": "高空高速侦察机，速度 21 全场最快，血 1,550、载重 300，专责侦查与反隐",
     "aliases": {
       "1": "云鳞侦察机 M-09",
       "2": "鸮影侦察机 O-09",
@@ -359,19 +359,19 @@
     "id": 10,
     "name": "歼击机",
     "category": "air",
-    "hp": 400,
+    "hp": 450,
     "armor": 32,
     "speed": 14,
     "range": 9,
-    "atk": 55,
+    "atk": 83,
     "vsAir": 2.7,
-    "vsGround": 0.78,
+    "vsGround": 0.8,
     "vsSea": 0.85,
     "vsFort": 0.3,
-    "load": 223,
+    "load": 244,
     "oilPerKm": 3,
     "foodPerUnit": 25,
-    "buildSec": 120,
+    "buildSec": 400,
     "unlock": {
       "factory": 5,
       "light": 7,
@@ -383,9 +383,9 @@
       }
     },
     "cost": {
-      "stone": 11274,
-      "oil": 8456,
-      "rare": 9302,
+      "stone": 16911,
+      "oil": 12684,
+      "rare": 13953,
       "pop": 21
     },
     "recon": false,
@@ -406,19 +406,19 @@
     "id": 11,
     "name": "轰炸机",
     "category": "air",
-    "hp": 920,
-    "armor": 60,
+    "hp": 1102,
+    "armor": 65,
     "speed": 8,
     "range": 5,
-    "atk": 122,
+    "atk": 177,
     "vsAir": 0.2,
     "vsGround": 1.44,
     "vsSea": 1.22,
     "vsFort": 1.76,
-    "load": 490,
+    "load": 600,
     "oilPerKm": 4,
     "foodPerUnit": 35,
-    "buildSec": 180,
+    "buildSec": 450,
     "unlock": {
       "factory": 8,
       "light": 8,
@@ -431,9 +431,9 @@
       }
     },
     "cost": {
-      "stone": 16912,
-      "oil": 11274,
-      "rare": 12402,
+      "stone": 28751,
+      "oil": 19166,
+      "rare": 21084,
       "pop": 30
     },
     "recon": false,
@@ -466,7 +466,7 @@
     "load": 350,
     "oilPerKm": 3,
     "foodPerUnit": 35,
-    "buildSec": 180,
+    "buildSec": 1440,
     "unlock": {
       "factory": 7,
       "light": 7,
@@ -479,9 +479,9 @@
       }
     },
     "cost": {
-      "stone": 16512,
-      "oil": 13432,
-      "rare": 18304,
+      "stone": 18989,
+      "oil": 15447,
+      "rare": 21050,
       "pop": 30
     },
     "recon": false,
@@ -506,15 +506,15 @@
     "armor": 190,
     "speed": 8,
     "range": 7,
-    "atk": 55,
+    "atk": 70,
     "vsAir": 3.92,
     "vsGround": 0.21,
     "vsSea": 1.0,
     "vsFort": 1.22,
-    "load": 250,
+    "load": 400,
     "oilPerKm": 3,
     "foodPerUnit": 30,
-    "buildSec": 150,
+    "buildSec": 1200,
     "unlock": {
       "factory": 8,
       "light": 9,
@@ -527,14 +527,14 @@
       }
     },
     "cost": {
-      "stone": 19812,
-      "oil": 15828,
-      "rare": 21471,
+      "stone": 22784,
+      "oil": 18203,
+      "rare": 24692,
       "pop": 26
     },
     "recon": false,
     "alias": "054护卫舰",
-    "desc": "防空+扛伤的舰队保姆，零输出：对空 ×3.92、装甲 190 均为全场第一",
+    "desc": "防空+扛伤的舰队保姆，攻 70：对空 ×3.92、装甲 190 均为全场第一；负重 400",
     "aliases": {
       "1": "铁壁鳞舰 M-14",
       "2": "月盾护卫舰 O-14",
@@ -562,7 +562,7 @@
     "load": 200,
     "oilPerKm": 4,
     "foodPerUnit": 40,
-    "buildSec": 210,
+    "buildSec": 1680,
     "unlock": {
       "factory": 8,
       "light": 9,
@@ -575,9 +575,9 @@
       }
     },
     "cost": {
-      "stone": 23733,
-      "oil": 19064,
-      "rare": 25360,
+      "stone": 27293,
+      "oil": 21924,
+      "rare": 29164,
       "pop": 34
     },
     "recon": false,
@@ -610,7 +610,7 @@
     "load": 550,
     "oilPerKm": 6,
     "foodPerUnit": 80,
-    "buildSec": 360,
+    "buildSec": 2880,
     "unlock": {
       "factory": 9,
       "light": 9,
@@ -623,9 +623,9 @@
       }
     },
     "cost": {
-      "stone": 39927,
-      "oil": 29591,
-      "rare": 38071,
+      "stone": 45917,
+      "oil": 34030,
+      "rare": 43782,
       "pop": 69
     },
     "recon": false,
@@ -658,7 +658,7 @@
     "load": 700,
     "oilPerKm": 5,
     "foodPerUnit": 100,
-    "buildSec": 420,
+    "buildSec": 3360,
     "unlock": {
       "factory": 10,
       "light": 10,
@@ -671,9 +671,9 @@
       }
     },
     "cost": {
-      "stone": 53783,
-      "oil": 43024,
-      "rare": 55323,
+      "stone": 61851,
+      "oil": 49478,
+      "rare": 63622,
       "pop": 86
     },
     "recon": false,
@@ -694,16 +694,16 @@
     "id": 18,
     "name": "无人机",
     "category": "air",
-    "hp": 150,
+    "hp": 120,
     "armor": 5,
-    "speed": 11,
+    "speed": 10,
     "range": 4,
-    "atk": 50,
+    "atk": 60,
     "vsAir": 1.2,
     "vsGround": 1.3,
     "vsSea": 0.3,
     "vsFort": 1.02,
-    "load": 110,
+    "load": 300,
     "oilPerKm": 1,
     "foodPerUnit": 8,
     "buildSec": 80,
@@ -713,14 +713,14 @@
       "airport": 2
     },
     "cost": {
-      "stone": 1053,
-      "oil": 1325,
-      "rare": 2122,
+      "stone": 1264,
+      "oil": 1590,
+      "rare": 2547,
       "pop": 7
     },
     "recon": false,
     "alias": "翼龙-2",
-    "desc": "无人机，便宜量大的反轻甲/反步兵平台，对城防仅有微弱加成",
+    "desc": "无人机，攻 60、载重 300、血 120，便宜量大的反轻甲/反步兵平台，打不动重甲",
     "aliases": {
       "1": "青鳞无人机 M-18",
       "2": "夜枭无人机 O-18",
@@ -779,7 +779,7 @@
     "name": "空天机甲",
     "category": "air",
     "hp": 3290,
-    "armor": 40,
+    "armor": 50,
     "speed": 5,
     "range": 9,
     "atk": 237,
@@ -790,7 +790,7 @@
     "load": 620,
     "oilPerKm": 6,
     "foodPerUnit": 80,
-    "buildSec": 360,
+    "buildSec": 600,
     "unlock": {
       "factory": 9,
       "light": 9,
@@ -803,9 +803,9 @@
       }
     },
     "cost": {
-      "stone": 39927,
-      "oil": 29591,
-      "rare": 38071,
+      "stone": 45917,
+      "oil": 34030,
+      "rare": 43782,
       "pop": 69
     },
     "recon": false,
