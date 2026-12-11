@@ -99,7 +99,7 @@
     "load": 120,
     "oilPerKm": 2,
     "foodPerUnit": 20,
-    "buildSec": 240,
+    "buildSec": 840,
     "unlock": {
       "factory": 4,
       "light": 4,
@@ -109,9 +109,9 @@
       }
     },
     "cost": {
-      "stone": 2054,
-      "oil": 1231,
-      "rare": 412,
+      "stone": 2465,
+      "oil": 1478,
+      "rare": 495,
       "pop": 16
     },
     "recon": false,
@@ -190,7 +190,7 @@
     "load": 200,
     "oilPerKm": 2,
     "foodPerUnit": 20,
-    "buildSec": 300,
+    "buildSec": 1500,
     "unlock": {
       "factory": 6,
       "light": 6,
@@ -200,9 +200,9 @@
       }
     },
     "cost": {
-      "stone": 3494,
-      "oil": 1746,
-      "rare": 1746,
+      "stone": 4717,
+      "oil": 2358,
+      "rare": 2358,
       "pop": 16
     },
     "recon": false,
@@ -235,7 +235,7 @@
     "load": 400,
     "oilPerKm": 3,
     "foodPerUnit": 40,
-    "buildSec": 420,
+    "buildSec": 2520,
     "unlock": {
       "factory": 7,
       "light": 7,
@@ -246,9 +246,9 @@
       }
     },
     "cost": {
-      "stone": 10243,
-      "oil": 5122,
-      "rare": 5635,
+      "stone": 17414,
+      "oil": 8708,
+      "rare": 9580,
       "pop": 34
     },
     "recon": false,
@@ -281,7 +281,7 @@
     "load": 300,
     "oilPerKm": 2,
     "foodPerUnit": 30,
-    "buildSec": 800,
+    "buildSec": 4000,
     "unlock": {
       "factory": 8,
       "light": 8,
@@ -291,9 +291,9 @@
       }
     },
     "cost": {
-      "stone": 18630,
-      "oil": 9314,
-      "rare": 11642,
+      "stone": 35397,
+      "oil": 17697,
+      "rare": 22120,
       "pop": 26
     },
     "recon": false,
@@ -324,9 +324,9 @@
     "vsSea": 0.2,
     "vsFort": 0.1,
     "load": 300,
-    "oilPerKm": 3.84,
+    "oilPerKm": 6.53,
     "foodPerUnit": 15,
-    "buildSec": 120,
+    "buildSec": 600,
     "unlock": {
       "factory": 3,
       "light": 3,
@@ -369,9 +369,9 @@
     "vsSea": 0.85,
     "vsFort": 0.3,
     "load": 244,
-    "oilPerKm": 3,
+    "oilPerKm": 5.1,
     "foodPerUnit": 25,
-    "buildSec": 400,
+    "buildSec": 1400,
     "unlock": {
       "factory": 5,
       "light": 7,
@@ -383,9 +383,9 @@
       }
     },
     "cost": {
-      "stone": 16911,
-      "oil": 12684,
-      "rare": 13953,
+      "stone": 18603,
+      "oil": 13953,
+      "rare": 15349,
       "pop": 21
     },
     "recon": false,
@@ -416,9 +416,9 @@
     "vsSea": 1.22,
     "vsFort": 1.76,
     "load": 600,
-    "oilPerKm": 4,
+    "oilPerKm": 6.8,
     "foodPerUnit": 35,
-    "buildSec": 450,
+    "buildSec": 2250,
     "unlock": {
       "factory": 8,
       "light": 8,
@@ -431,9 +431,9 @@
       }
     },
     "cost": {
-      "stone": 28751,
-      "oil": 19166,
-      "rare": 21084,
+      "stone": 31627,
+      "oil": 21083,
+      "rare": 23193,
       "pop": 30
     },
     "recon": false,
@@ -704,18 +704,18 @@
     "vsSea": 0.3,
     "vsFort": 1.02,
     "load": 300,
-    "oilPerKm": 1,
+    "oilPerKm": 1.7,
     "foodPerUnit": 8,
-    "buildSec": 80,
+    "buildSec": 160,
     "unlock": {
       "factory": 4,
       "light": 4,
       "airport": 2
     },
     "cost": {
-      "stone": 1264,
-      "oil": 1590,
-      "rare": 2547,
+      "stone": 2528,
+      "oil": 3180,
+      "rare": 5094,
       "pop": 7
     },
     "recon": false,
@@ -748,16 +748,16 @@
     "load": 25,
     "oilPerKm": 1,
     "foodPerUnit": 5,
-    "buildSec": 120,
+    "buildSec": 240,
     "unlock": {
       "factory": 3,
       "light": 2,
       "hq": 3
     },
     "cost": {
-      "stone": 1160,
-      "oil": 435,
-      "rare": 1595,
+      "stone": 2320,
+      "oil": 870,
+      "rare": 3190,
       "pop": 4
     },
     "recon": false,
@@ -788,9 +788,9 @@
     "vsSea": 1.8,
     "vsFort": 1.63,
     "load": 620,
-    "oilPerKm": 6,
+    "oilPerKm": 10.2,
     "foodPerUnit": 80,
-    "buildSec": 600,
+    "buildSec": 3600,
     "unlock": {
       "factory": 9,
       "light": 9,
