@@ -23,7 +23,7 @@
       "stone": 108,
       "oil": 0,
       "rare": 0,
-      "pop": 7
+      "pop": 5
     },
     "recon": false,
     "alias": "56式班组",
@@ -67,7 +67,7 @@
       "stone": 633,
       "oil": 633,
       "rare": 0,
-      "pop": 8
+      "pop": 6
     },
     "recon": false,
     "alias": "解放重卡",
@@ -112,7 +112,7 @@
       "stone": 2465,
       "oil": 1478,
       "rare": 495,
-      "pop": 16
+      "pop": 11
     },
     "recon": false,
     "alias": "猛士突击车",
@@ -157,7 +157,7 @@
       "stone": 2857,
       "oil": 1428,
       "rare": 716,
-      "pop": 21
+      "pop": 15
     },
     "recon": false,
     "retired": true,
@@ -203,7 +203,7 @@
       "stone": 4717,
       "oil": 2358,
       "rare": 2358,
-      "pop": 16
+      "pop": 11
     },
     "recon": false,
     "alias": "PHL-03",
@@ -249,7 +249,7 @@
       "stone": 17414,
       "oil": 8708,
       "rare": 9580,
-      "pop": 34
+      "pop": 24
     },
     "recon": false,
     "alias": "99A主战坦克",
@@ -294,7 +294,7 @@
       "stone": 35397,
       "oil": 17697,
       "rare": 22120,
-      "pop": 26
+      "pop": 18
     },
     "recon": false,
     "alias": "DF-21D",
@@ -339,7 +339,7 @@
       "stone": 1878,
       "oil": 1878,
       "rare": 939,
-      "pop": 13
+      "pop": 9
     },
     "recon": true,
     "alias": "无侦-8",
@@ -386,7 +386,7 @@
       "stone": 18603,
       "oil": 13953,
       "rare": 15349,
-      "pop": 21
+      "pop": 15
     },
     "recon": false,
     "alias": "歼-30",
@@ -434,7 +434,7 @@
       "stone": 31627,
       "oil": 21083,
       "rare": 23193,
-      "pop": 30
+      "pop": 21
     },
     "recon": false,
     "alias": "轰-20",
@@ -716,7 +716,7 @@
       "stone": 2528,
       "oil": 3180,
       "rare": 5094,
-      "pop": 7
+      "pop": 5
     },
     "recon": false,
     "alias": "翼龙-2",
@@ -758,7 +758,7 @@
       "stone": 2320,
       "oil": 870,
       "rare": 3190,
-      "pop": 4
+      "pop": 3
     },
     "recon": false,
     "alias": "Q-UGV",
@@ -806,7 +806,7 @@
       "stone": 45917,
       "oil": 34030,
       "rare": 43782,
-      "pop": 69
+      "pop": 48
     },
     "recon": false,
     "alias": "刑天-01",
