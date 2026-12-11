@@ -102,11 +102,11 @@ const CAT_ICON_ID: Record<string, number> = { all: 1, land: 2, air: 3, sea: 4 }
 const DESC: Record<number, string> = {
  1: '基础徒步步兵，便宜量足，前期主力',
  3: '运输卡车，负重极高，搬运资源的核心',
- 4: '轮式装甲车，对空 ×7，装甲加强后可压制轻甲',
+ 4: '轮式装甲车，攻 50、对地 ×1.35、对海 ×0.45、对城 ×0.5，装甲加强后可压制轻甲',
  5: '已退役的轻型坦克，仅供存量部队与旧战报',
- 6: '中程突击炮，射程 10、对地 ×1.4，兼顾攻城',
+ 6: '中程突击炮，射程 13、攻 80、对城 ×1.97，兼顾攻城',
  7: '主战坦克，重甲高血，陆战突破核心（对海 ×0.85）',
- 8: '重型陆基导弹，射程 17，对地/对海/攻城；停车发射，皮薄',
+ 8: '重型陆基导弹，射程 20，对地/对海/攻城；停车发射，皮薄',
  9: '侦察机，速度 20 全场最快，专责侦查',
  10: '歼击机，制空王牌（对空 ×2.7，射程 9）',
  11: '轰炸机，对地 ×1.44 / 对海 ×1.22 / 攻城 ×1.76',
@@ -122,7 +122,7 @@ const DESC: Record<number, string> = {
 
 const RADAR_AXES = ['攻', '甲', '血', '速', '程', '载']
 const RADAR_KEYS = ['atk', 'armor', 'hp', 'speed', 'range', 'load'] as const
-const MAXES = { atk: 266, armor: 190, hp: 3800, speed: 20, range: 17, load: 700 }
+const MAXES = { atk: 266, armor: 190, hp: 3800, speed: 20, range: 20, load: 700 }
 
 function radarPoints(t: TroopInfo, cx: number, cy: number, r: number) {
  return RADAR_KEYS.map((k, i) => {
