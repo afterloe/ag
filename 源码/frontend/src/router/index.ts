@@ -21,7 +21,7 @@ const router = createRouter({
     { path: '/reports', component: ReportView, meta: { auth: true } },
     { path: '/leaderboard', component: () => import('@/views/LeaderboardView.vue'), meta: { auth: true } },
     { path: '/activities', component: () => import('@/views/ActivitiesView.vue'), meta: { auth: true } },
-    { path: '/notices', component: () => import('@/views/NoticesView.vue'), meta: { auth: true } },
+    { path: '/notices', redirect: '/activities' },
     { path: '/signin', redirect: '/activities' }
   ]
 })

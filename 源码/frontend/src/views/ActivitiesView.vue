@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import {
-  signInApi, phantomApi, productionApi, officerApi, formationApi,
+  signInApi, phantomApi, productionApi, officerApi, formationApi, announcementApi, raceApi,
   type SignInStatus, type SignInReward, type PhantomStatus, type PhantomConfig,
-  type PhantomRankPage, type OfficerInfo, type FormationInfo
+  type PhantomRankPage, type OfficerInfo, type FormationInfo,
+  type AnnouncementItem, type RaceInfo
 } from '@/api/game'
 import { useCityStore } from '@/stores/city'
 import GameIcon from '@/components/GameIcon.vue'
@@ -77,6 +78,79 @@ function milestoneState(m: { day: number; claimed: boolean; unlocked: boolean })
   return { cls: 'locked', text: `还差 ${m.day - (status.value?.cycleDays ?? 0)} 天` }
 }
 
+// ---- 公告（已并入活动中心：同页展示与领奖） ----
+const notices = ref<AnnouncementItem[]>([])
+const noticeUnread = ref(0)
+const noticeLoading = ref(false)
+const noticeClaiming = ref(0)
+const noticeError = ref('')
+const noticeMessage = ref('')
+
+const sortedNotices = computed(() =>
+  [...notices.value].sort((a, b) => Number(a.read) - Number(b.read) || b.publishAt - a.publishAt))
+
+function fmtTime(ts: number) {
+  if (!ts) return '—'
+  const d = new Date(ts)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+function formatAmount(n: number) {
+  return n >= 100000000 ? `${(n / 100000000).toFixed(2)} 亿` : n.toLocaleString('zh-CN')
+}
+
+async function loadNotices() {
+  noticeLoading.value = true
+  noticeError.value = ''
+  try {
+    const data = await announcementApi.list()
+    notices.value = data.items
+    noticeUnread.value = data.unread
+    window.dispatchEvent(new CustomEvent('ag:announcements-changed', { detail: { unread: data.unread } }))
+  } catch (e: any) {
+    noticeError.value = e?.message ?? '公告加载失败'
+  } finally {
+    noticeLoading.value = false
+  }
+}
+
+async function openNotice(item: AnnouncementItem) {
+  if (item.read) return
+  try {
+    await announcementApi.read(item.id)
+    item.read = true
+    noticeUnread.value = Math.max(0, noticeUnread.value - 1)
+    window.dispatchEvent(new CustomEvent('ag:announcements-changed', { detail: { unread: noticeUnread.value } }))
+  } catch (e: any) {
+    noticeError.value = e?.message ?? '标记已读失败'
+  }
+}
+
+async function claimNotice(item: AnnouncementItem) {
+  if (item.claimed || item.expired || noticeClaiming.value) return
+  noticeClaiming.value = item.id
+  noticeError.value = ''
+  noticeMessage.value = ''
+  try {
+    const wasUnread = !item.read
+    const result = await announcementApi.claim(item.id)
+    item.claimed = true
+    item.claimable = false
+    item.read = true
+    if (wasUnread) {
+      noticeUnread.value = Math.max(0, noticeUnread.value - 1)
+      window.dispatchEvent(new CustomEvent('ag:announcements-changed', { detail: { unread: noticeUnread.value } }))
+    }
+    const names = result.rewards.map((r) => `${r.name} × ${formatAmount(r.count)}`).join('、')
+    noticeMessage.value = `领取成功：${names}。资源已进入当前主城。`
+  } catch (e: any) {
+    noticeError.value = e?.message ?? '领取失败'
+  } finally {
+    noticeClaiming.value = 0
+  }
+}
+
 // ---- 域外黑洞 ----
 const phantomStatus = ref<PhantomStatus | null>(null)
 const phantomCfg = ref<PhantomConfig | null>(null)
@@ -101,6 +175,7 @@ const phantomRank = ref<PhantomRankPage | null>(null)
 const phantomRankDay = ref<'today' | 'yesterday'>('today')
 const phantomRankBusy = ref(false)
 let rankTimer: number | undefined
+let noticeTimer: number | undefined
 
 const phantomTotalSelected = computed(() =>
   Object.values(phantomUnits.value).reduce((s, n) => s + (Number(n) || 0), 0))
@@ -109,11 +184,20 @@ const phantomLimbTotal = computed(() =>
 const phantomStockTotal = computed(() =>
   phantomStock.value.reduce((s, x) => s + (Number(x.count) || 0), 0))
 
+// 今日幻影种族：用于规则说明与出击推荐
+const races = ref<RaceInfo[]>([])
+const todayRace = computed(() => races.value.find(r => r.key === phantomStatus.value?.raceKey) ?? null)
+const phantomCounterRace = computed(() => {
+  const id = phantomStatus.value?.raceId ?? 0
+  return races.value.find(r => r.counters === id) ?? null
+})
+
 async function loadPhantom() {
   try {
-    const [st, cfg] = await Promise.all([phantomApi.status(), phantomApi.config()])
+    const [st, cfg, race] = await Promise.all([phantomApi.status(), phantomApi.config(), raceApi.view()])
     phantomStatus.value = st
     phantomCfg.value = cfg
+    races.value = race.races ?? []
   } catch (e: any) {
     phantomErr.value = e?.message ?? '活动状态加载失败'
   }
@@ -252,11 +336,20 @@ const ACTIVITIES = computed(() => [
     brief: phantomStatus.value
       ? `今日剩余 ${phantomStatus.value.remaining}/${phantomStatus.value.dailyAttempts} 次 · 积分 ${phantomStatus.value.liveAttacks} · 伤害 ${phantomStatus.value.liveDamage.toLocaleString()}`
       : '出征域外幻影，打身体刷积分，每日 3 次'
+  },
+  {
+    id: 'notice',
+    name: '系统公告',
+    icon: 2,
+    brief: noticeUnread.value > 0
+      ? `${noticeUnread.value} 条未读 · 共 ${notices.value.length} 条（奖励可直接领取）`
+      : `共 ${notices.value.length} 条公告 · 全部已读`
   }
 ])
 
 function onToggle(id: string) {
   toggle(id)
+  if (id === 'notice' && openActivity.value === 'notice') void loadNotices()
   if (id === 'phantom' && openActivity.value === 'phantom') {
     void loadPhantom()
     void loadPhantomRank()
@@ -266,14 +359,17 @@ function onToggle(id: string) {
 onMounted(() => {
   void load()
   void loadPhantom()
+  void loadNotices()
   // 今日榜实时：页面停留时每 30 秒刷新；昨日榜由服务端固定数据，不轮询。
   rankTimer = window.setInterval(() => {
     if (phantomRankDay.value === 'today') void loadPhantomRank()
   }, 30_000)
+  noticeTimer = window.setInterval(() => void loadNotices(), 60_000)
 })
 
 onUnmounted(() => {
   if (rankTimer) window.clearInterval(rankTimer)
+  if (noticeTimer) window.clearInterval(noticeTimer)
 })
 </script>
 
@@ -281,8 +377,8 @@ onUnmounted(() => {
   <div class="page-hero">
     <div class="page-hero-icon"><GameIcon kind="nav" :id="10" :size="26" /></div>
     <div>
-      <h1 class="page-title">活动</h1>
-      <div class="page-sub">当前进行中的活动；点击条目展开详情，其余条目自动收起。</div>
+      <h1 class="page-title">活动与公告</h1>
+      <div class="page-sub">签到、活动、系统公告统一在此；点击条目展开详情（单开互斥），公告奖励可直接领取。</div>
     </div>
   </div>
 
@@ -407,13 +503,32 @@ onUnmounted(() => {
           <div class="card-header py-2">活动规则</div>
           <div class="card-body small">
             <div class="rule-item">· 每天 {{ phantomCfg?.dailyAttempts ?? 3 }} 次，出征固定 {{ phantomCfg?.marchSec ?? 30 }} 秒后开战，免石油。</div>
-            <div class="rule-item">· 防守方「域外幻影」= 无限血 0 护甲的躯体 + 4 支四肢（幻影左臂/右臂/左腿/右腿）；四肢兵力为出征总兵力的 {{ phantomCfg?.limbRatioPercent ?? 60 }}%。</div>
+            <div class="rule-item" v-if="todayRace">
+              · <b>今日幻影种族：{{ todayRace.name }}</b>（{{ todayRace.branchName }} · {{ todayRace.desc }}）——
+              幻影守军按该族显形；{{ phantomCounterRace?.name ?? '—' }} 克 {{ todayRace.name }}，该族进攻时最终伤害 +8%。
+            </div>
+            <div class="rule-item" v-else>· 幻影种族按游戏日轮换，每天 {{ phantomStatus?.resetHour ?? 10 }}:00 更新。</div>
+            <div class="rule-item">· 防守方「域外幻影」= 无限血 0 护甲的躯体 + 4 支四肢（幻影左臂/右臂/左腿/右腿）；四肢兵力为出征总兵力的 {{ phantomCfg?.limbRatioPercent ?? 60 }}%，四肢属性 = 你出战兵种（去重）的平均值。</div>
             <div class="rule-item">· 先打四肢，四肢清空后才能打身体；只有身体受到真实伤害才计 1 分（伤害按实际数值累加）。</div>
             <div class="rule-item">· 30 回合内不被消灭即成功，否则失败；<b class="text-success">零战损，去多少兵回多少兵</b>。</div>
             <div class="rule-item">· 四肢全灭满 {{ phantomCfg?.reviveAfterRounds ?? 3 }} 回合后，每回合有概率重塑一支肢体，未触发则下回合概率提升；重塑回合必定触发一次军官技能。</div>
             <div class="rule-item">· 第 {{ phantomCfg?.reflectStartRound ?? 20 }} 回合起，幻影躯体受击有 {{ phantomCfg?.reflectChancePercent ?? 30 }}% 概率反震：反弹 {{ phantomCfg?.reflectRatioPercent ?? 30 }}% 伤害给随机进攻方（不暴击，可被阵法闪避）。</div>
             <div class="rule-item">· 返程 {{ Math.round((phantomCfg?.returnMinSec ?? 600) / 60) }}~{{ Math.round((phantomCfg?.returnMaxSec ?? 1800) / 60) }} 分钟随机，期间部队不在城内（城防真空）。</div>
             <div class="rule-item">· 每天 10:00 结算昨日榜单并按名次发奖；观战与指挥在战报中心进行。</div>
+          </div>
+        </div>
+
+        <div class="card mb-3">
+          <div class="card-header py-2">推荐打法</div>
+          <div class="card-body small">
+            <div class="rule-item">· <b>兵力</b>：把单支上限尽量拉满——积分只按“对躯体累计伤害”计算，兵越多、每回合输出越高，分数越高。</div>
+            <div class="rule-item">· <b>兵种</b>：优先高攻单位（轰炸机、空天机甲、突击炮、重型陆基导弹、无人机）；四肢护甲取你出战兵种的平均值，混入高甲低攻兵种（主战坦克等）会把四肢喂硬，反而拖慢破肢。</div>
+            <div class="rule-item">· <b>军官</b>：带军事型军官（攻击/暴击），重塑肢体的回合必定触发一次军官技能，等于白赚一轮输出。</div>
+            <div class="rule-item">· <b>阵法</b>：带你主力兵种对应的阵法，大克/小克加成在幻影战照常生效；不确定时选攻击向阵法。</div>
+            <div class="rule-item" v-if="todayRace && phantomCounterRace">
+              · <b>种族</b>：今日幻影是 {{ todayRace.name }}，{{ phantomCounterRace.name }} 克制它——若你是「{{ phantomCounterRace.name }}」，全队最终伤害 +8%，同等兵力更容易打出高分。
+            </div>
+            <div class="rule-item">· <b>时机</b>：返程 {{ Math.round((phantomCfg?.returnMinSec ?? 600) / 60) }}~{{ Math.round((phantomCfg?.returnMaxSec ?? 1800) / 60) }} 分钟部队不在城内，城防真空，别在可能被偷袭时出征。</div>
           </div>
         </div>
 
@@ -453,6 +568,52 @@ onUnmounted(() => {
               </div>
             </template>
           </div>
+        </div>
+      </div>
+
+      <!-- 系统公告详情（与活动合并展示、同页领奖） -->
+      <div v-if="act.id === 'notice' && openActivity === 'notice'" class="activity-body">
+        <div v-if="noticeError" class="alert alert-danger py-2 small">{{ noticeError }}</div>
+        <div v-if="noticeMessage" class="alert alert-success py-2 small">{{ noticeMessage }}</div>
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="text-muted small">共 {{ notices.length }} 条 · 未读 {{ noticeUnread }} 条</span>
+          <button class="btn btn-sm btn-outline-secondary ms-auto" :disabled="noticeLoading" @click="loadNotices">刷新</button>
+        </div>
+
+        <div v-if="noticeLoading && !notices.length" class="text-muted small py-3 text-center">加载中…</div>
+        <div v-else-if="!notices.length" class="text-muted small py-3 text-center">暂无公告</div>
+        <div v-else class="d-flex flex-column gap-2">
+          <article v-for="item in sortedNotices" :key="item.id" class="notice-card"
+                   :class="{ unread: !item.read, expired: item.expired }" @click="openNotice(item)">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div class="min-w-0">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <h6 class="mb-0">{{ item.title }}</h6>
+                  <span v-if="!item.read" class="badge text-bg-danger">未读</span>
+                  <span v-if="item.claimed" class="badge text-bg-secondary">已领取</span>
+                  <span v-else-if="item.expired" class="badge text-bg-dark">已过期</span>
+                  <span v-else-if="item.attachments.length" class="badge text-bg-success">待领取</span>
+                </div>
+                <div class="text-secondary small mt-1">
+                  发布于 {{ fmtTime(item.publishAt) }} · 领取截止 {{ fmtTime(item.expireAt) }}
+                </div>
+              </div>
+              <button v-if="item.attachments.length && !item.claimed" class="btn btn-sm flex-shrink-0"
+                      :class="item.expired ? 'btn-outline-secondary' : 'btn-warning'"
+                      :disabled="item.expired || noticeClaiming === item.id" @click.stop="claimNotice(item)">
+                {{ item.expired ? '已过期' : noticeClaiming === item.id ? '领取中…' : '领取奖励' }}
+              </button>
+            </div>
+
+            <div class="notice-body mt-2">{{ item.body }}</div>
+
+            <div v-if="item.attachments.length" class="reward-row mt-2">
+              <span v-for="(a, i) in item.attachments" :key="i" class="reward-chip">
+                <GameIcon :kind="a.iconKind" :id="a.iconId" :size="18" />
+                <span>{{ a.name }} × {{ formatAmount(a.count) }}</span>
+              </span>
+            </div>
+          </article>
         </div>
       </div>
     </div>
@@ -599,6 +760,26 @@ onUnmounted(() => {
 .activity-arrow { margin-left: auto; color: #7fa6b8; font-size: .9rem; flex: none; }
 .activity-body { padding: 12px 13px; border-top: 1px solid #243040; }
 .activity-tip { text-align: center; padding: 4px 0 8px; }
+.notice-card {
+  background: #171f28;
+  border: 1px solid #2a3440;
+  border-radius: 9px;
+  padding: 11px 13px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.notice-card:hover { border-color: #3d4b5c; }
+.notice-card.unread { border-left: 3px solid #f0b429; background: #1b242e; }
+.notice-card.expired { opacity: .78; }
+.notice-card h6 { font-size: .92rem; color: #e6edf5; }
+.notice-body { white-space: pre-line; line-height: 1.7; color: #cdd8e4; font-size: .8rem; }
+.min-w-0 { min-width: 0; }
+.reward-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.reward-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #121820; border: 1px solid #2d3a48; border-radius: 999px;
+  padding: 3px 10px; color: #e6edf5; font-size: .8rem;
+}
 .signin-hero { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
 .signin-count { min-width: 190px; }
 .signin-kicker { color: #9aabbb; font-size: .74rem; }

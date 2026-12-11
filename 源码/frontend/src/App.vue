@@ -421,8 +421,7 @@ async function applyAccel(q: ItemQueue) {
       <RouterLink class="nav-link" to="/troops"><GameIcon kind="nav" :id="6" :size="16" class="nav-ico" />指挥部</RouterLink>
       <RouterLink class="nav-link" to="/reports"><GameIcon kind="nav" :id="7" :size="16" class="nav-ico" />战报中心</RouterLink>
       <RouterLink class="nav-link" to="/leaderboard"><GameIcon kind="nav" :id="9" :size="16" class="nav-ico" />全区排行</RouterLink>
-      <RouterLink class="nav-link" to="/activities"><GameIcon kind="nav" :id="10" :size="16" class="nav-ico" />活动</RouterLink>
-      <RouterLink class="nav-link notice-link" to="/notices">公告<span v-if="announcementUnread" class="notice-dot">{{ announcementUnread > 99 ? '99+' : announcementUnread }}</span></RouterLink>
+      <RouterLink class="nav-link notice-link" to="/activities"><GameIcon kind="nav" :id="10" :size="16" class="nav-ico" />活动与公告<span v-if="announcementUnread" class="notice-dot">{{ announcementUnread > 99 ? '99+' : announcementUnread }}</span></RouterLink>
       <a class="nav-link" @click="openBag"><GameIcon kind="nav" :id="8" :size="16" class="nav-ico" />我的包裹</a>
       <button class="btn btn-outline-light btn-sm" @click="logout">退出</button>
     </div>
