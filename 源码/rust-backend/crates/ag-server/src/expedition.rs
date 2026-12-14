@@ -1739,11 +1739,8 @@ async fn build_scout_intel(
     };
     let player_name: Option<String> = match &owner_city {
         Some(c) => {
-            // 对齐 Java `findMapCities().playerName`：优先显示昵称，其次玩家名。
-            sqlx::query_scalar(
-                "SELECT CASE WHEN nickname IS NOT NULL AND nickname <> '' THEN nickname ELSE name END \
-                 FROM player WHERE id = $1",
-            )
+            // 对齐 Java `findMapCities().playerName`：玩家只有 username 一列（player 表无 nickname/name）。
+            sqlx::query_scalar("SELECT username FROM player WHERE id = $1")
             .bind(c.player_id)
             .fetch_optional(&state.pool)
             .await?

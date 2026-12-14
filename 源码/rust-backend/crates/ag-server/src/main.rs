@@ -1570,7 +1570,8 @@ async fn announcement_claim(
         return Err(ApiError::new(error::PARAM_ERROR, "参数错误: 该公告没有可领取奖励"));
     }
     let city: Option<(i64, i64, i64, i64, i64, i64)> = sqlx::query_as(
-        "SELECT id, food, stone, oil, rare, gold FROM city WHERE player_id = $1 ORDER BY id LIMIT 1",
+        "SELECT id, food::bigint, stone::bigint, oil::bigint, rare::bigint, gold::bigint \
+         FROM city WHERE player_id = $1 ORDER BY id LIMIT 1",
     )
     .bind(player.id)
     .fetch_optional(&state.pool)
