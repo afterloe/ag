@@ -23,7 +23,7 @@ const TYPE_DOCK: i64 = 13;
 const TYPE_HQ: i64 = 16;
 const TECH_FAST_TRAIN: i64 = 21;
 const TECH_WARTIME_ORG: i64 = 12;
-const TRAIN_REDUCE: [i64; 11] = [0, 10, 18, 26, 34, 42, 50, 58, 66, 73, 80];
+const TRAIN_REDUCE: [i64; 11] = [0, 15, 23, 31, 38, 46, 54, 62, 69, 77, 85];
 const HQ_SLOTS: [i64; 10] = [1, 1, 2, 2, 3, 4, 5, 6, 7, 8];
 const HQ_UNIT_CAP: [i64; 10] = [2500, 4500, 7500, 12000, 18000, 25000, 35000, 55000, 80000, 120000];
 
