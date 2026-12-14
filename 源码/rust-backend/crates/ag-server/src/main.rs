@@ -418,17 +418,29 @@ async fn login(State(state): State<Ctx>, Json(body): Json<Value>) -> Result<Json
         return Err(ApiError::param("滑块验证失败，请重新拖动验证"));
     }
     // 对齐 Java：先解密密码（失败即 1001「登录失败，请重试」），再查账号。
-    let plain = state.cipher.decrypt(&body_str(&body, "passwordCipher"))?;
+    let plain = match state.cipher.decrypt(&body_str(&body, "passwordCipher")) {
+        Ok(p) => p,
+        Err(e) => {
+            // 密码密文解不开：多半是页面缓存了上一个后端进程的 RSA 公钥（重启后失效），强刷即可。
+            tracing::warn!(target: "ag_server::auth", username = %username, "登录失败：密码密文解密失败（公钥可能已过期，需刷新页面）: {}", e.message);
+            return Err(e);
+        }
+    };
     let row: Option<(i64, String)> =
         sqlx::query_as("SELECT id, password_hash FROM player WHERE username = $1")
             .bind(&username)
             .fetch_optional(&state.pool)
             .await?;
-    let (player_id, hash) = row.ok_or_else(|| ApiError::new(error::UNAUTHORIZED, "未登录: 账号或密码错误"))?;
+    let Some((player_id, hash)) = row else {
+        tracing::warn!(target: "ag_server::auth", username = %username, "登录失败：账号不存在");
+        return Err(ApiError::new(error::UNAUTHORIZED, "未登录: 账号或密码错误"));
+    };
     let valid = bcrypt::verify(&plain, &hash).unwrap_or(false);
     if !valid {
+        tracing::warn!(target: "ag_server::auth", username = %username, player_id, "登录失败：密码不匹配（password_hash 前缀 {}）", &hash[..7.min(hash.len())]);
         return Err(ApiError::new(error::UNAUTHORIZED, "未登录: 账号或密码错误"));
     }
+    tracing::info!(target: "ag_server::auth", username = %username, player_id, "登录成功");
     let token = state.jwt.issue(player_id);
     Ok(error::ok(json!({ "token": token, "playerId": player_id })))
 }
