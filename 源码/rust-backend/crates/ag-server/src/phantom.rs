@@ -227,14 +227,20 @@ async fn status(State(state): State<Ctx>, player: Player) -> Result<Json<Value>,
     let _ = settle_returns(&state, 20).await;
 
     let pool = &state.pool;
+    // 次数口径：每座城市每个游戏日 1 次 → 剩余 = 城市数 − 今日已出征过的城市数
+    let total_cities: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*)::bigint FROM city WHERE player_id = $1",
+    )
+    .bind(player.id)
+    .fetch_one(pool)
+    .await?;
     let used: i64 = sqlx::query_scalar(
-        "SELECT used::bigint FROM phantom_attempt WHERE player_id = $1 AND game_day = $2",
+        "SELECT COUNT(DISTINCT city_id)::bigint FROM phantom_battle WHERE player_id = $1 AND game_day = $2",
     )
     .bind(player.id)
     .bind(day)
-    .fetch_optional(pool)
-    .await?
-    .unwrap_or(0);
+    .fetch_one(pool)
+    .await?;
 
     let live_attacks: i64 = sqlx::query_scalar(
         "SELECT COALESCE(SUM(attacks),0)::bigint FROM phantom_battle \
@@ -273,9 +279,9 @@ async fn status(State(state): State<Ctx>, player: Player) -> Result<Json<Value>,
     Ok(error::ok(json!({
         "gameDay": day.to_string(),
         "resetHour": c.reset_hour,
-        "dailyAttempts": c.daily_attempts,
+        "dailyAttempts": total_cities,
         "used": used,
-        "remaining": (c.daily_attempts - used).max(0),
+        "remaining": (total_cities - used).max(0),
         "liveAttacks": live_attacks,
         "liveDamage": live_damage,
         "rank": rank_no,
@@ -390,22 +396,18 @@ async fn start(
         return Err(ApiError::new(error::FORBIDDEN, "无权限"));
     }
 
-    // 1) 次数
-    let used: i64 = sqlx::query_scalar(
-        "SELECT used::bigint FROM phantom_attempt WHERE player_id = $1 AND game_day = $2",
+    // 1) 次数：每座城市每个游戏日只能出征 1 次（城市越多可出征次数越多）
+    let city_used: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*)::bigint FROM phantom_battle WHERE city_id = $1 AND game_day = $2",
     )
-    .bind(player.id)
+    .bind(city.id)
     .bind(day)
-    .fetch_optional(&state.pool)
-    .await?
-    .unwrap_or(0);
-    if used >= c.daily_attempts {
+    .fetch_one(&state.pool)
+    .await?;
+    if city_used > 0 {
         return Err(ApiError::new(
             error::STATE_ERROR,
-            format!(
-                "状态冲突: 今日域外黑洞次数已用完（每日 {} 次，10:00 重置）",
-                c.daily_attempts
-            ),
+            "状态冲突: 本城今日已出征过域外黑洞（每座城市每日 1 次，10:00 重置）",
         ));
     }
 
@@ -531,11 +533,25 @@ async fn start(
     let back_sec = return_back_sec(c, &mut rng);
     let mut tx = state.pool.begin().await?;
 
-    // 对齐 Java `cityMapper.lockById` + @Transactional：锁城行并在事务内重读次数，避免并发超发
+    // 对齐 Java `cityMapper.lockById`：锁城行并在事务内重读本城当日记录，避免并发超发
     sqlx::query("SELECT id FROM city WHERE id = $1 FOR UPDATE")
         .bind(city.id)
         .fetch_optional(&mut *tx)
         .await?;
+    let city_used_now: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*)::bigint FROM phantom_battle WHERE city_id = $1 AND game_day = $2",
+    )
+    .bind(city.id)
+    .bind(day)
+    .fetch_one(&mut *tx)
+    .await?;
+    if city_used_now > 0 {
+        return Err(ApiError::new(
+            error::STATE_ERROR,
+            "状态冲突: 本城今日已出征过域外黑洞（每座城市每日 1 次，10:00 重置）",
+        ));
+    }
+    // 今日第几次（账号口径，仅用于展示）
     let used_now: i64 = sqlx::query_scalar(
         "SELECT used::bigint FROM phantom_attempt WHERE player_id = $1 AND game_day = $2",
     )
@@ -544,15 +560,6 @@ async fn start(
     .fetch_optional(&mut *tx)
     .await?
     .unwrap_or(0);
-    if used_now >= c.daily_attempts {
-        return Err(ApiError::new(
-            error::STATE_ERROR,
-            format!(
-                "状态冲突: 今日域外黑洞次数已用完（每日 {} 次，10:00 重置）",
-                c.daily_attempts
-            ),
-        ));
-    }
     let seq = (used_now + 1) as i32;
 
     for (t, cnt) in &atk {

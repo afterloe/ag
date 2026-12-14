@@ -334,8 +334,8 @@ const ACTIVITIES = computed(() => [
     name: '域外黑洞',
     icon: 10,
     brief: phantomStatus.value
-      ? `今日剩余 ${phantomStatus.value.remaining}/${phantomStatus.value.dailyAttempts} 次 · 积分 ${phantomStatus.value.liveAttacks} · 伤害 ${phantomStatus.value.liveDamage.toLocaleString()}`
-      : '出征域外幻影，打身体刷积分，每日 3 次'
+      ? `今日剩余 ${phantomStatus.value.remaining}/${phantomStatus.value.dailyAttempts} 座城可出征 · 积分 ${phantomStatus.value.liveAttacks} · 伤害 ${phantomStatus.value.liveDamage.toLocaleString()}`
+      : '出征域外幻影，打身体刷积分，每座城市每日 1 次'
   },
   {
     id: 'notice',
@@ -481,9 +481,9 @@ onUnmounted(() => {
         <div v-if="phantomStatus" class="card mb-3">
           <div class="card-body phantom-hero">
             <div class="phantom-count">
-              <div class="signin-kicker">今日剩余次数</div>
-              <div class="signin-big">{{ phantomStatus.remaining }}<span> / {{ phantomStatus.dailyAttempts }}</span></div>
-              <div class="signin-sub">游戏日 {{ phantomStatus.gameDay }} · {{ phantomStatus.resetHour }}:00 重置</div>
+              <div class="signin-kicker">今日可出征城市</div>
+              <div class="signin-big">{{ phantomStatus.remaining }}<span> / {{ phantomStatus.dailyAttempts }} 座</span></div>
+              <div class="signin-sub">游戏日 {{ phantomStatus.gameDay }} · {{ phantomStatus.resetHour }}:00 重置（每座城市每日 1 次）</div>
               <div class="signin-sub">今日幻影种族：<b>{{ phantomStatus.raceName }}</b></div>
             </div>
             <div class="phantom-score">
@@ -494,7 +494,7 @@ onUnmounted(() => {
               </div>
             </div>
             <button class="btn btn-primary" :disabled="phantomStatus.remaining <= 0" @click="openPhantom">
-              {{ phantomStatus.remaining > 0 ? '出征域外' : '今日次数已用完' }}
+              {{ phantomStatus.remaining > 0 ? '出征域外' : '所有城市今日已出征' }}
             </button>
           </div>
         </div>
@@ -502,7 +502,7 @@ onUnmounted(() => {
         <div class="card mb-3">
           <div class="card-header py-2">活动规则</div>
           <div class="card-body small">
-            <div class="rule-item">· 每天 {{ phantomCfg?.dailyAttempts ?? 3 }} 次，出征固定 {{ phantomCfg?.marchSec ?? 30 }} 秒后开战，免石油。</div>
+            <div class="rule-item">· 每座城市每天 1 次（城市越多可出征次数越多），出征固定 {{ phantomCfg?.marchSec ?? 30 }} 秒后开战，免石油。</div>
             <div class="rule-item" v-if="todayRace">
               · <b>今日幻影种族：{{ todayRace.name }}</b>（{{ todayRace.branchName }} · {{ todayRace.desc }}）——
               幻影守军按该族显形；{{ phantomCounterRace?.name ?? '—' }} 克 {{ todayRace.name }}，该族进攻时最终伤害 +8%。

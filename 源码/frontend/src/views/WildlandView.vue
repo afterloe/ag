@@ -892,15 +892,18 @@ onMounted(async () => {
  </template>
 
  <div class="fw-bold small mt-3 mb-1">带队军官（可空）</div>
- <select v-model="officerId" class="form-select form-select-sm" style="max-width: 360px">
- <option :value="null">不指派军官</option>
- <option v-for="o in officers" :key="o.id" :value="o.id" :disabled="o.busy">
- {{ o.name }} · 后勤 {{ o.logi }}（队伍速度 +{{ (o.logi * 0.3).toFixed(1) }}%）{{ busyText(o) }}
- </option>
- </select>
- <div class="small text-muted mt-1">
- {{ officers.length ? '本城参谋部在编军官；繁忙的军官会标出原因且不可选，后勤只加快运输/派遣队伍。' : '本城参谋部没有在编军官，可不选。' }}
+ <div class="d-flex flex-wrap gap-1">
+ <button type="button" class="btn btn-sm" :class="officerId === null ? 'btn-primary' : 'btn-outline-secondary'"
+ @click="officerId = null">不指派</button>
+ <button v-for="o in officers" :key="o.id" type="button" class="btn btn-sm"
+ :class="officerId === o.id ? 'btn-primary' : 'btn-outline-secondary'"
+ :disabled="o.busy" :title="o.busy ? busyText(o) : ''"
+ @click="officerId = o.id">
+ {{ o.name }} · 后勤 {{ o.logi }}<span v-if="o.busy" class="small">（繁忙）</span>
+ </button>
  </div>
+ <div v-if="!officers.length" class="small text-muted mt-1">本城参谋部没有在编军官，可不选。</div>
+ <div v-else class="small text-muted mt-1">点选带队军官（后勤加快运输/派遣速度）；灰色=繁忙，悬停查看原因。</div>
 
  <div v-if="opErr" class="alert alert-danger py-1 small mt-2">{{ opErr }}</div>
  <div class="d-flex justify-content-end gap-2 mt-3">

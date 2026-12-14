@@ -1,7 +1,7 @@
-{
+﻿{
   "timezone": "Asia/Shanghai",
   "resetHour": 10,
-  "dailyAttempts": 3,
+  "dailyAttempts": 1,
   "marchSec": 30,
   "returnMinSec": 600,
   "returnMaxSec": 1800,

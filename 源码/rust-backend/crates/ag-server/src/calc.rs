@@ -265,11 +265,11 @@ pub async fn compute(state: &Arc<AppState>, city: &CityRow) -> anyhow::Result<Pr
             p.training_queue.push((ut, troop_name(cfg, ut), count, finish_at));
         }
     }
-    // 野外驻军与域外黑洞：按 2 倍耗粮，结构兼容 BattleSnapshot（attacker.units）与旧结构。
+    // 野外驻军：按 2 倍耗粮，结构兼容 BattleSnapshot（attacker.units）与旧结构。
+    // 行军 / 返程 / 域外黑洞中的部队不在城建制内，不消耗粮食（用户口径 2026-12-14）。
     // 顺序按 Java `LinkedHashMap` 的首次出现序（遍历 SQL 返回的快照顺序），不能按兵种 id 排序。
     let mut field_agg: Vec<(i64, (i64, i64))> = Vec::new();
-    let mut snaps = db::field_unit_snapshots(pool, city.id).await.unwrap_or_default();
-    snaps.extend(db::phantom_snapshots(pool, city.id).await.unwrap_or_default());
+    let snaps = db::field_unit_snapshots(pool, city.id).await.unwrap_or_default();
     for snap in snaps {
         let v: Value = serde_json::from_str(&snap).unwrap_or(Value::Null);
         let mut arr = v.pointer("/attacker/units").cloned();

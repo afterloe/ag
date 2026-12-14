@@ -418,6 +418,27 @@ export const defenseApi = {
   cancel: (orderId: number) => http.post<never, void>(`/defense/orders/${orderId}/cancel`)
 }
 
+// ---- 城市中心「防御部署」：按战斗类型设置防御阵法与参战部队 ----
+export interface GuardPlan {
+  battleType: number
+  battleTypeName: string
+  formationId: number
+  units: { type: number; name: string; count: number }[]
+}
+export interface GuardView {
+  plans: GuardPlan[]
+  availableUnits: { type: number; name: string; count: number }[]
+  formations: { id: number; name: string; level: number }[]
+}
+
+export const guardApi = {
+  view: (cityId: number) => http.get<never, GuardView>(`/cities/${cityId}/guard`),
+  save: (cityId: number, battleType: number, formationId: number, units: Record<number, number>) =>
+    http.post<never, { battleType: number; formationId: number }>(`/cities/${cityId}/guard`, {
+      battleType, formationId, units
+    })
+}
+
 // ---- 科技研究（10-科技系统） ----
 export interface TechInfo {
   id: number

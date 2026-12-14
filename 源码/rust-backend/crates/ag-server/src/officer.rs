@@ -737,10 +737,11 @@ fn expedition_status_name(status: Option<&str>) -> String {
 /// 已在出征/运输/派遣/采集编成快照里的军官，视为不空闲，并给出具体去向。
 /// key = 军官 id，value = OfficerBusyInfo。
 async fn busy_info(state: &Ctx, city_id: i64) -> Result<std::collections::HashMap<i64, Value>, ApiError> {
+    // 军官随军外出（行军/交战/驻守）才算繁忙；战斗结束进入返程即释放（用户口径 2026-12-14）。
     let rows = sqlx::query(
         "SELECT id, type::bigint AS type, to_tile_id, composition_snapshot::text AS composition, \
          status, depart_at, arrive_at, return_at FROM expedition \
-         WHERE city_id = $1 AND status IN ('MOVING','FIGHTING','RETURNING','RETREATING','ARRIVED') \
+         WHERE city_id = $1 AND status IN ('MOVING','FIGHTING','ARRIVED') \
          ORDER BY id DESC LIMIT 50",
     )
     .bind(city_id)

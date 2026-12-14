@@ -26,6 +26,186 @@ pub fn routes() -> axum::Router<std::sync::Arc<crate::AppState>> {
         .route("/api/defense", get(view))
         .route("/api/defense/build", post(build))
         .route("/api/defense/orders/{id}/cancel", post(cancel))
+        // 城市中心「防御部署」：按战斗类型设置防御阵法与参战部队
+        .route("/api/cities/{id}/guard", get(guard_view).post(guard_set))
+}
+
+/// 战斗类型（与 expedition 的 TYPE_RECON / TYPE_RAID / TYPE_CONQUER 对齐）。
+const GUARD_TYPES: [(i64, &str); 3] = [(1, "侦查"), (2, "掠夺"), (3, "征服")];
+
+/// GET /api/cities/{id}/guard：三类战斗的当前部署 + 可选项（驻军、已学阵法）。
+async fn guard_view(
+    State(state): State<Ctx>,
+    player: crate::auth::Player,
+    Path(city_id): Path<i64>,
+) -> Result<Json<Value>, ApiError> {
+    let city = load_owned(&state, player.id, city_id).await?;
+
+    let rows = sqlx::query(
+        "SELECT battle_type::bigint AS bt, formation_id::bigint AS fid, units::text AS units \
+         FROM city_guard_plan WHERE city_id = $1",
+    )
+    .bind(city_id)
+    .fetch_all(&state.pool)
+    .await?;
+    let mut stored: HashMap<i64, (i64, Value)> = HashMap::new();
+    for r in rows {
+        let bt: i64 = r.get("bt");
+        let fid: i64 = r.get("fid");
+        let units: Value = serde_json::from_str(&r.get::<String, _>("units")).unwrap_or(json!({}));
+        stored.insert(bt, (fid, units));
+    }
+
+    let mut plans: Vec<Value> = Vec::new();
+    for (bt, name) in GUARD_TYPES {
+        let (fid, units) = stored.get(&bt).cloned().unwrap_or((0, json!({})));
+        let mut list: Vec<Value> = Vec::new();
+        if let Some(obj) = units.as_object() {
+            for (k, v) in obj {
+                if let Ok(t) = k.parse::<i64>() {
+                    let c = v.as_i64().unwrap_or(0);
+                    if c > 0 {
+                        list.push(json!({
+                            "type": t,
+                            "name": crate::config::troop_name(&state.cfg, t),
+                            "count": c,
+                        }));
+                    }
+                }
+            }
+        }
+        plans.push(json!({
+            "battleType": bt,
+            "battleTypeName": name,
+            "formationId": fid,
+            "units": list,
+        }));
+    }
+
+    let mut available: Vec<Value> = Vec::new();
+    for (t, c) in db::city_units(&state.pool, city_id).await? {
+        if c > 0 {
+            available.push(json!({
+                "type": t,
+                "name": crate::config::troop_name(&state.cfg, t),
+                "count": c,
+            }));
+        }
+    }
+
+    let frows = sqlx::query(
+        "SELECT formation_id::bigint AS fid, level::bigint AS lv FROM player_formation \
+         WHERE player_id = $1 ORDER BY formation_id",
+    )
+    .bind(city.player_id)
+    .fetch_all(&state.pool)
+    .await?;
+    let mut formations: Vec<Value> = Vec::new();
+    for r in frows {
+        let fid: i64 = r.get("fid");
+        let lv: i64 = r.get("lv");
+        let name = state
+            .cfg
+            .formations
+            .iter()
+            .find(|f| f["id"].as_i64() == Some(fid))
+            .and_then(|f| f["name"].as_str())
+            .unwrap_or("未知阵法")
+            .to_string();
+        formations.push(json!({ "id": fid, "name": name, "level": lv }));
+    }
+
+    Ok(error::ok(json!({
+        "plans": plans,
+        "availableUnits": available,
+        "formations": formations,
+    })))
+}
+
+/// POST /api/cities/{id}/guard：保存某类战斗的防御阵法与参战部队。
+async fn guard_set(
+    State(state): State<Ctx>,
+    player: crate::auth::Player,
+    Path(city_id): Path<i64>,
+    Json(body): Json<Value>,
+) -> Result<Json<Value>, ApiError> {
+    let city = load_owned(&state, player.id, city_id).await?;
+    let bt = body
+        .get("battleType")
+        .and_then(Value::as_i64)
+        .filter(|v| (1..=3).contains(v))
+        .ok_or_else(|| ApiError::param("battleType 只能是 1(侦查) / 2(掠夺) / 3(征服)"))?;
+    let fid = body.get("formationId").and_then(Value::as_i64).unwrap_or(0);
+    if fid < 0 {
+        return Err(ApiError::param("formationId 非法"));
+    }
+    if fid > 0 {
+        let learned: i64 = sqlx::query_scalar(
+            "SELECT COUNT(*)::bigint FROM player_formation WHERE player_id = $1 AND formation_id = $2",
+        )
+        .bind(city.player_id)
+        .bind(fid as i16)
+        .fetch_one(&state.pool)
+        .await?;
+        if learned == 0 {
+            return Err(ApiError::new(error::PARAM_ERROR, "参数错误: 未掌握该阵法"));
+        }
+    }
+
+    let stock: HashMap<i64, i64> = db::city_units(&state.pool, city_id)
+        .await?
+        .into_iter()
+        .collect();
+    let mut units = serde_json::Map::new();
+    if let Some(obj) = body.get("units").and_then(Value::as_object) {
+        for (k, v) in obj {
+            let t: i64 = k
+                .parse()
+                .map_err(|_| ApiError::param(format!("兵种 id 非法: {k}")))?;
+            let c = v.as_i64().unwrap_or(0);
+            if c < 0 {
+                return Err(ApiError::param("参战数量不能为负"));
+            }
+            if c == 0 {
+                continue;
+            }
+            let have = stock.get(&t).copied().unwrap_or(0);
+            if have < c {
+                return Err(ApiError::new(
+                    error::PARAM_ERROR,
+                    format!(
+                        "参数错误: {} 驻军不足（现有 {}）",
+                        crate::config::troop_name(&state.cfg, t),
+                        have
+                    ),
+                ));
+            }
+            units.insert(k.clone(), json!(c));
+        }
+    }
+
+    if units.is_empty() && fid == 0 {
+        sqlx::query("DELETE FROM city_guard_plan WHERE city_id = $1 AND battle_type = $2")
+            .bind(city_id)
+            .bind(bt as i16)
+            .execute(&state.pool)
+            .await?;
+    } else {
+        sqlx::query(
+            "INSERT INTO city_guard_plan(city_id, battle_type, formation_id, units, updated_at) \
+             VALUES($1, $2, $3, $4::jsonb, now()) \
+             ON CONFLICT (city_id, battle_type) DO UPDATE SET \
+               formation_id = EXCLUDED.formation_id, units = EXCLUDED.units, updated_at = now()",
+        )
+        .bind(city_id)
+        .bind(bt as i16)
+        .bind(fid as i16)
+        .bind(Value::Object(units).to_string())
+        .execute(&state.pool)
+        .await?;
+    }
+
+    Ok(error::ok(json!({ "battleType": bt, "formationId": fid })))
 }
 
 // ---------------------------------------------------------------- handlers

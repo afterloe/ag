@@ -105,6 +105,11 @@ nginx（`E:\agprod\nginx-5173.conf`，`源码/release/config/nginx.native.conf`�
     `/api/expeditions/active` 合并 `phantom_battle` 行（`id=-battleId`、`type=9`、`phantom=true`、`status=FIGHTING/RETURNING`），
     指挥部因此能看到黑洞返程倒计时。进程重启按快照 + 指挥日志重放续战（无快照的 `PENDING` 标 `VOID` 走返程）。
     唯一 UI 口径偏差沿用 Java：`live.prepSeconds` 恒报 10（实际准备 30s，前端用 `nextRoundAt` 倒计时）。
+14. **2026-12-14 玩法调整**：域外黑洞改为**每座城市每日 1 次**（`dailyAttempts` 在 `/status` 中返回玩家城市总数，
+    `used` 为当日已出征城市数，`remaining = 总数 − used`）；行军/返程/黑洞中的部队**不消耗粮食**（只算城内驻军与
+    野外驻军）；军官随军出征后在 `RETURNING/RETREATING` 即释放（仅 `MOVING/FIGHTING/ARRIVED` 视为繁忙）；
+    城市中心新增「防御部署」（`/api/cities/{id}/guard`，按 1 侦查 / 2 掠夺 / 3 征服 存 `city_guard_plan` 的阵法与参战部队，
+    未配置的兵种不出战，全空则按全部驻军 + 普通阵）；全服玩家已各发放阵法残卷（21）/阵法秘典（22）10 个。
 
 ## 差分审计（已收敛）
 

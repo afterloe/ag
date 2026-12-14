@@ -241,18 +241,6 @@ pub async fn field_unit_snapshots(pool: &PgPool, city_id: i64) -> sqlx::Result<V
     Ok(rows.iter().map(|r| r.get::<String, _>("snap")).collect())
 }
 
-/// 域外黑洞中尚未返程结算的队伍快照（同样按野外驻军耗粮）。
-pub async fn phantom_snapshots(pool: &PgPool, city_id: i64) -> sqlx::Result<Vec<String>> {
-    let rows = sqlx::query(
-        "SELECT r.payload::text AS snap FROM phantom_battle b JOIN battle_report r ON r.id = b.report_id \
-         WHERE b.city_id = $1 AND b.participation_granted = FALSE",
-    )
-    .bind(city_id)
-    .fetch_all(pool)
-    .await?;
-    Ok(rows.iter().map(|r| r.get::<String, _>("snap")).collect())
-}
-
 pub async fn player_race(pool: &PgPool, player_id: i64) -> sqlx::Result<Option<i64>> {    let v: Option<i64> = sqlx::query_scalar("SELECT race_id::bigint FROM player_race WHERE player_id = $1")
         .bind(player_id)
         .fetch_optional(pool)

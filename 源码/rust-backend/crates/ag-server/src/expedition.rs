@@ -705,9 +705,11 @@ async fn garrisons_at(state: &Ctx, city_id: i64, tile_id: i64) -> Result<Vec<Exp
 }
 
 async fn officer_busy(state: &Ctx, city_id: i64, officer_id: i64) -> Result<bool, ApiError> {
+    // 军官只有在随军在外（行军/交战/驻守）时才繁忙；战斗结束进入返程后即释放，
+    // 行军返程不再占用军官（用户口径 2026-12-14）。
     let rows = sqlx::query(
         "SELECT composition_snapshot::text AS snapshot FROM expedition \
-         WHERE city_id = $1 AND status IN ('MOVING','FIGHTING','ARRIVED','RETURNING','RETREATING')",
+         WHERE city_id = $1 AND status IN ('MOVING','FIGHTING','ARRIVED')",
     )
     .bind(city_id)
     .fetch_all(&state.pool)
@@ -1609,7 +1611,7 @@ async fn do_combat(state: &Ctx, e: &Exp, tile: &TileInfo) -> Result<(), ApiError
         None
     };
 
-    let defender = build_defender(state, tile, kou.as_ref(), target_city.as_ref(), conquest).await?;
+    let defender = build_defender(state, tile, kou.as_ref(), target_city.as_ref(), conquest, e.kind).await?;
     snap.defender = defender;
 
     let seed = if e.seed != 0 {
@@ -2477,6 +2479,7 @@ async fn build_defender(
     kou: Option<&Kou>,
     target_city: Option<&db::CityRow>,
     conquest: bool,
+    attack_type: i64,
 ) -> Result<ag_domain::Side, ApiError> {
     let mut side = ag_domain::Side::default();
     if let Some(k) = kou {
@@ -2569,9 +2572,60 @@ async fn build_defender(
             .map(|v| v as i32);
         side.formation_id = 0;
         side.formation_level = 1;
-        for (t, c) in db::city_units(&state.pool, city.id).await? {
-            if c > 0 {
-                side.units.push(unit(t, c));
+        // 城市中心「防御部署」：按战斗类型（1 侦查 / 2 掠夺 / 3 征服）读取防御阵法与参战部队。
+        // 未配置时保持旧口径：全部驻军 + 普通阵。
+        let plan = sqlx::query(
+            "SELECT formation_id::bigint AS fid, units::text AS units FROM city_guard_plan \
+             WHERE city_id = $1 AND battle_type = $2",
+        )
+        .bind(city.id)
+        .bind(attack_type as i16)
+        .fetch_optional(&state.pool)
+        .await?;
+        use sqlx::Row;
+        let mut planned: std::collections::HashMap<i64, i64> = std::collections::HashMap::new();
+        if let Some(r) = plan {
+            let fid: i64 = r.get("fid");
+            if fid > 0 {
+                let lv: Option<i64> = sqlx::query_scalar(
+                    "SELECT level::bigint FROM player_formation WHERE player_id = $1 AND formation_id = $2",
+                )
+                .bind(city.player_id)
+                .bind(fid as i16)
+                .fetch_optional(&state.pool)
+                .await?;
+                if let Some(lv) = lv {
+                    side.formation_id = fid as i32;
+                    side.formation_level = lv.max(1) as i32;
+                }
+            }
+            let units: Value = serde_json::from_str(&r.get::<String, _>("units")).unwrap_or(json!({}));
+            if let Some(obj) = units.as_object() {
+                for (k, v) in obj {
+                    if let Ok(t) = k.parse::<i64>() {
+                        let c = v.as_i64().unwrap_or(0);
+                        if c > 0 {
+                            planned.insert(t, c);
+                        }
+                    }
+                }
+            }
+        }
+        let stock = db::city_units(&state.pool, city.id).await?;
+        if planned.is_empty() {
+            for (t, c) in stock {
+                if c > 0 {
+                    side.units.push(unit(t, c));
+                }
+            }
+        } else {
+            for (t, c) in stock {
+                if let Some(&want) = planned.get(&t) {
+                    let n = want.min(c);
+                    if n > 0 {
+                        side.units.push(unit(t, n));
+                    }
+                }
             }
         }
         let mayor: Option<i64> = sqlx::query_scalar("SELECT mayor_officer_id FROM city WHERE id = $1")

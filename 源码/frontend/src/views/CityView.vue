@@ -6,7 +6,8 @@ import {
  officerApi, type AcademyView, type StaffView, type OfficerInfo,
  tradeApi, type TradeView, type TradeOrder,
  hospitalApi, type HospitalView,
- leaderboardApi, type LivePower
+ leaderboardApi, type LivePower,
+ guardApi, type GuardView
 } from '@/api/game'
 import { useCityStore } from '@/stores/city'
 import { useRaceStore } from '@/stores/race'
@@ -36,6 +37,66 @@ async function onAccelApplied(message: string, finished = false) {
  await load()
 }
 const detail = ref<CityDetail | null>(null)
+// 防御部署：按战斗类型（1 侦查 / 2 掠夺 / 3 征服）设置防御阵法与参战部队
+const guard = ref<GuardView | null>(null)
+const guardFor = ref<number | null>(null)
+const guardTab = ref(1)
+const guardBusy = ref(false)
+const guardMsg = ref('')
+const guardEdits = ref<Record<number, { formationId: number; units: Record<number, number> }>>({
+ 1: { formationId: 0, units: {} },
+ 2: { formationId: 0, units: {} },
+ 3: { formationId: 0, units: {} }
+})
+function guardEdit(type: number) {
+ if (!guardEdits.value[type]) guardEdits.value[type] = { formationId: 0, units: {} }
+ return guardEdits.value[type]
+}
+function guardName(type: number) {
+ return ({ 1: '侦查', 2: '掠夺', 3: '征服' } as Record<number, string>)[type] ?? String(type)
+}
+function onGuardUnitToggle(type: number, max: number, e: Event) {
+ const on = (e.target as HTMLInputElement).checked
+ const ed = guardEdit(guardTab.value)
+ if (on) ed.units[type] = ed.units[type] && ed.units[type] > 0 ? Math.min(ed.units[type], max) : max
+ else delete ed.units[type]
+}
+async function loadGuard() {
+ if (!store.currentCityId) return
+ try {
+ guard.value = await guardApi.view(store.currentCityId)
+ guardFor.value = store.currentCityId
+ const next: Record<number, { formationId: number; units: Record<number, number> }> = {
+ 1: { formationId: 0, units: {} }, 2: { formationId: 0, units: {} }, 3: { formationId: 0, units: {} }
+ }
+ for (const p of guard.value.plans) {
+ const units: Record<number, number> = {}
+ for (const u of p.units) units[u.type] = u.count
+ next[p.battleType] = { formationId: p.formationId, units }
+ }
+ guardEdits.value = next
+ } catch { /* 城市没有防御部署接口时静默 */ }
+}
+async function saveGuard() {
+ if (!store.currentCityId) return
+ guardBusy.value = true
+ guardMsg.value = ''
+ try {
+ const ed = guardEdit(guardTab.value)
+ const units: Record<number, number> = {}
+ for (const [k, v] of Object.entries(ed.units)) {
+ const n = Number(v)
+ if (n > 0) units[Number(k)] = Math.floor(n)
+ }
+ await guardApi.save(store.currentCityId, guardTab.value, ed.formationId || 0, units)
+ guardMsg.value = `${guardName(guardTab.value)}防御部署已保存`
+ await loadGuard()
+ } catch (e: any) {
+ guardMsg.value = e?.message ?? '保存失败'
+ } finally {
+ guardBusy.value = false
+ }
+}
 const power = ref<{ live: LivePower; rank: number | null; power: number | null } | null>(null)
 const powerErr = ref('')
 const loading = ref(true)
@@ -708,6 +769,7 @@ async function load() {
  if (detail.value && !storageDirty.value) {
  storePct.value = { food: detail.value.storeFoodPct, stone: detail.value.storeStonePct, oil: detail.value.storeOilPct, rare: detail.value.storeRarePct }
  }
+ if (store.currentCityId && guardFor.value !== store.currentCityId) void loadGuard()
  if (selected.value?.type === 15) await loadTrade()
  await loadPower()
  error.value = ''
@@ -923,7 +985,55 @@ onUnmounted(() => {
  </div>
  </div>
 
- <!-- 建造选择弹窗 -->
+ <!-- 防御部署：按战斗类型设置防御阵法与参战部队（城市中心） -->
+<div class="card zone-card mt-2">
+<div class="card-header py-1 d-flex align-items-center">
+<strong>防御部署</strong>
+<span class="text-muted small ms-2">按战斗类型设置防御阵法与参战部队，未配置则全部驻军+普通阵出战</span>
+</div>
+<div class="card-body p-2">
+<div class="d-flex gap-1 mb-2">
+<button v-for="bt in [1, 2, 3]" :key="bt" class="btn btn-sm"
+:class="guardTab === bt ? 'btn-primary' : 'btn-outline-secondary'"
+@click="guardTab = bt">{{ guardName(bt) }}</button>
+</div>
+<div class="row g-2">
+<div class="col-12 col-md-4">
+<div class="small text-muted mb-1">防御阵法</div>
+<select v-model.number="guardEdit(guardTab).formationId" class="form-select form-select-sm">
+<option :value="0">普通阵（无加成）</option>
+<option v-for="f in guard?.formations ?? []" :key="f.id" :value="f.id">{{ f.name }} Lv{{ f.level }}</option>
+</select>
+</div>
+<div class="col-12 col-md-8">
+<div class="small text-muted mb-1">
+参战部队
+<span v-if="!Object.keys(guardEdit(guardTab).units).length">（未勾选=全部驻军出战）</span>
+</div>
+<div v-if="!(guard?.availableUnits?.length)" class="small text-muted">城内暂无驻军</div>
+<div class="d-flex flex-wrap gap-3">
+<div v-for="u in guard?.availableUnits ?? []" :key="u.type" class="d-flex align-items-center gap-1">
+<input class="form-check-input mt-0" type="checkbox"
+:checked="(guardEdit(guardTab).units[u.type] ?? 0) > 0"
+@change="onGuardUnitToggle(u.type, u.count, $event)" />
+<span class="small">{{ u.name }}</span>
+<input v-if="(guardEdit(guardTab).units[u.type] ?? 0) > 0" v-model.number="guardEdit(guardTab).units[u.type]"
+class="form-control form-control-sm" style="width:96px" type="number" min="0" :max="u.count" />
+<span class="small text-muted">/{{ u.count }}</span>
+</div>
+</div>
+</div>
+</div>
+<div class="d-flex align-items-center gap-2 mt-2">
+<button class="btn btn-sm btn-primary" :disabled="guardBusy" @click="saveGuard()">
+{{ guardBusy ? '保存中…' : '保存' + guardName(guardTab) + '部署' }}
+</button>
+<span v-if="guardMsg" class="small text-success">{{ guardMsg }}</span>
+</div>
+</div>
+</div>
+
+<!-- 建造选择弹窗 -->
  <div v-if="buildZone" class="overlay" @click.self="buildZone = null">
  <div class="dialog">
  <div class="d-flex mb-2">
